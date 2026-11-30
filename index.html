@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PrintFlow">
+<title>PrintFlow</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+:root{--navy:#0b1f3a;--blue:#1d4ed8;--sky:#0ea5e9;--teal:#0f766e;--bg:#f3f6fb;--card:#fff;--line:#e6ebf2;--txt:#0f172a;--mut:#64748b;--ok:#059669;--bad:#dc2626;--upd:#2563eb;--safe-t:env(safe-area-inset-top);--safe-b:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Inter",sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;border:0;cursor:pointer;background:none;color:inherit}
+input{font:inherit}
+#app{max-width:560px;margin:0 auto;min-height:100%;position:relative;background:var(--bg)}
+.hidden{display:none!important}
+/* ---------- login ---------- */
+.login{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:calc(20px + var(--safe-t)) 22px calc(16px + var(--safe-b));background:linear-gradient(180deg,#eef3fa 0%,#fff 42%)}
+.login>*{width:100%;max-width:400px}
+.lg-top{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:120px;max-height:34vh;padding:10px 0}
+.lg-logo{max-width:min(82%,300px);max-height:118px;object-fit:contain;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+.lg-form h1{font-size:23px;margin:0 0 4px;letter-spacing:-.3px;text-align:center}
+.lg-form .lead{color:var(--mut);margin:0 0 20px;text-align:center;font-size:14.5px}
+.field{background:#fff;border:1.5px solid #d6dde8;border-radius:14px;display:flex;align-items:center;padding:0 14px;margin-bottom:12px;transition:border-color .2s,box-shadow .2s}
+.field:focus-within{border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.12)}
+.field span{color:#475467;font-weight:700;margin-right:10px;padding-right:10px;border-right:1px solid #e4e7ec}
+.field input{flex:1;background:none;border:0;outline:0;color:var(--txt);font-size:17px;padding:15px 0;letter-spacing:.5px;min-width:0}
+.field input::placeholder{color:#98a2b3;letter-spacing:0}
+.field.code input{letter-spacing:10px;font-size:22px;font-weight:700;text-align:center}
+.field.code input::placeholder{letter-spacing:4px;font-size:16px;font-weight:500}
+.slide{animation:fadeUp .3s ease}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px;border-radius:14px;background:linear-gradient(135deg,#0ea5e9,#1d4ed8);color:#fff;font-weight:700;font-size:16px;box-shadow:0 8px 20px rgba(29,78,216,.3);transition:transform .1s,opacity .2s}
+.btn svg{width:20px;height:20px;flex-shrink:0}
+.btn:active{transform:scale(.98)}.btn[disabled]{opacity:.55;box-shadow:none}
+.btn.go{background:linear-gradient(135deg,#10b981,#047857);box-shadow:0 8px 20px rgba(4,120,87,.3)}
+.btn.ghost{background:#fff;color:var(--blue);box-shadow:none;border:1px solid var(--line)}
+.btn.sm{width:auto;padding:10px 16px;font-size:14px;border-radius:11px}
+.lg-msg{min-height:22px;font-size:13.5px;margin-top:12px;text-align:center;color:var(--mut)}
+.lg-msg.ok{color:#047857;font-weight:600}.lg-msg.bad{color:var(--bad);font-weight:600}
+.lg-link{display:block;margin:10px auto 0;color:var(--blue);font-weight:600;font-size:14px}
+.lg-foot{margin-top:auto;padding-top:26px;display:flex;align-items:center;justify-content:center;gap:9px;color:#667085;font-size:12.5px}
+.lg-foot img{width:28px;height:28px;border-radius:8px;box-shadow:0 2px 6px rgba(15,23,42,.15)}
+.lg-foot b{display:block;color:#0b1f3a;font-size:16px;letter-spacing:-.2px}.lg-foot b span{color:#0ea5e9}
+.spin-w{display:inline-block;width:18px;height:18px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@media (max-height:620px){.lg-top{min-height:90px}.lg-logo{max-height:80px}.lg-form .lead{margin-bottom:14px}}
+/* ---------- required-notification gate ---------- */
+.gate{position:fixed;inset:0;z-index:70;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(30px + var(--safe-t)) 28px calc(30px + var(--safe-b));animation:fadeIn .2s}
+.gate>*{max-width:380px}
+.gate .gi{width:84px;height:84px;border-radius:26px;background:#eff6ff;color:#1d4ed8;display:flex;align-items:center;justify-content:center;margin-bottom:18px;animation:ring 2.4s ease-in-out infinite}
+.gate .gi svg{width:42px;height:42px}
+.gate h2{margin:0 0 8px;font-size:21px}.gate p{color:var(--mut);margin:0 0 22px}
+.gate ol{text-align:left;color:#344054;margin:0 0 22px;padding-left:20px;line-height:1.7}
+@keyframes ring{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(-12deg)}20%{transform:rotate(10deg)}30%{transform:rotate(-6deg)}40%{transform:rotate(4deg)}}
+.small-note{color:#94a3b8;font-size:12.5px;text-align:center;margin-top:18px}
+.pill-on{font-size:12px;font-weight:800;color:#047857;background:#ecfdf5;border-radius:8px;padding:4px 10px}
+/* ---------- app shell ---------- */
+.top{position:sticky;top:0;z-index:20;background:rgba(243,246,251,.88);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);padding:calc(10px + var(--safe-t)) 18px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid transparent;transition:border-color .2s}
+.top.sc{border-bottom-color:var(--line)}
+.top img{width:30px;height:30px;border-radius:8px}
+.top .tt{flex:1;min-width:0}.top .tt b{display:block;font-size:17px;letter-spacing:-.2px}.top .tt small{color:var(--mut);font-size:12px}
+.icon-btn{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--line);color:#334155}
+.icon-btn svg{width:19px;height:19px}
+.spin{animation:spin 1s linear infinite}
+main{padding:6px 16px calc(96px + var(--safe-b))}
+.view{animation:fadeUp .28s ease}
+nav.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + var(--safe-b))}
+nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:#94a3b8;font-size:11.5px;font-weight:600;position:relative;border-radius:12px;transition:color .2s}
+nav.tabs button svg{width:23px;height:23px;transition:transform .25s}
+nav.tabs button.on{color:var(--blue)}nav.tabs button.on svg{transform:translateY(-1px) scale(1.08)}
+.dotb{position:absolute;top:2px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+/* ---------- cards ---------- */
+.hero{border-radius:22px;padding:20px;color:#fff;background:linear-gradient(135deg,#0b1f3a 0%,#123a6b 55%,#0e7490 120%);box-shadow:0 14px 30px rgba(11,31,58,.25);position:relative;overflow:hidden;margin-top:6px}
+.hero:after{content:'';position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,.35),transparent 70%)}
+.hero h2{margin:0;font-size:21px;letter-spacing:-.3px}.hero .d{color:#a9c1df;font-size:13px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 14px;position:relative;z-index:1}
+.kpis div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:11px 13px}
+.kpis b{display:block;font-size:26px;line-height:1.1}.kpis span{font-size:11.5px;color:#b9cde6;text-transform:uppercase;letter-spacing:.6px}
+.hero .btn{position:relative;z-index:1;background:#fff;color:var(--navy);box-shadow:none}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 10px}
+.sec h3{margin:0;font-size:16px;letter-spacing:-.2px}.sec a,.sec button{color:var(--blue);font-weight:600;font-size:13.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(15,23,42,.03)}
+.item{display:flex;gap:12px;align-items:flex-start}
+.badge-no{flex-shrink:0;width:42px;height:42px;border-radius:12px;background:#eef4ff;color:var(--blue);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:15px;line-height:1}
+.badge-no small{font-size:8.5px;font-weight:700;letter-spacing:.5px;color:#64748b;margin-bottom:2px}
+.item .m{flex:1;min-width:0}.item .m b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .m .s{color:var(--mut);font-size:12.5px;margin-top:1px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.tag{font-size:11.5px;font-weight:600;color:#334155;background:#f1f5f9;border-radius:7px;padding:2px 8px}
+.tag.ok{background:#ecfdf5;color:#047857}.tag.bad{background:#fef2f2;color:#b91c1c}.tag.upd{background:#eff6ff;color:#1d4ed8}
+.ev{position:relative;overflow:hidden;cursor:pointer;transition:transform .15s}
+.ev:active{transform:scale(.985)}
+.ev .h{display:flex;align-items:center;gap:12px}
+.ev .av{width:46px;height:46px;border-radius:14px;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.ev .h b{font-size:16px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:#059669;letter-spacing:.6px}
+.live i{width:7px;height:7px;border-radius:50%;background:#10b981;animation:pulse 1.6s infinite}
+.ev .st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.ev .st div{background:#f8fafc;border-radius:12px;padding:8px 10px}.ev .st b{display:block;font-size:18px}.ev .st span{font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+.chev{color:#cbd5e1;width:20px;height:20px;flex-shrink:0}
+.empty{text-align:center;color:var(--mut);padding:40px 20px}
+.empty svg{width:54px;height:54px;color:#cbd5e1;margin-bottom:10px}
+.tl-day{font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.8px;margin:18px 4px 8px}
+.up{display:flex;gap:12px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:8px;position:relative;cursor:pointer}
+.up.unread{border-color:#bfdbfe;background:linear-gradient(90deg,#f5f9ff,#fff)}
+.up.unread:after{content:'';position:absolute;top:14px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.up .ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.up .ic svg{width:19px;height:19px}
+.up .ic.shared{background:#ecfdf5;color:#059669}.up .ic.updated{background:#eff6ff;color:#2563eb}.up .ic.cancelled{background:#fef2f2;color:#dc2626}
+.up .m{flex:1;min-width:0}.up .m b{font-size:14.5px;display:block;padding-right:14px}.up .m .s{font-size:12.5px;color:var(--mut)}.up .t{font-size:11.5px;color:#94a3b8;margin-top:3px}
+.old{font-size:12px;color:#94a3b8;text-decoration:line-through;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* sub page */
+.sub{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;max-width:560px;margin:0 auto;animation:slideIn .28s cubic-bezier(.2,.8,.2,1)}
+.sub .top{background:rgba(243,246,251,.92)}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat3 div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}.stat3 b{display:block;font-size:22px}.stat3 span{font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:4px 10px 4px 4px;font-size:13px;font-weight:600}
+.chip i{width:22px;height:22px;border-radius:50%;color:#fff;font-style:normal;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}
+/* profile */
+.me{display:flex;align-items:center;gap:14px}
+.me .big{width:62px;height:62px;border-radius:20px;color:#fff;font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center}
+.row{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}.row .m{flex:1}.row .m b{display:block;font-size:14.5px}.row .m small{color:var(--mut)}
+.row svg{width:20px;height:20px;color:#64748b}
+.sw{width:46px;height:28px;border-radius:14px;background:#cbd5e1;position:relative;transition:background .2s;flex-shrink:0}
+.sw:after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s}
+.sw.on{background:#10b981}.sw.on:after{left:21px}
+.tip{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:14px;padding:12px 14px;font-size:13.5px}
+.tip.blue{background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a}
+/* pdf viewer */
+.pdfv{position:fixed;inset:0;z-index:60;background:#1f2937;display:flex;flex-direction:column;animation:fadeIn .2s}
+.pdfv .bar{display:flex;align-items:center;gap:8px;padding:calc(8px + var(--safe-t)) 10px 8px;background:#111827;color:#fff}
+.pdfv .bar b{flex:1;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdfv .bar .icon-btn{background:#1f2937;border-color:#374151;color:#e5e7eb}
+.pdfv .pages{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 0 calc(70px + var(--safe-b))}
+.pdfv canvas{display:block;margin:0 auto 10px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.4);border-radius:2px}
+.pdfv .pg{position:fixed;bottom:calc(16px + var(--safe-b));left:50%;transform:translateX(-50%);background:rgba(17,24,39,.85);color:#fff;border-radius:20px;padding:7px 14px;font-size:13px;font-weight:600;display:flex;gap:12px;align-items:center}
+.pdfv .pg button{color:#fff;font-size:18px;line-height:1;width:26px}
+.pdfv .ld{color:#cbd5e1;text-align:center;margin-top:30vh}
+.bar-prog{height:3px;background:#374151;border-radius:2px;width:160px;margin:12px auto;overflow:hidden}.bar-prog i{display:block;height:100%;width:40%;background:#38bdf8;animation:prog 1.1s ease-in-out infinite}
+/* popup banner */
+.pop{position:fixed;top:calc(10px + var(--safe-t));left:50%;transform:translate(-50%,-140%);width:calc(100% - 24px);max-width:536px;z-index:80;background:#0f172a;color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 14px 36px rgba(0,0,0,.35);transition:transform .35s cubic-bezier(.2,1.2,.4,1)}
+.pop.show{transform:translate(-50%,0)}
+.pop img{width:36px;height:36px;border-radius:10px;background:#fff}
+.pop b{display:block;font-size:14px}.pop small{color:#cbd5e1;font-size:12.5px;display:block;white-space:pre-line;max-height:52px;overflow:hidden}
+.toast{position:fixed;bottom:calc(90px + var(--safe-b));left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;border-radius:12px;padding:10px 16px;font-size:13.5px;z-index:90;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%}
+.toast.show{opacity:1}
+.ptr{height:0;display:flex;align-items:center;justify-content:center;color:var(--mut);overflow:hidden;transition:height .2s}
+.ptr svg{width:22px;height:22px}
+.skel{background:linear-gradient(90deg,#eef2f7 25%,#f7f9fc 37%,#eef2f7 63%);background-size:400% 100%;animation:sk 1.3s ease infinite;border-radius:16px;height:86px;margin-bottom:10px}
+@keyframes sk{0%{background-position:100% 50%}100%{background-position:0 50%}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(16,185,129,.6)}70%{box-shadow:0 0 0 7px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideIn{from{transform:translateX(30%);opacity:0}to{transform:none;opacity:1}}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes prog{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="pop" id="pop" onclick="hidePop();go('updates')"><img src="icons/icon-192.png" alt=""><div style="min-width:0"><b id="pop-t"></b><small id="pop-b"></small></div></div>
+<div class="toast" id="toast"></div>
+<script>
+// ---------------------------------------------------------------- basics
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const KEEP_DAYS = 30;
+const LS = { get: (k, d) => { try { const v = localStorage.getItem('pf.' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('pf.' + k, JSON.stringify(v)); } catch {} }, del: (k) => { try { localStorage.removeItem('pf.' + k); } catch {} } };
+const COLORS = ['#0f766e', '#7c3aed', '#c2410c', '#0369a1', '#be185d', '#4d7c0f', '#1d4ed8', '#b45309', '#0e7490', '#9333ea'];
+const color = (s) => COLORS[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+const initials = (n) => String(n || '?').replace(/[^\p{L}\p{N} ]/gu, '').trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase() || '#';
+const ago = (iso) => { if (!iso) return ''; const m = Math.round((Date.now() - Date.parse(iso)) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
+const tm = (iso) => new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+const dayLabel = (iso) => { const d = new Date(iso), t = new Date(); const y = new Date(); y.setDate(t.getDate() - 1); return d.toDateString() === t.toDateString() ? 'Today' : d.toDateString() === y.toDateString() ? 'Yesterday' : d.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short' }); };
+const nice = (n) => { n = String(n || ''); return n.length > 3 && n === n.toUpperCase() && /[A-Z]/.test(n) ? n.toLowerCase().replace(/(^|[\s.\-'])\p{L}/gu, (m) => m.toUpperCase()) : n; };
+const I = {
+  today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M8 3v3M16 3v3"/><path d="m9 15 2 2 4-4"/></svg>',
+  events: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8.5l4 4v13H6z"/><path d="M14 3.5v4.5h4.5"/><path d="M9 12h6.5M9 15.5h6.5"/></svg>',
+  updates: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5a6 6 0 1 1 12 0c0 6.5 2.5 8 2.5 8h-17S6 15 6 8.5"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>',
+  me: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="4"/><path d="M4 20.5c1-4 4.2-6 8-6s7 2 8 6"/></svg>',
+  refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4.5V11h-6.5"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  chev: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  upd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4.5V11h-6.5"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  pdf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8.5l4 4v13H6z"/><path d="M14 3.5v4.5h4.5"/></svg>',
+  bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5a6 6 0 1 1 12 0c0 6.5 2.5 8 2.5 8h-17S6 15 6 8.5"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18h2"/></svg>',
+  db: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/></svg>',
+  out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4.5a1.5 1.5 0 0 1 1.5 1.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M10 16.5 5.5 12 10 7.5M5.5 12H15"/></svg>',
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M8 7.5l4-4 4 4"/><path d="M5 12v7.5h14V12"/></svg>',
+  zin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8v6M8 11h6"/></svg>',
+  dl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5V15M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg>',
+  zout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8 11h6"/></svg>',
+};
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); }
+let popT = null;
+function pop(title, body) { $('#pop-t').textContent = title; $('#pop-b').textContent = body || ''; $('#pop').classList.add('show'); clearTimeout(popT); popT = setTimeout(hidePop, 5200); if (navigator.vibrate) navigator.vibrate(30); }
+function hidePop() { $('#pop').classList.remove('show'); }
+
+// ---------------------------------------------------------------- API (Google connector of the Master)
+let CFG = null, S = LS.get('session', null), FEED = LS.get('feed', null), tab = 'today', busy = false;
+async function loadCfg() {
+  try { CFG = await (await fetch('config.json', { cache: 'no-store' })).json(); LS.set('cfg', CFG); } catch { CFG = LS.get('cfg', null); }
+  if (!CFG?.api) throw new Error('App is not set up (config.json missing).');
+}
+async function call(action, payload = {}) {
+  let r;
+  try { r = await fetch(CFG.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ app: action, token: S?.token, ...payload }), redirect: 'follow' }); }
+  catch { throw new Error('No internet connection'); }
+  const j = await r.json().catch(() => ({ ok: false, error: 'Server is busy – try again' }));
+  if (!j.ok) { if (j.relogin) { logout(true); } throw new Error(j.error || 'Something went wrong'); }
+  return j;
+}
+
+// ---------------------------------------------------------------- 30-day history (kept on this phone)
+function mergeHistory(feed) {
+  const hist = LS.get('hist', {});
+  const fresh = [];
+  for (const a of feed.activity || []) { if (!hist[a.id]) fresh.push(a); hist[a.id] = a; }
+  const cut = Date.now() - KEEP_DAYS * 864e5;
+  for (const [id, a] of Object.entries(hist)) if (Date.parse(a.at) < cut) delete hist[id];
+  LS.set('hist', hist);
+  return fresh;
+}
+const history = () => Object.values(LS.get('hist', {})).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+const lastRead = () => LS.get('read', 0);
+const unread = () => history().filter((a) => Date.parse(a.at) > lastRead()).length;
+async function prunePdfCache() {
+  try { const c = await caches.open('pf-pdf'); for (const req of await c.keys()) { const r = await c.match(req); const at = Number(r.headers.get('x-at') || 0); if (Date.now() - at > KEEP_DAYS * 864e5) await c.delete(req); } } catch {}
+}
+
+// ---------------------------------------------------------------- refresh
+async function refresh(manual = false) {
+  if (busy || !S) return;
+  busy = true; spinTop(true);
+  try {
+    const { feed } = await call('feed');
+    const first = !LS.get('hist', null);
+    const fresh = mergeHistory(feed);
+    FEED = feed; LS.set('feed', feed); LS.set('feedAt', Date.now());
+    if (!first && fresh.length && document.visibilityState === 'visible') {
+      const n = fresh.length, f = fresh[0];
+      pop(n === 1 ? `${f.type === 'cancelled' ? 'File cancelled' : f.type === 'updated' ? 'File updated' : 'New file'} – ${f.client || f.vendor}` : `${n} new updates`, fresh.slice(0, 3).map((a) => `${a.item.no ? 'File ' + a.item.no + ' – ' : ''}${a.item.product}`).join('\n'));
+    }
+    if (first) LS.set('read', Date.now());
+    render();
+    if (manual) toast('Up to date');
+  } catch (e) { if (manual || !FEED) toast(e.message); }
+  finally { busy = false; spinTop(false); }
+}
+function spinTop(on) { const b = $('#rf'); if (b) b.firstElementChild?.classList.toggle('spin', on); }
+
+// ---------------------------------------------------------------- login (number -> Get code on WhatsApp -> Log in)
+const LG = { sent: false, wait: 0, timer: null, poll: null };
+const fmtPh = (p) => { p = String(p || ''); return p.length === 12 ? `+${p.slice(0, 2)} ${p.slice(2, 7)} ${p.slice(7)}` : '+' + p; };
+const digits = (v) => String(v || '').replace(/\D/g, '');
+const logoSrc = () => { const l = LS.get('logo', null); return l ? 'data:image/png;base64,' + l : 'logo.png'; };
+function loginView(err = '') {
+  clearInterval(LG.timer); clearInterval(LG.poll); Object.assign(LG, { sent: false, wait: 0 });
+  $('#app').innerHTML = `<div class="login">
+    <div class="lg-top"><img class="lg-logo" id="lg-logo" src="${logoSrc()}" alt="${esc(CFG?.company || '')}" onerror="this.style.visibility='hidden'"></div>
+    <div class="lg-form">
+      <h1>Log in</h1>
+      <p class="lead">Enter your registered WhatsApp number</p>
+      <div class="field"><span>+${esc(CFG?.cc || '91')}</span><input id="lp" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="Mobile number" maxlength="15" value="${esc(LS.get('lastPhone', ''))}"></div>
+      <div class="field code hidden" id="lcw"><input id="lc" type="tel" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" maxlength="6"></div>
+      <button class="btn" id="lb" onclick="lgGo()">Get code</button>
+      <div class="lg-msg ${err ? 'bad' : ''}" id="le">${esc(err)}</div>
+    </div>
+    <div class="lg-foot"><img src="icons/icon-192.png" alt=""><b>Print<span>Flow</span></b></div>
+  </div>`;
+  $('#lp').addEventListener('input', () => { if (LG.sent) { LG.sent = false; $('#lcw').classList.add('hidden'); $('#lc').value = ''; msg(''); } lgBtn(); });
+  $('#lc').addEventListener('input', (e) => { e.target.value = digits(e.target.value).slice(0, 6); lgBtn(); });
+  $('#lc').addEventListener('keydown', (e) => { if (e.key === 'Enter' && digits(e.target.value).length === 6) lgGo(); });
+  $('#lp').addEventListener('keydown', (e) => { if (e.key === 'Enter') lgGo(); });
+  lgBtn();
+  // company logo (same as on the reports) - kept on the phone
+  call('config').then((c) => { if (c.logo && c.logo !== LS.get('logo', null)) { LS.set('logo', c.logo); const im = $('#lg-logo'); if (im) { im.src = logoSrc(); im.style.visibility = ''; } } if (c.vapid) LS.set('vapid', c.vapid); }).catch(() => {});
+}
+function msg(t, cls = '') { const e = $('#le'); if (e) { e.textContent = t; e.className = 'lg-msg ' + cls; } }
+function lgBtn() {
+  const b = $('#lb'); if (!b) return;
+  const ready = LG.sent && digits($('#lc').value).length === 6;
+  b.classList.toggle('go', ready);
+  if (ready) { b.disabled = false; b.textContent = 'Log in'; return; }
+  if (LG.sent && LG.wait > 0) { b.disabled = true; b.textContent = `Get code again in ${LG.wait}s`; return; }
+  b.disabled = digits($('#lp').value).length < 10; b.textContent = LG.sent ? 'Get code again' : 'Get code';
+}
+function lgGo() { if (LG.sent && digits($('#lc').value).length === 6) doLogin(); else requestCode(); }
+async function requestCode() {
+  const ph = digits($('#lp').value); if (ph.length < 10) { msg('Enter your 10-digit mobile number.', 'bad'); return; }
+  const b = $('#lb'); b.disabled = true; b.innerHTML = '<span class="spin-w"></span>';
+  try {
+    const r = await call('request_code', { phone: ph });
+    LS.set('lastPhone', ph);
+    LG.sent = true; $('#lcw').classList.remove('hidden'); $('#lcw').classList.add('slide'); $('#lc').focus();
+    msg(`Sending the code to WhatsApp ${fmtPh(r.phone)}…`);
+    startWait(r.wait || 45);
+    const t0 = Date.now(); clearInterval(LG.poll);
+    LG.poll = setInterval(async () => {
+      if (!LG.sent) return clearInterval(LG.poll);
+      try { const st = await call('code_status', { phone: ph }); if (st.sent) { clearInterval(LG.poll); msg('Code sent on WhatsApp ✓ Enter it above.', 'ok'); return; } } catch {}
+      if (Date.now() - t0 > 60000) { clearInterval(LG.poll); msg('The code is on its way – it arrives as soon as the office PC is online.'); }
+    }, 3000);
+  } catch (e) { msg(e.message, 'bad'); if (/wait/i.test(e.message)) startWait(20); }
+  lgBtn();
+}
+function startWait(sec) { LG.wait = sec; clearInterval(LG.timer); LG.timer = setInterval(() => { LG.wait = Math.max(0, LG.wait - 1); if (!LG.wait) clearInterval(LG.timer); lgBtn(); }, 1000); lgBtn(); }
+async function doLogin() {
+  // ask for notifications right away (needs the tap) - they are always on in this app
+  if (canPush() && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
+  const b = $('#lb'); b.disabled = true; b.innerHTML = '<span class="spin-w"></span>';
+  try {
+    const r = await call('login', { phone: $('#lp').value, code: $('#lc').value });
+    clearInterval(LG.timer); clearInterval(LG.poll);
+    S = { token: r.token, name: r.name, phone: r.phone }; LS.set('session', S);
+    shell(); await refresh(); ensurePush();
+  } catch (e) { msg(e.message, 'bad'); lgBtn(); }
+}
+async function logout(expired) {
+  if (!expired) { if (!confirm('Log out of PrintFlow on this phone?')) return; call('logout').catch(() => {}); }
+  S = null; FEED = null; ['session', 'feed', 'hist', 'read', 'feedAt', 'subEp', 'subAt'].forEach(LS.del); closeGate(); try { await caches.delete('pf-pdf'); } catch {}
+  loginView(expired ? 'Please log in again.' : '');
+}
+
+// ---------------------------------------------------------------- shell + tabs
+function shell() {
+  $('#app').innerHTML = `<header class="top" id="top"><img src="icons/icon-192.png" alt=""><div class="tt"><b id="tt">Today</b><small id="ts"></small></div><button class="icon-btn" id="rf" aria-label="Refresh" onclick="refresh(true)">${I.refresh}</button></header>
+    <div class="ptr" id="ptr">${I.refresh}</div>
+    <main id="main"></main>
+    <nav class="tabs">${[['today', 'Today'], ['events', 'Events'], ['updates', 'Updates'], ['me', 'Me']].map(([k, l]) => `<button data-t="${k}" onclick="go('${k}')">${I[k]}<span>${l}</span>${k === 'updates' ? '<i class="dotb hidden" id="ub"></i>' : ''}</button>`).join('')}</nav>`;
+  window.addEventListener('scroll', () => $('#top')?.classList.toggle('sc', scrollY > 4), { passive: true });
+  render();
+}
+function go(t) {
+  tab = t; closeSub();
+  if (t === 'updates') setTimeout(() => { LS.set('read', Date.now()); badge(); }, 1500);
+  render(); scrollTo({ top: 0 });
+  history_replace(t);
+}
+function history_replace(t) { try { window.history.replaceState(null, '', '#' + t); } catch {} }
+function badge() { const n = unread(), b = $('#ub'); if (!b) return; b.textContent = n > 99 ? '99+' : n; b.classList.toggle('hidden', !n); if (navigator.setAppBadge) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); }
+function render() {
+  if (!S) return;
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === tab));
+  const titles = { today: 'Today', events: 'Live events', updates: 'Updates', me: 'My account' };
+  $('#tt').textContent = titles[tab];
+  $('#ts').textContent = FEED ? `Updated ${ago(new Date(LS.get('feedAt', Date.now())).toISOString())}` : 'Loading…';
+  const m = $('#main');
+  if (!FEED) { m.innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; return; }
+  m.innerHTML = `<div class="view">${({ today: vToday, events: vEvents, updates: vUpdates, me: vMe })[tab]()}</div>`;
+  badge();
+}
+
+// ---------------------------------------------------------------- views
+const itemCard = (it) => `<div class="card item">
+  <div class="badge-no"><small>FILE</small>${esc(it.no || '–')}</div>
+  <div class="m"><b>${esc(it.product)}</b><div class="s">${esc(it.client)}${it.contact ? ' · ' + esc(nice(it.contact)) : ''}</div>
+    <div class="tags">${it.material ? `<span class="tag">${esc(it.material)}</span>` : ''}${it.size ? `<span class="tag">${esc(it.size)}</span>` : ''}${it.qty ? `<span class="tag">Qty ${esc(it.qty)}</span>` : ''}${it.sqft ? `<span class="tag">${it.sqft} sq ft</span>` : ''}<span class="tag ${it.status === 'deleted' ? 'bad' : 'ok'}">${esc(it.vendor)}</span></div>
+    <div class="s" style="margin-top:6px;font-size:11.5px">${tm(it.at)}${it.by ? ' · by ' + esc(nice(it.by)) : ''}</div></div></div>`;
+function vToday() {
+  const t = FEED.today, h = new Date().getHours();
+  const name = nice(FEED.name || S.name).split(' ')[0];
+  const notif = '';
+  return `<div class="hero"><h2>${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'}, ${esc(name)}</h2><div class="d">${new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+      <div class="kpis"><div><b>${t.files}</b><span>Files today</span></div><div><b>${(t.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft today</span></div></div>
+      ${t.pdfId ? `<button class="btn" onclick="openPdf('${t.pdfId}','Today\\'s work','${esc(t.updatedAt || '')}')">${I.pdf} Today's work report</button>` : '<div class="d" style="position:relative;z-index:1">Your live report appears with the first file today.</div>'}</div>
+    ${notif}
+    ${FEED.events.length ? `<div class="sec"><h3>Live events</h3><button onclick="go('events')">See all</button></div>${FEED.events.slice(0, 2).map(evCard).join('')}` : ''}
+    <div class="sec"><h3>Today's files</h3><span class="live"><i></i>LIVE</span></div>
+    ${t.items.length ? t.items.map(itemCard).join('') : emptyBox('No files for you yet today.')}`;
+}
+const evCard = (e) => `<div class="card ev" onclick="openEvent('${esc(e.key)}')"><div class="h"><div class="av" style="background:${color(e.client)}">${esc(initials(e.client))}</div>
+  <div style="flex:1;min-width:0"><b>${esc(e.client)}</b><span class="live"><i></i>LIVE · updated ${esc(ago(e.updatedAt))}</span></div>${I.chev}</div>
+  <div class="st"><div><b>${e.files}</b><span>Files</span></div><div><b>${(e.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft</span></div><div><b>${e.vendors.length}</b><span>Vendor${e.vendors.length === 1 ? '' : 's'}</span></div></div></div>`;
+function vEvents() { return FEED.events.length ? FEED.events.map(evCard).join('') : emptyBox('No live events right now. They appear here when files with your name (or your events) are shared.'); }
+const upIcon = { shared: I.plus, updated: I.upd, cancelled: I.x };
+const upTitle = { shared: 'New file', updated: 'File updated', cancelled: 'File cancelled' };
+function vUpdates() {
+  const h = history(), lr = lastRead();
+  if (!h.length) return emptyBox('No updates in the last 30 days.');
+  let out = '', last = '';
+  for (const a of h) {
+    const d = dayLabel(a.at);
+    if (d !== last) { out += `<div class="tl-day">${esc(d)}</div>`; last = d; }
+    const it = a.item;
+    out += `<div class="up ${Date.parse(a.at) > lr ? 'unread' : ''}" onclick="openEventByClient('${esc(a.client)}')"><div class="ic ${a.type}">${upIcon[a.type]}</div>
+      <div class="m"><b>${upTitle[a.type]} · ${it.no ? 'File ' + esc(it.no) + ' – ' : ''}${esc(it.product)}</b>
+      <div class="s">${esc(a.client)} · ${esc(a.vendor)}${it.size ? ' · ' + esc(it.size) : ''}${it.qty ? ' · Qty ' + esc(it.qty) : ''}</div>
+      ${a.old ? `<div class="old">${esc(a.old)}</div>` : ''}<div class="t">${tm(a.at)}${it.by ? ' · ' + esc(nice(it.by)) : ''}</div></div></div>`;
+  }
+  return out + `<div class="small-note" style="color:#94a3b8">Updates are kept on this phone for ${KEEP_DAYS} days.</div>`;
+}
+function vMe() {
+  const n = nice(FEED.name || S.name);
+  const hist = Object.keys(LS.get('hist', {})).length;
+  return `<div class="card"><div class="me"><div class="big" style="background:${color(n)}">${esc(initials(n))}</div><div><b style="font-size:18px">${esc(n)}</b><div style="color:var(--mut)">${esc(fmtPh(S.phone))}</div><div style="color:var(--mut);font-size:12.5px">${esc(FEED.company)}</div></div></div></div>
+    <div class="card">
+      <div class="row">${I.bell}<div class="m"><b>Notifications</b><small>Always on – a pop-up for every new, updated or cancelled file</small></div><span class="pill-on">ON</span></div>
+      <div class="row">${I.phone}<div class="m"><b>Install app</b><small>${standalone() ? 'Installed ✓' : isIOS() ? 'Share › Add to Home Screen' : 'Add PrintFlow to your Home Screen'}</small></div>${!standalone() && deferredInstall ? '<button class="btn sm" onclick="installApp()">Install</button>' : ''}</div>
+      <div class="row">${I.db}<div class="m"><b>Saved on this phone</b><small>${hist} update(s) · kept ${KEEP_DAYS} days, then removed automatically</small></div><button class="btn sm ghost" onclick="clearData()">Clear</button></div>
+      <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
+    </div>
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v1.2</div>`;
+}
+const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
+async function clearData() { if (!confirm('Remove saved updates and reports from this phone?')) return; LS.del('hist'); try { await caches.delete('pf-pdf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
+
+// ---------------------------------------------------------------- event page
+function openEventByClient(c) { const e = FEED.events.find((x) => x.client.toLowerCase() === String(c).toLowerCase()); if (e) openEvent(e.key); else toast('This event has finished – it is in your updates only.'); }
+function openEvent(key) {
+  const e = FEED.events.find((x) => x.key === key); if (!e) return;
+  closeSub();
+  const d = document.createElement('div'); d.className = 'sub'; d.id = 'sub';
+  d.innerHTML = `<header class="top"><button class="icon-btn" onclick="closeSub()" aria-label="Back">${I.back}</button><div class="tt"><b>${esc(e.client)}</b><small><span class="live"><i></i>LIVE</span> · updated ${esc(ago(e.updatedAt))}</small></div></header>
+    <main style="padding-bottom:40px"><div class="view">
+      <div class="stat3"><div><b>${e.files}</b><span>Files</span></div><div><b>${(e.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft</span></div><div><b>${esc(new Date(e.startDay).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }))}</b><span>Since</span></div></div>
+      <button class="btn" style="margin:14px 0" onclick="openPdf('${e.pdfId}','${esc(e.client).replace(/'/g, '\\\'')}','${esc(e.updatedAt || '')}')">${I.pdf} Open live event report</button>
+      ${e.coordinators.length ? `<div class="sec" style="margin-top:6px"><h3>Team</h3></div><div class="chips">${e.coordinators.map((n) => `<span class="chip"><i style="background:${color(n)}">${esc(initials(n))}</i>${esc(nice(n))}</span>`).join('')}</div>` : ''}
+      <div class="sec"><h3>Files</h3><span style="color:var(--mut);font-size:13px">${e.vendors.map(esc).join(', ')}</span></div>
+      ${e.items.length ? e.items.map(itemCard).join('') : emptyBox('No files yet.')}
+    </div></main>`;
+  document.body.appendChild(d);
+  try { window.history.pushState({ sub: 1 }, ''); } catch {}
+}
+function closeSub() { const s = $('#sub'); if (s) s.remove(); }
+window.addEventListener('popstate', () => { if ($('.pdfv')) { closePdf(); return; } if ($('#sub')) { closeSub(); } });
+
+// ---------------------------------------------------------------- PDF viewer (inside the app)
+let pdfjs = null, pdfDoc = null, zoom = 1, pdfObs = null;
+async function pdfBytes(id, ver) {
+  const key = `pdf/${id}?v=${encodeURIComponent(ver || '')}`;
+  let cache = null; try { cache = await caches.open('pf-pdf'); const hit = await cache.match(key); if (hit) return new Uint8Array(await hit.arrayBuffer()); } catch {}
+  const { data } = await call('pdf', { id });
+  const bin = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+  try { if (cache) { for (const k of await cache.keys()) if (k.url.includes(`pdf/${id}?`)) await cache.delete(k); await cache.put(key, new Response(bin, { headers: { 'x-at': String(Date.now()), 'content-type': 'application/pdf' } })); } } catch {}
+  return bin;
+}
+async function openPdf(id, title, ver) {
+  const v = document.createElement('div'); v.className = 'pdfv';
+  v.innerHTML = `<div class="bar"><button class="icon-btn" onclick="closePdf()" aria-label="Close">${I.back}</button><b>${esc(title)}</b><button class="icon-btn" onclick="zoomBy(-1)" aria-label="Zoom out">${I.zout}</button><button class="icon-btn" onclick="zoomBy(1)" aria-label="Zoom in">${I.zin}</button><button class="icon-btn" id="pdl" aria-label="Download">${I.dl}</button><button class="icon-btn" id="pshare" aria-label="Share">${I.share}</button></div>
+    <div class="pages" id="pages"><div class="ld">Loading report…<div class="bar-prog"><i></i></div></div></div><div class="pg hidden" id="pgi"></div>`;
+  document.body.appendChild(v);
+  try { window.history.pushState({ pdf: 1 }, ''); } catch {}
+  try {
+    const bytes = await pdfBytes(id, ver);
+    if (!pdfjs) { pdfjs = await import('./vendor/pdf.min.mjs'); pdfjs.GlobalWorkerOptions.workerSrc = './vendor/pdf.worker.min.mjs'; }
+    pdfDoc = await pdfjs.getDocument({ data: bytes.slice() }).promise;
+    zoom = 1; await drawPages();
+    $('#pdl').onclick = () => {
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+      const a = document.createElement('a'); a.href = url; a.download = `${title}.pdf`; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000); toast('Downloading…');
+    };
+    $('#pshare').onclick = async () => {
+      const f = new File([bytes], `${title}.pdf`, { type: 'application/pdf' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title }).catch(() => {}); else toast('Sharing is not available on this phone');
+    };
+  } catch (e) { const p = $('#pages'); if (p) p.innerHTML = `<div class="ld">Could not open the report.<br><small>${esc(e.message)}</small></div>`; }
+}
+async function drawPages() {
+  const box = $('#pages'); if (!box || !pdfDoc) return;
+  box.innerHTML = '';
+  const width = Math.min(box.clientWidth - 16, 900) * zoom, dpr = Math.min(window.devicePixelRatio || 1, 3);
+  pdfObs?.disconnect();
+  pdfObs = new IntersectionObserver((ents) => ents.forEach(async (en) => {
+    const c = en.target; if (!en.isIntersecting || c.dataset.done) return; c.dataset.done = 1;
+    const page = await pdfDoc.getPage(+c.dataset.p);
+    const vp0 = page.getViewport({ scale: 1 }), scale = width / vp0.width, vp = page.getViewport({ scale: scale * dpr });
+    c.width = vp.width; c.height = vp.height;
+    await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+  }), { root: box, rootMargin: '600px' });
+  const first = await pdfDoc.getPage(1); const r = first.getViewport({ scale: 1 }); const h = width * r.height / r.width;
+  for (let i = 1; i <= pdfDoc.numPages; i++) { const c = document.createElement('canvas'); c.dataset.p = i; c.style.width = width + 'px'; c.style.height = h + 'px'; box.appendChild(c); pdfObs.observe(c); }
+  const pg = $('#pgi'); pg.classList.remove('hidden');
+  const upd = () => { const cs = [...box.querySelectorAll('canvas')]; const i = cs.findIndex((c) => c.offsetTop + c.offsetHeight / 2 > box.scrollTop); pg.textContent = `Page ${Math.max(1, i + 1)} of ${pdfDoc.numPages}`; };
+  box.onscroll = upd; upd();
+}
+function zoomBy(d) { zoom = Math.min(3, Math.max(1, +(zoom + d * 0.5).toFixed(2))); drawPages(); }
+function closePdf() { $('.pdfv')?.remove(); pdfObs?.disconnect(); pdfDoc?.destroy?.(); pdfDoc = null; }
+
+// ---------------------------------------------------------------- notifications (push)
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const canPush = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const b64u = (s) => { const p = '='.repeat((4 - s.length % 4) % 4); const b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, (c) => c.charCodeAt(0)); };
+const iosVer = () => { const m = navigator.userAgent.match(/OS (\d+)_(\d+)/); return m ? +m[1] + +m[2] / 100 : 0; };
+/** Notifications are required: subscribe silently, or show a screen until they are allowed. */
+async function ensurePush() {
+  if (!S) return;
+  if (!canPush()) {
+    if (isIOS() && !standalone() && iosVer() >= 16.04) return gate('install');
+    return; // very old phone: works without notifications
+  }
+  if (Notification.permission === 'granted') { closeGate(); return subscribe().catch(() => {}); }
+  gate(Notification.permission === 'denied' ? 'denied' : 'ask');
+}
+async function subscribe() {
+  const reg = await navigator.serviceWorker.ready;
+  let vapid = LS.get('vapid', null); if (!vapid) { vapid = (await call('config')).vapid; LS.set('vapid', vapid); }
+  const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(vapid) });
+  const j = sub.toJSON();
+  if (LS.get('subEp', '') !== j.endpoint || Date.now() - LS.get('subAt', 0) > 7 * 864e5) { await call('subscribe', { sub: j }); LS.set('subEp', j.endpoint); LS.set('subAt', Date.now()); }
+}
+function gate(kind) {
+  closeGate();
+  const g = document.createElement('div'); g.className = 'gate'; g.id = 'gate';
+  const body = {
+    ask: `<h2>Turn on notifications</h2><p>PrintFlow tells you the moment a file is shared, changed or cancelled. Notifications are needed to use the app.</p><button class="btn" onclick="allowPush()">Allow notifications</button>`,
+    denied: `<h2>Notifications are blocked</h2><p>They are needed to use PrintFlow. Please allow them:</p><ol>${isIOS() ? '<li>Open <b>Settings › Notifications</b></li><li>Tap <b>PrintFlow</b></li><li>Turn on <b>Allow Notifications</b></li>' : '<li>Tap the <b>ⓘ / lock</b> icon or long-press the PrintFlow icon › <b>App info</b></li><li>Open <b>Notifications</b> (or Site settings › Notifications)</li><li>Choose <b>Allow</b></li>'}</ol><button class="btn" onclick="ensurePush()">I have turned them on</button>`,
+    install: `<h2>Add PrintFlow to your Home Screen</h2><p>On iPhone, notifications work only from the Home Screen app.</p><ol><li>Tap <b>Share</b> (square with arrow) at the bottom</li><li>Tap <b>Add to Home Screen</b> › <b>Add</b></li><li>Open <b>PrintFlow</b> from your Home Screen – you stay logged in</li></ol>`,
+  }[kind];
+  g.innerHTML = `<div class="gi">${I.bell}</div>${body}`;
+  document.body.appendChild(g);
+}
+function closeGate() { $('#gate')?.remove(); }
+async function allowPush() {
+  const p = await Notification.requestPermission().catch(() => 'default');
+  if (p === 'granted') { closeGate(); try { await subscribe(); toast('Notifications are on'); } catch (e) { toast('Could not connect notifications: ' + e.message); } }
+  else gate(p === 'denied' ? 'denied' : 'ask');
+}
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; if (tab === 'me') render(); });
+async function installApp() { if (!deferredInstall) return; deferredInstall.prompt(); await deferredInstall.userChoice.catch(() => {}); deferredInstall = null; render(); }
+
+// ---------------------------------------------------------------- pull to refresh
+(() => {
+  let y0 = null, dy = 0;
+  addEventListener('touchstart', (e) => { y0 = scrollY <= 0 && !$('#sub') && !$('.pdfv') ? e.touches[0].clientY : null; }, { passive: true });
+  addEventListener('touchmove', (e) => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); const p = $('#ptr'); if (p) { p.style.height = Math.min(dy / 2, 56) + 'px'; p.firstElementChild.style.transform = `rotate(${dy * 2}deg)`; } }, { passive: true });
+  addEventListener('touchend', () => { const p = $('#ptr'); if (p) p.style.height = '0'; if (dy > 110) refresh(true); y0 = null; dy = 0; });
+})();
+
+// ---------------------------------------------------------------- start
+(async () => {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.addEventListener('message', (e) => {
+      if (e.data?.type === 'push') { pop(e.data.title, e.data.body); refresh(); }
+      if (e.data?.type === 'open') { refresh(); go('updates'); }
+    });
+  }
+  try { await loadCfg(); } catch (e) { $('#app').innerHTML = `<div class="login"><h1>Print<span>Flow</span></h1><p>${esc(e.message)}</p></div>`; return; }
+  if (!S) return loginView();
+  const h = location.hash.slice(1); if (['today', 'events', 'updates', 'me'].includes(h)) tab = h;
+  shell(); refresh(); ensurePush();
+  prunePdfCache();
+  setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, 20000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (Date.now() - LS.get('feedAt', 0) > 15000) refresh(); if ($('#gate')) ensurePush(); } });
+  setInterval(() => { if (FEED) $('#ts').textContent = `Updated ${ago(new Date(LS.get('feedAt', Date.now())).toISOString())}`; }, 30000);
+})();
+</script>
+</body>
+</html>
