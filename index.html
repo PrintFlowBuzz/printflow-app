@@ -124,9 +124,40 @@ nav.tabs button.on{color:var(--blue)}nav.tabs button.on svg{transform:translateY
 .up .ic.event{background:#f4ebff;color:#7c3aed}.up .ic.shared{background:#ecfdf5;color:#059669}.up .ic.updated{background:#eff6ff;color:#2563eb}.up .ic.cancelled{background:#fef2f2;color:#dc2626}
 .up .m{flex:1;min-width:0}.up .m b{font-size:14.5px;display:block;padding-right:14px}.up .m .s{font-size:12.5px;color:var(--mut)}.up .t{font-size:11.5px;color:#94a3b8;margin-top:3px}
 .old{font-size:12px;color:#94a3b8;text-decoration:line-through;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v8: working dates, file status, file page */
+.evd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.evd div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff}
+.evd small{display:block;font-size:10px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+.evd b{font-size:14px}.evd b.on{color:#059669}
+.prog{margin-top:10px}.prog .bar{height:6px;border-radius:4px;background:#eef2f6;overflow:hidden;display:flex}
+.prog .bar i{display:block;height:100%}.prog .bar i.d{background:#12b76a}.prog .bar i.p{background:#f79009}
+.prog .t{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut);margin-top:5px;font-weight:600}
+.ev-done{width:100%;margin-top:12px;padding:10px;border-radius:12px;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px;color:#fff;background:linear-gradient(135deg,#12b76a,#067647)}
+.ev-done svg{width:17px;height:17px}.ev-done.wait{background:#f2f4f7;color:#475467;border:1px solid var(--line)}
+.stb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.stb button{padding:8px 0;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:13px;color:#475467;display:flex;align-items:center;justify-content:center;gap:5px}
+.stb button svg{width:15px;height:15px}
+.stb .d.on{background:#ecfdf5;border-color:#6ce9a6;color:#067647}.stb .p.on{background:#fffaeb;border-color:#fec84b;color:#b54708}
+.pnote{margin-top:8px;font-size:12.5px;color:#b54708;background:#fffaeb;border-radius:9px;padding:6px 9px}
+.item{cursor:pointer}.item.need{border-color:#fda29b;box-shadow:0 0 0 3px rgba(240,68,56,.12)}
+.ith{flex-shrink:0;width:42px;height:42px;border-radius:12px;object-fit:cover;background:#f2f4f7}
+.sttag{font-size:11px;font-weight:800;letter-spacing:.4px;border-radius:7px;padding:2px 8px}.sttag.d{background:#ecfdf5;color:#067647}.sttag.p{background:#fffaeb;color:#b54708}.sttag.n{background:#f2f4f7;color:#667085}
+.fimg{background:#fff;border:1px solid var(--line);border-radius:16px;min-height:200px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--mut);font-size:13px}
+.fimg img{display:block;max-width:100%;max-height:60vh;margin:0 auto}
+.kv{background:#fff;border:1px solid var(--line);border-radius:16px;margin-top:12px}
+.kv div{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}.kv div:first-child{border-top:0}
+.kv span{color:var(--mut)}.kv b{text-align:right;word-break:break-word}
+.sheet-bg{position:fixed;inset:0;z-index:60;background:rgba(16,24,40,.45);display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .2s}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 4px;font-size:17px}.sheet p{margin:0 0 10px;color:var(--mut);font-size:13px}
+.sheet textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:15px;resize:vertical;box-sizing:border-box}
+.sheet .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.nt{cursor:pointer}
 /* sub page */
 .sub{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;max-width:560px;margin:0 auto;animation:slideIn .28s cubic-bezier(.2,.8,.2,1)}
 .sub .top{background:rgba(243,246,251,.92)}
+#sub2{z-index:45}
 .stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stat3 div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}.stat3 b{display:block;font-size:22px}.stat3 span{font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -210,6 +241,7 @@ const I = {
   out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4.5a1.5 1.5 0 0 1 1.5 1.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M10 16.5 5.5 12 10 7.5M5.5 12H15"/></svg>',
   share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M8 7.5l4-4 4 4"/><path d="M5 12v7.5h14V12"/></svg>',
   zin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8v6M8 11h6"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
   dl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5V15M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg>',
@@ -266,7 +298,7 @@ async function refresh(manual = false) {
       pop(n === 1 ? `${upTitle[f.type] || 'Update'} – ${f.client || f.vendor}` : `${n} new updates`, fresh.slice(0, 3).map((a) => a.type === 'event' ? `Event: ${a.event?.client || ''} ${evDate(a.event?.date)}` : `${a.item.no ? 'File ' + a.item.no + ' – ' : ''}${a.item.product}`).join('\n'));
     }
     if (first) LS.set('read', Date.now());
-    render();
+    reRender();
     if (manual) toast('Up to date');
   } catch (e) { if (manual || !FEED) toast(e.message); }
   finally { busy = false; spinTop(false); }
@@ -341,7 +373,7 @@ async function doLogin() {
   } catch (e) { msg(e.message, 'bad'); lgBtn(); }
 }
 async function logout(expired) {
-  if (!expired) { if (!confirm('Log out of PrintFlow on this phone?')) return; call('logout').catch(() => {}); }
+  if (!expired) { call('logout').catch(() => {}); }
   S = null; FEED = null; ['session', 'feed', 'hist', 'read', 'feedAt', 'subEp', 'subAt'].forEach(LS.del); closeGate(); try { await caches.delete('pf-pdf'); } catch {}
   loginView(expired ? 'Please log in again.' : '');
 }
@@ -376,11 +408,14 @@ function render() {
 }
 
 // ---------------------------------------------------------------- views
-const itemCard = (it) => `<div class="card item">
-  <div class="badge-no"><small>FILE</small>${esc(it.no || '–')}</div>
+const dmy = (d) => { if (!d) return ''; const t = new Date(String(d).length === 10 ? d + 'T00:00:00' : d); return isNaN(t) ? d : t.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }); };
+const stTag = (st) => !st ? '<span class="sttag n">NOT MARKED</span>' : st.s === 'done' ? '<span class="sttag d">DONE</span>' : '<span class="sttag p">PENDING</span>';
+const stBtns = (it) => it.status === 'deleted' ? '' : `<div class="stb" onclick="event.stopPropagation()"><button class="d ${it.st?.s === 'done' ? 'on' : ''}" onclick="setStatus('${esc(it.id)}','done')">${I.check} Done</button><button class="p ${it.st?.s === 'pending' ? 'on' : ''}" onclick="askPending('${esc(it.id)}')">${I.clock} Pending</button></div>${it.st?.s === 'pending' && it.st.note ? `<div class="pnote"><b>Reason:</b> ${esc(it.st.note)}</div>` : ''}`;
+const itemCard = (it, act = true) => `<div class="card item" data-id="${esc(it.id)}" onclick="openFile('${esc(it.id)}')">
+  ${THUMB[it.id] ? `<img class="ith" src="${THUMB[it.id]}" alt="">` : `<div class="badge-no"><small>FILE</small>${esc(it.no || '–')}</div>`}
   <div class="m"><b>${esc(it.product)}</b><div class="s">${esc(it.client)}${it.contact ? ' · ' + esc(nice(it.contact)) : ''}</div>
     <div class="tags">${it.material ? `<span class="tag">${esc(it.material)}</span>` : ''}${it.size ? `<span class="tag">${esc(it.size)}</span>` : ''}${it.qty ? `<span class="tag">Qty ${esc(it.qty)}</span>` : ''}${it.sqft ? `<span class="tag">${it.sqft} sq ft</span>` : ''}<span class="tag ${it.status === 'deleted' ? 'bad' : 'ok'}">${esc(it.vendor)}</span></div>
-    <div class="s" style="margin-top:6px;font-size:11.5px">${tm(it.at)}${it.by ? ' · by ' + esc(nice(it.by)) : ''}</div></div></div>`;
+    <div class="s" style="margin-top:6px;font-size:11.5px;display:flex;justify-content:space-between;gap:8px;align-items:center"><span>${tm(it.at)}${it.by ? ' · by ' + esc(nice(it.by)) : ''}</span>${stTag(it.st)}</div>${act ? stBtns(it) : ''}</div></div>`;
 function vToday() {
   const t = FEED.today, h = new Date().getHours();
   const name = nice(FEED.name || S.name).split(' ')[0];
@@ -390,13 +425,19 @@ function vToday() {
       ${t.pdfId ? `<button class="btn" onclick="openPdf('${t.pdfId}','Today\\'s work','${esc(t.updatedAt || '')}')">${I.pdf} Today's work report</button>` : '<div class="d" style="position:relative;z-index:1">Your live report appears with the first file today.</div>'}</div>
     ${notif}
     ${FEED.events.length ? `<div class="sec"><h3>Live events</h3><button onclick="go('events')">See all</button></div>${FEED.events.slice(0, 2).map(evCard).join('')}` : ''}
-    ${(FEED.notices || []).length ? `<div class="sec"><h3>Upcoming events</h3></div>${FEED.notices.slice(0, 6).map((n) => { const t = n.date ? new Date(n.date + 'T00:00:00') : null; return `<div class="card nt"><div class="nt-d">${t && !isNaN(t) ? `<small>${t.toLocaleDateString('en-IN', { month: 'short' }).toUpperCase()}</small>${t.getDate()}` : '—'}</div><div class="m"><b>${esc(n.client || 'Event')}</b><div class="s">${[t && !isNaN(t) ? t.toLocaleDateString('en-IN', { weekday: 'long' }) : '', n.venue].filter(Boolean).map(esc).join(' · ')}</div>${(n.coordinators || []).length ? `<div class="s" style="margin-top:3px">${n.coordinators.map(esc).join(', ')}</div>` : ''}</div></div>`; }).join('')}` : ''}
+    ${(FEED.notices || []).length ? `<div class="sec"><h3>Upcoming events</h3></div>${FEED.notices.slice(0, 6).map((n) => { const t = n.date ? new Date(n.date + 'T00:00:00') : null; return `<div class="card nt" onclick="openNotice('${esc(n.id)}')"><div class="nt-d">${t && !isNaN(t) ? `<small>${t.toLocaleDateString('en-IN', { month: 'short' }).toUpperCase()}</small>${t.getDate()}` : '—'}</div><div class="m"><b>${esc(n.client || 'Event')}</b><div class="s">${[t && !isNaN(t) ? t.toLocaleDateString('en-IN', { weekday: 'long' }) : '', n.venue].filter(Boolean).map(esc).join(' · ')}</div>${(n.coordinators || []).length ? `<div class="s" style="margin-top:3px">${n.coordinators.map(esc).join(', ')}</div>` : ''}</div></div>`; }).join('')}` : ''}
     <div class="sec"><h3>Today's files</h3><span class="live"><i></i>LIVE</span></div>
     ${t.items.length ? t.items.map(itemCard).join('') : emptyBox('No files for you yet today.')}`;
 }
+const marks = (e) => { const it = (e.items || []).filter((x) => x.status !== 'deleted'); const d = it.filter((x) => x.st?.s === 'done').length, p = it.filter((x) => x.st?.s === 'pending' && x.st.note).length; return { n: it.length, d, p, left: it.length - d - p }; };
+const evDates = (e) => `<div class="evd"><div><small>Working Start Date</small><b>${esc(dmy(e.startDay))}</b></div><div><small>Working End Date</small>${e.doneAt ? `<b>${esc(dmy(e.endDay || e.doneAt))}</b>` : `<b class="on">Ongoing</b>`}</div></div>`;
+const evProg = (e) => { const m = marks(e); if (!m.n) return ''; return `<div class="prog"><div class="bar"><i class="d" style="width:${(m.d / m.n) * 100}%"></i><i class="p" style="width:${(m.p / m.n) * 100}%"></i></div><div class="t"><span>${m.d} done${m.p ? ` · ${m.p} pending` : ''}</span><span>${m.left ? `${m.left} not marked` : 'All files marked'}</span></div></div>`; };
+const doneBtn = (e) => { const m = marks(e); return `<button class="ev-done ${m.left ? 'wait' : ''}" onclick="event.stopPropagation();eventDone('${esc(e.key)}','${esc(e.startDay)}')">${I.check} ${m.left ? `Event Done · mark ${m.left} file${m.left === 1 ? '' : 's'} first` : 'Event Done'}</button>`; };
 const evCard = (e) => `<div class="card ev" onclick="openEvent('${esc(e.key)}')"><div class="h"><div class="av" style="background:${color(e.client)}">${esc(initials(e.client))}</div>
   <div style="flex:1;min-width:0"><b>${esc(e.client)}</b><span class="live"><i></i>LIVE · updated ${esc(ago(e.updatedAt))}</span></div>${I.chev}</div>
-  <div class="st"><div><b>${e.files}</b><span>Files</span></div><div><b>${(e.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft</span></div><div><b>${e.vendors.length}</b><span>Vendor${e.vendors.length === 1 ? '' : 's'}</span></div></div></div>`;
+  ${evDates(e)}
+  <div class="st"><div><b>${e.files}</b><span>Files</span></div><div><b>${(e.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft</span></div><div><b>${e.vendors.length}</b><span>Vendor${e.vendors.length === 1 ? '' : 's'}</span></div></div>
+  ${evProg(e)}${doneBtn(e)}</div>`;
 let evTab = 'live';
 function vEvents() {
   const past = FEED.past || [];
@@ -406,11 +447,20 @@ function vEvents() {
 }
 const pastCard = (e) => `<div class="card ev past"><div class="h"><div class="av" style="background:#98a2b3">${esc(initials(e.client))}</div>
   <div style="flex:1;min-width:0"><b>${esc(e.client)}</b><span class="donetag">${I.check} DONE · ${esc(new Date(e.doneAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }))}${e.doneBy ? ' · ' + esc(nice(e.doneBy)) : ''}</span></div></div>
-  <div class="st"><div><b>${e.files || 0}</b><span>Files</span></div><div><b>${(e.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft</span></div><div><b>${esc(new Date(e.startDay).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }))}</b><span>Started</span></div></div>
+  ${evDates(e)}
+  <div class="st"><div><b>${e.files || 0}</b><span>Files</span></div><div><b>${(e.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft</span></div><div><b>${e.pending || 0}</b><span>Pending</span></div></div>
   <div class="pact">${e.pdfId ? `<button class="btn sm ghost" onclick="openPdf('${e.pdfId}','${esc(e.client).replace(/'/g, "\\'")}','${esc(e.doneAt)}')">${I.pdf} Report</button>` : ''}<button class="btn sm ghost" onclick="eventDone('${esc(e.key)}','${esc(e.startDay)}',true)">${I.upd} Reopen</button></div></div>`;
 async function eventDone(key, startDay, undo = false) {
-  if (!undo && !confirm('Mark this event as done?\n\nIt moves to Past Events. If new files come for it, it shows as live again.')) return;
-  try { await call('event_done', { key, startDay, undo }); toast(undo ? 'Event is live again' : 'Moved to Past Events ✓'); closeSub(); evTab = undo ? 'live' : 'past'; go('events'); await refresh(); }
+  if (!undo) {
+    const e = FEED.events.find((x) => x.key === key && x.startDay === startDay);
+    const m = e && marks(e);
+    if (m && m.left) { // every file must be marked Done, or Pending with a reason
+      if (!$('#sub') || SUB?.key !== key) openEvent(key);
+      setTimeout(() => { const need = e.items.filter((x) => x.status !== 'deleted' && !(x.st && (x.st.s === 'done' || x.st.note))); document.querySelectorAll('#sub .item').forEach((c) => c.classList.toggle('need', need.some((x) => x.id === c.dataset.id))); document.querySelector('#sub .item.need')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
+      toast(`Mark ${m.left} file${m.left === 1 ? '' : 's'} Done or Pending first`); return;
+    }
+  }
+  try { await call('event_done', { key, startDay, undo }); toast(undo ? 'Event is live again' : 'Event done – final report sent to the Admin ✓'); closeSub(); evTab = undo ? 'live' : 'past'; go('events'); await refresh(); }
   catch (e) { toast(e.message); }
 }
 const upIcon = { shared: I.plus, updated: I.upd, cancelled: I.x, event: I.cal };
@@ -426,11 +476,11 @@ function vUpdates() {
     const it = a.item || {};
     if (a.type === 'event') {
       const e = a.event || {};
-      out += `<div class="up ${Date.parse(a.at) > lr ? 'unread' : ''}"><div class="ic event">${I.cal}</div><div class="m"><b>Event update · ${esc(e.client || 'Event')}</b>
+      out += `<div class="up ${Date.parse(a.at) > lr ? 'unread' : ''}" onclick="openNotice('${esc(String(a.id).replace(/^e_/, ''))}')"><div class="ic event">${I.cal}</div><div class="m"><b>Event update · ${esc(e.client || 'Event')}</b>
         <div class="s">${[evDate(e.date), e.venue].filter(Boolean).map(esc).join(' · ')}</div>${(e.coordinators || []).length ? `<div class="s">Co-ordinators: ${e.coordinators.map(esc).join(', ')}</div>` : ''}<div class="t">${tm(a.at)}</div></div></div>`;
       continue;
     }
-    out += `<div class="up ${Date.parse(a.at) > lr ? 'unread' : ''}" onclick="openEventByClient('${esc(a.client)}')"><div class="ic ${a.type}">${upIcon[a.type]}</div>
+    out += `<div class="up ${Date.parse(a.at) > lr ? 'unread' : ''}" onclick="openFile('${esc(it.id || '')}')"><div class="ic ${a.type}">${upIcon[a.type]}</div>
       <div class="m"><b>${upTitle[a.type]} · ${it.no ? 'File ' + esc(it.no) + ' – ' : ''}${esc(it.product)}</b>
       <div class="s">${esc(a.client)} · ${esc(a.vendor)}${it.size ? ' · ' + esc(it.size) : ''}${it.qty ? ' · Qty ' + esc(it.qty) : ''}</div>
       ${a.old ? `<div class="old">${esc(a.old)}</div>` : ''}<div class="t">${tm(a.at)}${it.by ? ' · ' + esc(nice(it.by)) : ''}</div></div></div>`;
@@ -447,32 +497,131 @@ function vMe() {
       <div class="row">${I.db}<div class="m"><b>Saved on this phone</b><small>${hist} update(s) · kept ${KEEP_DAYS} days, then removed automatically</small></div><button class="btn sm ghost" onclick="clearData()">Clear</button></div>
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v1.4</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v1.5</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
-async function clearData() { if (!confirm('Remove saved updates and reports from this phone?')) return; LS.del('hist'); try { await caches.delete('pf-pdf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
+async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
 
 // ---------------------------------------------------------------- event page
 function openEventByClient(c) { const e = FEED.events.find((x) => x.client.toLowerCase() === String(c).toLowerCase()); if (e) openEvent(e.key); else toast('This event has finished – it is in your updates only.'); }
-function openEvent(key) {
-  const e = FEED.events.find((x) => x.key === key); if (!e) return;
-  closeSub();
-  const d = document.createElement('div'); d.className = 'sub'; d.id = 'sub';
+let SUB = null, FSUB = null;
+function openEvent(key, again = false) {
+  const e = FEED.events.find((x) => x.key === key); if (!e) { if (again) closeSub(); return; }
+  if (!again) closeSub();
+  SUB = { key };
+  const d = again ? $('#sub') : document.createElement('div'); if (!d) return;
+  if (!again) { d.className = 'sub'; d.id = 'sub'; }
+  const y = d.scrollTop;
   d.innerHTML = `<header class="top"><button class="icon-btn" onclick="closeSub()" aria-label="Back">${I.back}</button><div class="tt"><b>${esc(e.client)}</b><small><span class="live"><i></i>LIVE</span> · updated ${esc(ago(e.updatedAt))}</small></div></header>
     <main style="padding-bottom:40px"><div class="view">
-      <div class="stat3"><div><b>${e.files}</b><span>Files</span></div><div><b>${(e.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft</span></div><div><b>${esc(new Date(e.startDay).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }))}</b><span>Since</span></div></div>
-      <button class="btn" style="margin:14px 0" onclick="openPdf('${e.pdfId}','${esc(e.client).replace(/'/g, '\\\'')}','${esc(e.updatedAt || '')}')">${I.pdf} Open live event report</button>
+      ${evDates(e)}
+      <div class="stat3" style="margin-top:8px"><div><b>${e.files}</b><span>Files</span></div><div><b>${(e.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft</span></div><div><b>${e.vendors.length}</b><span>Vendor${e.vendors.length === 1 ? '' : 's'}</span></div></div>
+      ${evProg(e)}
+      <button class="btn ghost" style="margin:14px 0" ${e.pdfId ? '' : 'disabled'} onclick="openPdf('${e.pdfId}','${esc(e.client).replace(/'/g, '\\\'')}','${esc(e.updatedAt || '')}')">${I.pdf} Open live event report</button>
       ${e.coordinators.length ? `<div class="sec" style="margin-top:6px"><h3>Team</h3></div><div class="chips">${e.coordinators.map((n) => `<span class="chip"><i style="background:${color(n)}">${esc(initials(n))}</i>${esc(nice(n))}</span>`).join('')}</div>` : ''}
       <div class="sec"><h3>Files</h3><span style="color:var(--mut);font-size:13px">${e.vendors.map(esc).join(', ')}</span></div>
-      ${e.items.length ? e.items.map(itemCard).join('') : emptyBox('No files yet.')}
-      <button class="btn done-btn" onclick="eventDone('${esc(e.key)}','${esc(e.startDay)}')">${I.check} Event Done</button>
-      <div class="small-note">Moves this event to Past Events for everyone on the team.</div>
+      ${e.items.length ? e.items.map((it) => itemCard(it)).join('') : emptyBox('No files yet.')}
+      ${doneBtn(e)}
+      <div class="small-note">Mark every file Done (or Pending with a reason), then tap Event Done. The final report goes to the Admin on WhatsApp and the event moves to Past Events.</div>
     </div></main>`;
-  document.body.appendChild(d);
-  try { window.history.pushState({ sub: 1 }, ''); } catch {}
+  if (!again) { document.body.appendChild(d); try { window.history.pushState({ sub: 1 }, ''); } catch {} }
+  else d.scrollTop = y;
+  loadThumbs(e.items);
 }
-function closeSub() { const s = $('#sub'); if (s) s.remove(); }
-window.addEventListener('popstate', () => { if ($('.pdfv')) { closePdf(); return; } if ($('#sub')) { closeSub(); } });
+function closeSub() { const s = $('#sub'); if (s) s.remove(); SUB = null; closeFile(); }
+function closeFile() { const s = $('#sub2'); if (s) s.remove(); FSUB = null; }
+window.addEventListener('popstate', () => { if ($('.sheet-bg')) { $('.sheet-bg').remove(); return; } if ($('.pdfv')) { closePdf(); return; } if ($('#sub2')) { closeFile(); return; } if ($('#sub')) { closeSub(); } });
+
+// ---------------------------------------------------------------- one file (details + picture)
+const THUMB = {}; const thumbWait = {};
+async function getThumb(id) {
+  if (id in THUMB) return THUMB[id];
+  if (!thumbWait[id]) thumbWait[id] = call('thumb', { id }).then((r) => (THUMB[id] = r.data ? 'data:image/jpeg;base64,' + r.data : null)).catch(() => null).finally(() => delete thumbWait[id]);
+  return thumbWait[id];
+}
+async function loadThumbs(items) { // small pictures on the cards, one after another
+  for (const it of (items || []).slice(0, 40)) {
+    if (it.id in THUMB) continue;
+    const src = await getThumb(it.id);
+    if (!src) continue;
+    document.querySelectorAll(`.item[data-id="${CSS.escape(it.id)}"] .badge-no`).forEach((b) => { const im = document.createElement('img'); im.className = 'ith'; im.src = src; b.replaceWith(im); });
+  }
+}
+function findItem(id) {
+  let best = null;
+  const see = (x) => { if (x && x.id === id && (!best || (x.st && !best.st))) best = x; };
+  (FEED.events || []).forEach((e) => e.items.forEach(see)); (FEED.today?.items || []).forEach(see);
+  if (!best) for (const a of history()) if (a.item?.id === id) { best = a.item; break; }
+  return best;
+}
+function eventOf(id) { return (FEED.events || []).find((e) => e.items.some((x) => x.id === id)); }
+function openFile(id, again = false) {
+  if (!id) return;
+  const it = findItem(id); if (!it) { toast('This file is no longer available.'); return; }
+  FSUB = { id };
+  let d = $('#sub2');
+  const fresh = !d || !again;
+  if (!d) { d = document.createElement('div'); d.className = 'sub'; d.id = 'sub2'; }
+  const ev = eventOf(id), live = !!ev && it.status !== 'deleted';
+  const row = (k, v) => v || v === 0 ? `<div><span>${k}</span><b>${esc(v)}</b></div>` : '';
+  d.innerHTML = `<header class="top"><button class="icon-btn" onclick="window.history.back()" aria-label="Back">${I.back}</button><div class="tt"><b>${it.no ? 'File ' + esc(it.no) + ' – ' : ''}${esc(it.product)}</b><small>${esc(it.client)}</small></div></header>
+    <main style="padding-bottom:40px"><div class="view">
+      <div class="fimg" id="fimg">${THUMB[id] ? `<img src="${THUMB[id]}" alt="">` : THUMB[id] === null ? 'No picture for this file' : 'Loading picture…'}</div>
+      <div class="kv">
+        ${row('Status', it.status === 'deleted' ? 'Cancelled' : !it.st ? 'Not marked' : it.st.s === 'done' ? 'Done' : 'Pending')}
+        ${it.st ? row('Marked by', `${nice(it.st.by || '')}${it.st.at ? ' · ' + tm(it.st.at) : ''}`) : ''}
+        ${it.st?.s === 'pending' ? row('Reason', it.st.note) : ''}
+        ${row('File no.', it.no)}${row('Item', it.product)}${row('Event / client', it.client)}${row('Contact', it.contact ? nice(it.contact) : '')}
+        ${row('Material', it.material)}${row('Size', it.size)}${row('Quantity', it.qty)}${row('Sq ft', it.sqft || '')}
+        ${row('Vendor', it.vendor)}${row('Shared', tm(it.at))}${row('Shared by', it.by ? nice(it.by) : '')}${row('File name', it.file)}
+      </div>
+      ${live ? stBtns(it) : ''}
+      ${ev ? `<button class="btn ghost" style="margin-top:14px" onclick="closeFile();openEvent('${esc(ev.key)}')">${I.events} Open event – ${esc(ev.client)}</button>` : ''}
+    </div></main>`;
+  if (fresh && !d.isConnected) { document.body.appendChild(d); try { window.history.pushState({ sub: 2 }, ''); } catch {} }
+  if (!(id in THUMB)) getThumb(id).then((src) => { const b = $('#fimg'); if (b && FSUB?.id === id) b.innerHTML = src ? `<img src="${src}" alt="">` : 'No picture for this file'; });
+}
+// Done / Pending for one file (Pending needs a reason)
+function walkItems(id, fn) { (FEED.events || []).forEach((e) => e.items.forEach((x) => x.id === id && fn(x))); (FEED.today?.items || []).forEach((x) => x.id === id && fn(x)); }
+function reRender() { render(); if (SUB && $('#sub')) openEvent(SUB.key, true); if (FSUB && $('#sub2')) openFile(FSUB.id, true); }
+async function setStatus(id, s, note = '') {
+  const before = findItem(id)?.st || null;
+  const st = { s, note: s === 'pending' ? note : '', by: FEED.name || S.name, at: new Date().toISOString() };
+  walkItems(id, (x) => { x.st = st; }); LS.set('feed', FEED); reRender();
+  try { await call('file_status', { id, s, note }); toast(s === 'done' ? 'Marked Done' : 'Marked Pending'); }
+  catch (e) { walkItems(id, (x) => { x.st = before; }); reRender(); toast(e.message); }
+}
+function askPending(id) {
+  const it = findItem(id); if (!it) return;
+  $('.sheet-bg')?.remove();
+  const b = document.createElement('div'); b.className = 'sheet-bg';
+  b.innerHTML = `<div class="sheet" onclick="event.stopPropagation()"><h3>Pending – ${it.no ? 'File ' + esc(it.no) + ' – ' : ''}${esc(it.product)}</h3><p>Write why this file is still pending. It shows in the final report.</p>
+    <textarea id="pn" placeholder="e.g. Vendor will deliver tomorrow morning">${esc(it.st?.s === 'pending' ? it.st.note : '')}</textarea>
+    <div class="row2"><button class="btn ghost" onclick="this.closest('.sheet-bg').remove()">Cancel</button><button class="btn" id="pnok" disabled>Submit</button></div></div>`;
+  b.onclick = () => b.remove();
+  document.body.appendChild(b);
+  const t = $('#pn'), ok = $('#pnok');
+  const upd = () => { ok.disabled = t.value.trim().length < 3; }; upd();
+  t.oninput = upd; t.focus();
+  ok.onclick = () => { const n = t.value.trim(); if (n.length < 3) return; b.remove(); setStatus(id, 'pending', n); };
+}
+// ---------------------------------------------------------------- one upcoming event
+function openNotice(id) {
+  const all = [...(FEED.notices || [])]; for (const a of history()) if (a.type === 'event' && String(a.id) === 'e_' + id) all.push({ id, ...a.event, at: a.at });
+  const n = all.find((x) => String(x.id) === String(id)); if (!n) return;
+  closeFile();
+  const d = document.createElement('div'); d.className = 'sub'; d.id = 'sub2'; FSUB = null;
+  const t = n.date ? new Date(n.date + 'T00:00:00') : null;
+  const row = (k, v) => v ? `<div><span>${k}</span><b>${esc(v)}</b></div>` : '';
+  const live = (FEED.events || []).find((e) => e.client.toLowerCase() === String(n.client || '').toLowerCase());
+  d.innerHTML = `<header class="top"><button class="icon-btn" onclick="window.history.back()" aria-label="Back">${I.back}</button><div class="tt"><b>${esc(n.client || 'Event')}</b><small>Upcoming event</small></div></header>
+    <main style="padding-bottom:40px"><div class="view">
+      <div class="card nt" style="cursor:default"><div class="nt-d">${t && !isNaN(t) ? `<small>${t.toLocaleDateString('en-IN', { month: 'short' }).toUpperCase()}</small>${t.getDate()}` : '—'}</div><div class="m"><b>${esc(n.client || 'Event')}</b><div class="s">${t && !isNaN(t) ? esc(t.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })) : ''}</div></div></div>
+      <div class="kv">${row('Event', n.client)}${row('Date', t && !isNaN(t) ? dmy(n.date) : n.date)}${row('Venue', n.venue)}${row('Co-ordinators', (n.coordinators || []).join(', '))}${row('Sent', n.at ? tm(n.at) : '')}</div>
+      ${live ? `<button class="btn ghost" style="margin-top:14px" onclick="closeFile();openEvent('${esc(live.key)}')">${I.events} Open live event</button>` : ''}
+    </div></main>`;
+  document.body.appendChild(d); try { window.history.pushState({ sub: 2 }, ''); } catch {}
+}
 
 // ---------------------------------------------------------------- PDF viewer (inside the app)
 let pdfjs = null, pdfDoc = null, zoom = 1, pdfObs = null;
