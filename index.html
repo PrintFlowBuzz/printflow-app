@@ -93,6 +93,7 @@ nav.tabs button.on{color:var(--blue)}nav.tabs button.on svg{transform:translateY
 .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
 .tag{font-size:11.5px;font-weight:600;color:#334155;background:#f1f5f9;border-radius:7px;padding:2px 8px}
 .tag.ok{background:#ecfdf5;color:#047857}.tag.bad{background:#fef2f2;color:#b91c1c}.tag.upd{background:#eff6ff;color:#1d4ed8}
+.nt{display:flex;gap:12px;align-items:center}.nt-d{flex-shrink:0;width:48px;height:52px;border-radius:13px;background:linear-gradient(160deg,#8b5cf6,#6d28d9);color:#fff;font-weight:800;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}.nt-d small{font-size:9.5px;letter-spacing:.8px;opacity:.85;margin-bottom:3px}.nt .m{min-width:0}.nt .m b{display:block;font-size:15px}.nt .s{color:var(--mut);font-size:12.5px}
 .ev{position:relative;overflow:hidden;cursor:pointer;transition:transform .15s}
 .ev:active{transform:scale(.985)}
 .ev .h{display:flex;align-items:center;gap:12px}
@@ -111,7 +112,7 @@ nav.tabs button.on{color:var(--blue)}nav.tabs button.on svg{transform:translateY
 .up.unread:after{content:'';position:absolute;top:14px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--blue)}
 .up .ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .up .ic svg{width:19px;height:19px}
-.up .ic.shared{background:#ecfdf5;color:#059669}.up .ic.updated{background:#eff6ff;color:#2563eb}.up .ic.cancelled{background:#fef2f2;color:#dc2626}
+.up .ic.event{background:#f4ebff;color:#7c3aed}.up .ic.shared{background:#ecfdf5;color:#059669}.up .ic.updated{background:#eff6ff;color:#2563eb}.up .ic.cancelled{background:#fef2f2;color:#dc2626}
 .up .m{flex:1;min-width:0}.up .m b{font-size:14.5px;display:block;padding-right:14px}.up .m .s{font-size:12.5px;color:var(--mut)}.up .t{font-size:11.5px;color:#94a3b8;margin-top:3px}
 .old{font-size:12px;color:#94a3b8;text-decoration:line-through;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* sub page */
@@ -200,6 +201,7 @@ const I = {
   out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4.5a1.5 1.5 0 0 1 1.5 1.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M10 16.5 5.5 12 10 7.5M5.5 12H15"/></svg>',
   share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M8 7.5l4-4 4 4"/><path d="M5 12v7.5h14V12"/></svg>',
   zin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8v6M8 11h6"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
   dl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5V15M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg>',
   zout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8 11h6"/></svg>',
 };
@@ -251,7 +253,7 @@ async function refresh(manual = false) {
     FEED = feed; LS.set('feed', feed); LS.set('feedAt', Date.now());
     if (!first && fresh.length && document.visibilityState === 'visible') {
       const n = fresh.length, f = fresh[0];
-      pop(n === 1 ? `${f.type === 'cancelled' ? 'File cancelled' : f.type === 'updated' ? 'File updated' : 'New file'} – ${f.client || f.vendor}` : `${n} new updates`, fresh.slice(0, 3).map((a) => `${a.item.no ? 'File ' + a.item.no + ' – ' : ''}${a.item.product}`).join('\n'));
+      pop(n === 1 ? `${upTitle[f.type] || 'Update'} – ${f.client || f.vendor}` : `${n} new updates`, fresh.slice(0, 3).map((a) => a.type === 'event' ? `Event: ${a.event?.client || ''} ${evDate(a.event?.date)}` : `${a.item.no ? 'File ' + a.item.no + ' – ' : ''}${a.item.product}`).join('\n'));
     }
     if (first) LS.set('read', Date.now());
     render();
@@ -378,6 +380,7 @@ function vToday() {
       ${t.pdfId ? `<button class="btn" onclick="openPdf('${t.pdfId}','Today\\'s work','${esc(t.updatedAt || '')}')">${I.pdf} Today's work report</button>` : '<div class="d" style="position:relative;z-index:1">Your live report appears with the first file today.</div>'}</div>
     ${notif}
     ${FEED.events.length ? `<div class="sec"><h3>Live events</h3><button onclick="go('events')">See all</button></div>${FEED.events.slice(0, 2).map(evCard).join('')}` : ''}
+    ${(FEED.notices || []).length ? `<div class="sec"><h3>Upcoming events</h3></div>${FEED.notices.slice(0, 6).map((n) => { const t = n.date ? new Date(n.date + 'T00:00:00') : null; return `<div class="card nt"><div class="nt-d">${t && !isNaN(t) ? `<small>${t.toLocaleDateString('en-IN', { month: 'short' }).toUpperCase()}</small>${t.getDate()}` : '—'}</div><div class="m"><b>${esc(n.client || 'Event')}</b><div class="s">${[t && !isNaN(t) ? t.toLocaleDateString('en-IN', { weekday: 'long' }) : '', n.venue].filter(Boolean).map(esc).join(' · ')}</div>${(n.coordinators || []).length ? `<div class="s" style="margin-top:3px">${n.coordinators.map(esc).join(', ')}</div>` : ''}</div></div>`; }).join('')}` : ''}
     <div class="sec"><h3>Today's files</h3><span class="live"><i></i>LIVE</span></div>
     ${t.items.length ? t.items.map(itemCard).join('') : emptyBox('No files for you yet today.')}`;
 }
@@ -385,8 +388,9 @@ const evCard = (e) => `<div class="card ev" onclick="openEvent('${esc(e.key)}')"
   <div style="flex:1;min-width:0"><b>${esc(e.client)}</b><span class="live"><i></i>LIVE · updated ${esc(ago(e.updatedAt))}</span></div>${I.chev}</div>
   <div class="st"><div><b>${e.files}</b><span>Files</span></div><div><b>${(e.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft</span></div><div><b>${e.vendors.length}</b><span>Vendor${e.vendors.length === 1 ? '' : 's'}</span></div></div></div>`;
 function vEvents() { return FEED.events.length ? FEED.events.map(evCard).join('') : emptyBox('No live events right now. They appear here when files with your name (or your events) are shared.'); }
-const upIcon = { shared: I.plus, updated: I.upd, cancelled: I.x };
-const upTitle = { shared: 'New file', updated: 'File updated', cancelled: 'File cancelled' };
+const upIcon = { shared: I.plus, updated: I.upd, cancelled: I.x, event: I.cal };
+const upTitle = { shared: 'New file', updated: 'File updated', cancelled: 'File cancelled', event: 'Event update' };
+const evDate = (d) => { if (!d) return ''; const t = new Date(d + 'T00:00:00'); return isNaN(t) ? d : t.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short' }); };
 function vUpdates() {
   const h = history(), lr = lastRead();
   if (!h.length) return emptyBox('No updates in the last 30 days.');
@@ -394,7 +398,13 @@ function vUpdates() {
   for (const a of h) {
     const d = dayLabel(a.at);
     if (d !== last) { out += `<div class="tl-day">${esc(d)}</div>`; last = d; }
-    const it = a.item;
+    const it = a.item || {};
+    if (a.type === 'event') {
+      const e = a.event || {};
+      out += `<div class="up ${Date.parse(a.at) > lr ? 'unread' : ''}"><div class="ic event">${I.cal}</div><div class="m"><b>Event update · ${esc(e.client || 'Event')}</b>
+        <div class="s">${[evDate(e.date), e.venue].filter(Boolean).map(esc).join(' · ')}</div>${(e.coordinators || []).length ? `<div class="s">Co-ordinators: ${e.coordinators.map(esc).join(', ')}</div>` : ''}<div class="t">${tm(a.at)}</div></div></div>`;
+      continue;
+    }
     out += `<div class="up ${Date.parse(a.at) > lr ? 'unread' : ''}" onclick="openEventByClient('${esc(a.client)}')"><div class="ic ${a.type}">${upIcon[a.type]}</div>
       <div class="m"><b>${upTitle[a.type]} · ${it.no ? 'File ' + esc(it.no) + ' – ' : ''}${esc(it.product)}</b>
       <div class="s">${esc(a.client)} · ${esc(a.vendor)}${it.size ? ' · ' + esc(it.size) : ''}${it.qty ? ' · Qty ' + esc(it.qty) : ''}</div>
@@ -412,7 +422,7 @@ function vMe() {
       <div class="row">${I.db}<div class="m"><b>Saved on this phone</b><small>${hist} update(s) · kept ${KEEP_DAYS} days, then removed automatically</small></div><button class="btn sm ghost" onclick="clearData()">Clear</button></div>
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v1.2</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v1.3</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { if (!confirm('Remove saved updates and reports from this phone?')) return; LS.del('hist'); try { await caches.delete('pf-pdf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
