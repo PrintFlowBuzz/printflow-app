@@ -142,8 +142,18 @@ nav.tabs button.on{color:var(--blue)}nav.tabs button.on svg{transform:translateY
 .item{cursor:pointer}.item.need{border-color:#fda29b;box-shadow:0 0 0 3px rgba(240,68,56,.12)}
 .ith{flex-shrink:0;width:42px;height:42px;border-radius:12px;object-fit:cover;background:#f2f4f7}
 .sttag{font-size:11px;font-weight:800;letter-spacing:.4px;border-radius:7px;padding:2px 8px}.sttag.d{background:#ecfdf5;color:#067647}.sttag.p{background:#fffaeb;color:#b54708}.sttag.n{background:#f2f4f7;color:#667085}
-.fimg{background:#fff;border:1px solid var(--line);border-radius:16px;min-height:200px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--mut);font-size:13px}
-.fimg img{display:block;max-width:100%;max-height:60vh;margin:0 auto}
+.fimg{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:13px;min-height:90px}
+.fimg img{display:block;width:auto;height:auto;max-width:100%;max-height:38vh;border:1px solid #e4e7ec;border-radius:4px;box-shadow:0 1px 4px rgba(16,24,40,.08);image-rendering:auto}
+.fimg .np{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 0}.fimg .np b{font-size:18px;color:#98a2b3;letter-spacing:1px}
+.udays{margin-top:6px}
+.uday{margin-bottom:10px}
+.uday>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:14px;cursor:pointer;font-weight:700}
+.uday>summary::-webkit-details-marker{display:none}
+.uday>summary .c{margin-left:auto;font-size:12px;font-weight:700;color:var(--blue);background:#eef4ff;border-radius:10px;padding:1px 9px}
+.uday>summary .n{font-size:11px;font-weight:800;color:#fff;background:var(--blue);border-radius:10px;padding:1px 7px}
+.uday>summary svg{width:18px;height:18px;color:#98a2b3;transition:transform .2s}.uday[open]>summary svg{transform:rotate(90deg)}
+.uday[open]>summary{border-color:#c7d7fe;background:#f8faff}
+.uday .ub{padding-top:8px}
 .kv{background:#fff;border:1px solid var(--line);border-radius:16px;margin-top:12px}
 .kv div{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}.kv div:first-child{border-top:0}
 .kv span{color:var(--mut)}.kv b{text-align:right;word-break:break-word}
@@ -272,6 +282,10 @@ function mergeHistory(feed) {
   const hist = LS.get('hist', {});
   const fresh = [];
   for (const a of feed.activity || []) { if (!hist[a.id]) fresh.push(a); hist[a.id] = a; }
+  if (Array.isArray(feed.live)) { // files deleted or removed anywhere -> gone from Updates
+    const live = new Set(feed.live), now = new Set((feed.activity || []).map((a) => a.id));
+    for (const [id, a] of Object.entries(hist)) if (a.type !== 'event' && (!a.item?.id || !live.has(a.item.id)) && !now.has(id)) delete hist[id];
+  }
   const cut = Date.now() - KEEP_DAYS * 864e5;
   for (const [id, a] of Object.entries(hist)) if (Date.parse(a.at) < cut) delete hist[id];
   LS.set('hist', hist);
@@ -299,6 +313,7 @@ async function refresh(manual = false) {
     }
     if (first) LS.set('read', Date.now());
     reRender();
+    prefetchThumbs();
     if (manual) toast('Up to date');
   } catch (e) { if (manual || !FEED) toast(e.message); }
   finally { busy = false; spinTop(false); }
@@ -466,26 +481,32 @@ async function eventDone(key, startDay, undo = false) {
 const upIcon = { shared: I.plus, updated: I.upd, cancelled: I.x, event: I.cal };
 const upTitle = { shared: 'New file', updated: 'File updated', cancelled: 'File cancelled', event: 'Event update' };
 const evDate = (d) => { if (!d) return ''; const t = new Date(d + 'T00:00:00'); return isNaN(t) ? d : t.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short' }); };
+const dayOpen = {};
 function vUpdates() {
   const h = history(), lr = lastRead();
   if (!h.length) return emptyBox('No updates in the last 30 days.');
-  let out = '', last = '';
-  for (const a of h) {
-    const d = dayLabel(a.at);
-    if (d !== last) { out += `<div class="tl-day">${esc(d)}</div>`; last = d; }
+  const groups = [];
+  for (const a of h) { const k = new Date(a.at).toDateString(); let g = groups[groups.length - 1]; if (!g || g.k !== k) { g = { k, label: dayLabel(a.at), list: [] }; groups.push(g); } g.list.push(a); }
+  return `<div class="udays">${groups.map((g, i) => { const open = g.k in dayOpen ? dayOpen[g.k] : i === 0; const nu = g.list.filter((a) => Date.parse(a.at) > lr).length;
+    return `<details class="uday" ${open ? 'open' : ''} ontoggle="dayOpen['${g.k}']=this.open"><summary>${I.chev}<span>${esc(g.label === 'Today' || g.label === 'Yesterday' ? g.label + ' · ' + new Date(g.list[0].at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : g.label)}</span>${nu ? `<span class="n">${nu} new</span>` : ''}<span class="c">${g.list.length}</span></summary><div class="ub">${g.list.map((a) => upRow(a, lr)).join('')}</div></details>`; }).join('')}</div>
+    <div class="small-note" style="color:#94a3b8">Updates are kept on this phone for ${KEEP_DAYS} days.</div>`;
+}
+function upRow(a, lr) {
+  let out = '';
+  {
     const it = a.item || {};
     if (a.type === 'event') {
       const e = a.event || {};
       out += `<div class="up ${Date.parse(a.at) > lr ? 'unread' : ''}" onclick="openNotice('${esc(String(a.id).replace(/^e_/, ''))}')"><div class="ic event">${I.cal}</div><div class="m"><b>Event update · ${esc(e.client || 'Event')}</b>
         <div class="s">${[evDate(e.date), e.venue].filter(Boolean).map(esc).join(' · ')}</div>${(e.coordinators || []).length ? `<div class="s">Co-ordinators: ${e.coordinators.map(esc).join(', ')}</div>` : ''}<div class="t">${tm(a.at)}</div></div></div>`;
-      continue;
+      return out;
     }
     out += `<div class="up ${Date.parse(a.at) > lr ? 'unread' : ''}" onclick="openFile('${esc(it.id || '')}')"><div class="ic ${a.type}">${upIcon[a.type]}</div>
       <div class="m"><b>${upTitle[a.type]} · ${it.no ? 'File ' + esc(it.no) + ' – ' : ''}${esc(it.product)}</b>
       <div class="s">${esc(a.client)} · ${esc(a.vendor)}${it.size ? ' · ' + esc(it.size) : ''}${it.qty ? ' · Qty ' + esc(it.qty) : ''}</div>
       ${a.old ? `<div class="old">${esc(a.old)}</div>` : ''}<div class="t">${tm(a.at)}${it.by ? ' · ' + esc(nice(it.by)) : ''}</div></div></div>`;
   }
-  return out + `<div class="small-note" style="color:#94a3b8">Updates are kept on this phone for ${KEEP_DAYS} days.</div>`;
+  return out;
 }
 function vMe() {
   const n = nice(FEED.name || S.name);
@@ -497,7 +518,7 @@ function vMe() {
       <div class="row">${I.db}<div class="m"><b>Saved on this phone</b><small>${hist} update(s) · kept ${KEEP_DAYS} days, then removed automatically</small></div><button class="btn sm ghost" onclick="clearData()">Clear</button></div>
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v1.5</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v1.6</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -533,15 +554,51 @@ function closeFile() { const s = $('#sub2'); if (s) s.remove(); FSUB = null; }
 window.addEventListener('popstate', () => { if ($('.sheet-bg')) { $('.sheet-bg').remove(); return; } if ($('.pdfv')) { closePdf(); return; } if ($('#sub2')) { closeFile(); return; } if ($('#sub')) { closeSub(); } });
 
 // ---------------------------------------------------------------- one file (details + picture)
-const THUMB = {}; const thumbWait = {};
+const THUMB = {}; const thumbWait = {}; const NOPIC = LS.get('nopic', {});
+const b64Blob = (b) => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Blob([u], { type: 'image/jpeg' }); };
+async function thumbCache() { try { return await caches.open('pf-th'); } catch { return null; } }
+async function loadSavedThumbs() { // pictures saved on this phone earlier -> shown at once
+  const c = await thumbCache(); if (!c) return;
+  for (const req of await c.keys()) { const id = new URL(req.url).pathname.split('/').pop(); if (THUMB[id]) continue; const r = await c.match(req); if (r) THUMB[id] = URL.createObjectURL(await r.blob()); }
+}
+async function saveThumbs(data) {
+  const c = await thumbCache();
+  for (const [id, b] of Object.entries(data || {})) {
+    if (!b) { NOPIC[id] = Date.now(); continue; }
+    const blob = b64Blob(b); THUMB[id] = URL.createObjectURL(blob); delete NOPIC[id];
+    try { await c?.put(new Request('/th/' + id), new Response(blob, { headers: { 'content-type': 'image/jpeg' } })); } catch {}
+  }
+  LS.set('nopic', NOPIC);
+}
+let prefetching = false;
+async function prefetchThumbs() { // download the pictures of new files in the background
+  if (prefetching || !FEED) return; prefetching = true;
+  try {
+    const ids = [...new Set([...(FEED.events || []).flatMap((e) => e.items.map((x) => x.id)), ...(FEED.today?.items || []).map((x) => x.id), ...(FEED.live || []), ...(FEED.activity || []).map((a) => a.item?.id).filter(Boolean)])];
+    const want = ids.filter((id) => !THUMB[id] && !(NOPIC[id] && Date.now() - NOPIC[id] < 20 * 60000)).slice(0, 96);
+    for (let i = 0; i < want.length; i += 8) {
+      const part = want.slice(i, i + 8);
+      const r = await call('thumbs', { ids: part }).catch(() => null);
+      if (!r) break;
+      await saveThumbs(r.data);
+      part.forEach((id) => { if (THUMB[id]) document.querySelectorAll(`.item[data-id="${CSS.escape(id)}"] .badge-no`).forEach((b) => { const im = document.createElement('img'); im.className = 'ith'; im.src = THUMB[id]; b.replaceWith(im); }); });
+      if (FSUB && part.includes(FSUB.id)) showPic(FSUB.id);
+    }
+    // remove pictures of files that are gone
+    if (Array.isArray(FEED.live)) { const keep = new Set(ids), c = await thumbCache(); if (c) for (const req of await c.keys()) { const id = new URL(req.url).pathname.split('/').pop(); if (!keep.has(id)) { await c.delete(req); delete THUMB[id]; } } }
+  } finally { prefetching = false; }
+}
 async function getThumb(id) {
-  if (id in THUMB) return THUMB[id];
-  if (!thumbWait[id]) thumbWait[id] = call('thumb', { id }).then((r) => (THUMB[id] = r.data ? 'data:image/jpeg;base64,' + r.data : null)).catch(() => null).finally(() => delete thumbWait[id]);
+  if (THUMB[id]) return THUMB[id];
+  if (NOPIC[id] && Date.now() - NOPIC[id] < 20 * 60000) return null;
+  if (!thumbWait[id]) thumbWait[id] = call('thumbs', { ids: [id] }).then((r) => saveThumbs(r.data)).catch(() => {}).then(() => THUMB[id] || null).finally(() => delete thumbWait[id]);
   return thumbWait[id];
 }
+function picHtml(id, it) { return THUMB[id] ? `<img src="${THUMB[id]}" alt="${esc(it?.product || '')}">` : `<div class="np"><b>${esc((String(it?.file || '').split('.').pop() || 'FILE').toUpperCase())}</b><span>${NOPIC[id] ? 'No preview for this file' : 'Getting picture…'}</span></div>`; }
+function showPic(id) { const b = $('#fimg'); if (b && FSUB?.id === id) b.innerHTML = picHtml(id, findItem(id)); }
 async function loadThumbs(items) { // small pictures on the cards, one after another
   for (const it of (items || []).slice(0, 40)) {
-    if (it.id in THUMB) continue;
+    if (THUMB[it.id]) continue;
     const src = await getThumb(it.id);
     if (!src) continue;
     document.querySelectorAll(`.item[data-id="${CSS.escape(it.id)}"] .badge-no`).forEach((b) => { const im = document.createElement('img'); im.className = 'ith'; im.src = src; b.replaceWith(im); });
@@ -566,20 +623,21 @@ function openFile(id, again = false) {
   const row = (k, v) => v || v === 0 ? `<div><span>${k}</span><b>${esc(v)}</b></div>` : '';
   d.innerHTML = `<header class="top"><button class="icon-btn" onclick="window.history.back()" aria-label="Back">${I.back}</button><div class="tt"><b>${it.no ? 'File ' + esc(it.no) + ' – ' : ''}${esc(it.product)}</b><small>${esc(it.client)}</small></div></header>
     <main style="padding-bottom:40px"><div class="view">
-      <div class="fimg" id="fimg">${THUMB[id] ? `<img src="${THUMB[id]}" alt="">` : THUMB[id] === null ? 'No picture for this file' : 'Loading picture…'}</div>
+      <div class="fimg" id="fimg">${picHtml(id, it)}</div>
       <div class="kv">
+        ${row('Event', it.client)}${row('Item', it.product)}${row('File No.', it.no)}${row('File Name', it.file)}
+        ${row('Size & Quantity', [it.size, it.qty ? 'Qty ' + it.qty : ''].filter(Boolean).join(' · '))}${row('Sq Ft', it.sqft || '')}
+        ${row('Material', it.material)}${row('Shared By', it.by ? nice(it.by) : '')}${row('Vendor', it.vendor)}${row('Shared', tm(it.at))}
+        ${row('Contact', it.contact ? nice(it.contact) : '')}
         ${row('Status', it.status === 'deleted' ? 'Cancelled' : !it.st ? 'Not marked' : it.st.s === 'done' ? 'Done' : 'Pending')}
-        ${it.st ? row('Marked by', `${nice(it.st.by || '')}${it.st.at ? ' · ' + tm(it.st.at) : ''}`) : ''}
+        ${it.st ? row('Marked By', `${nice(it.st.by || '')}${it.st.at ? ' · ' + tm(it.st.at) : ''}`) : ''}
         ${it.st?.s === 'pending' ? row('Reason', it.st.note) : ''}
-        ${row('File no.', it.no)}${row('Item', it.product)}${row('Event / client', it.client)}${row('Contact', it.contact ? nice(it.contact) : '')}
-        ${row('Material', it.material)}${row('Size', it.size)}${row('Quantity', it.qty)}${row('Sq ft', it.sqft || '')}
-        ${row('Vendor', it.vendor)}${row('Shared', tm(it.at))}${row('Shared by', it.by ? nice(it.by) : '')}${row('File name', it.file)}
       </div>
       ${live ? stBtns(it) : ''}
       ${ev ? `<button class="btn ghost" style="margin-top:14px" onclick="closeFile();openEvent('${esc(ev.key)}')">${I.events} Open event – ${esc(ev.client)}</button>` : ''}
     </div></main>`;
   if (fresh && !d.isConnected) { document.body.appendChild(d); try { window.history.pushState({ sub: 2 }, ''); } catch {} }
-  if (!(id in THUMB)) getThumb(id).then((src) => { const b = $('#fimg'); if (b && FSUB?.id === id) b.innerHTML = src ? `<img src="${src}" alt="">` : 'No picture for this file'; });
+  if (!THUMB[id]) getThumb(id).then(() => showPic(id));
 }
 // Done / Pending for one file (Pending needs a reason)
 function walkItems(id, fn) { (FEED.events || []).forEach((e) => e.items.forEach((x) => x.id === id && fn(x))); (FEED.today?.items || []).forEach((x) => x.id === id && fn(x)); }
@@ -740,6 +798,7 @@ async function installApp() { if (!deferredInstall) return; deferredInstall.prom
   try { await loadCfg(); } catch (e) { $('#app').innerHTML = `<div class="login"><h1>Print<span>Flow</span></h1><p>${esc(e.message)}</p></div>`; return; }
   if (!S) return loginView();
   const h = location.hash.slice(1); if (['today', 'events', 'updates', 'me'].includes(h)) tab = h;
+  await loadSavedThumbs().catch(() => {});
   shell(); refresh(); ensurePush();
   prunePdfCache();
   setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, 20000);
