@@ -94,6 +94,15 @@ nav.tabs button.on{color:var(--blue)}nav.tabs button.on svg{transform:translateY
 .tag{font-size:11.5px;font-weight:600;color:#334155;background:#f1f5f9;border-radius:7px;padding:2px 8px}
 .tag.ok{background:#ecfdf5;color:#047857}.tag.bad{background:#fef2f2;color:#b91c1c}.tag.upd{background:#eff6ff;color:#1d4ed8}
 .nt{display:flex;gap:12px;align-items:center}.nt-d{flex-shrink:0;width:48px;height:52px;border-radius:13px;background:linear-gradient(160deg,#8b5cf6,#6d28d9);color:#fff;font-weight:800;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}.nt-d small{font-size:9.5px;letter-spacing:.8px;opacity:.85;margin-bottom:3px}.nt .m{min-width:0}.nt .m b{display:block;font-size:15px}.nt .s{color:var(--mut);font-size:12.5px}
+.seg2{display:flex;background:#e9eef5;border-radius:12px;padding:4px;margin:6px 0 12px}
+.seg2 button{flex:1;padding:9px 0;border-radius:9px;font-weight:700;font-size:13.5px;color:#475467}
+.seg2 button b{display:inline-block;min-width:20px;margin-left:4px;padding:0 6px;border-radius:10px;background:#d0d5dd;color:#344054;font-size:11.5px}
+.seg2 button.on{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(16,24,40,.12)}.seg2 button.on b{background:#dbe5ff;color:var(--blue)}
+.ev.past{cursor:default;background:#fcfcfd}
+.donetag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#475467;letter-spacing:.4px}.donetag svg{width:13px;height:13px;color:#12b76a}
+.pact{display:flex;gap:8px;margin-top:12px}.pact .btn{flex:1}
+.btn.sm svg{width:16px;height:16px}
+.done-btn{margin-top:18px;background:linear-gradient(135deg,#12b76a,#067647);box-shadow:0 8px 20px rgba(6,118,71,.28)}
 .ev{position:relative;overflow:hidden;cursor:pointer;transition:transform .15s}
 .ev:active{transform:scale(.985)}
 .ev .h{display:flex;align-items:center;gap:12px}
@@ -201,6 +210,7 @@ const I = {
   out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4.5a1.5 1.5 0 0 1 1.5 1.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M10 16.5 5.5 12 10 7.5M5.5 12H15"/></svg>',
   share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M8 7.5l4-4 4 4"/><path d="M5 12v7.5h14V12"/></svg>',
   zin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8v6M8 11h6"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
   dl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5V15M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg>',
   zout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8 11h6"/></svg>',
@@ -387,7 +397,22 @@ function vToday() {
 const evCard = (e) => `<div class="card ev" onclick="openEvent('${esc(e.key)}')"><div class="h"><div class="av" style="background:${color(e.client)}">${esc(initials(e.client))}</div>
   <div style="flex:1;min-width:0"><b>${esc(e.client)}</b><span class="live"><i></i>LIVE · updated ${esc(ago(e.updatedAt))}</span></div>${I.chev}</div>
   <div class="st"><div><b>${e.files}</b><span>Files</span></div><div><b>${(e.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft</span></div><div><b>${e.vendors.length}</b><span>Vendor${e.vendors.length === 1 ? '' : 's'}</span></div></div></div>`;
-function vEvents() { return FEED.events.length ? FEED.events.map(evCard).join('') : emptyBox('No live events right now. They appear here when files with your name (or your events) are shared.'); }
+let evTab = 'live';
+function vEvents() {
+  const past = FEED.past || [];
+  const seg = `<div class="seg2"><button class="${evTab === 'live' ? 'on' : ''}" onclick="evTab='live';render()">Live Events <b>${FEED.events.length}</b></button><button class="${evTab === 'past' ? 'on' : ''}" onclick="evTab='past';render()">Past Events <b>${past.length}</b></button></div>`;
+  if (evTab === 'past') return seg + (past.length ? past.map(pastCard).join('') : emptyBox('No past events yet. When an event is finished, open it and tap "Event Done".'));
+  return seg + (FEED.events.length ? FEED.events.map(evCard).join('') : emptyBox('No live events right now. They appear here when files with your name (or your events) are shared.'));
+}
+const pastCard = (e) => `<div class="card ev past"><div class="h"><div class="av" style="background:#98a2b3">${esc(initials(e.client))}</div>
+  <div style="flex:1;min-width:0"><b>${esc(e.client)}</b><span class="donetag">${I.check} DONE · ${esc(new Date(e.doneAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }))}${e.doneBy ? ' · ' + esc(nice(e.doneBy)) : ''}</span></div></div>
+  <div class="st"><div><b>${e.files || 0}</b><span>Files</span></div><div><b>${(e.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft</span></div><div><b>${esc(new Date(e.startDay).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }))}</b><span>Started</span></div></div>
+  <div class="pact">${e.pdfId ? `<button class="btn sm ghost" onclick="openPdf('${e.pdfId}','${esc(e.client).replace(/'/g, "\\'")}','${esc(e.doneAt)}')">${I.pdf} Report</button>` : ''}<button class="btn sm ghost" onclick="eventDone('${esc(e.key)}','${esc(e.startDay)}',true)">${I.upd} Reopen</button></div></div>`;
+async function eventDone(key, startDay, undo = false) {
+  if (!undo && !confirm('Mark this event as done?\n\nIt moves to Past Events. If new files come for it, it shows as live again.')) return;
+  try { await call('event_done', { key, startDay, undo }); toast(undo ? 'Event is live again' : 'Moved to Past Events ✓'); closeSub(); evTab = undo ? 'live' : 'past'; go('events'); await refresh(); }
+  catch (e) { toast(e.message); }
+}
 const upIcon = { shared: I.plus, updated: I.upd, cancelled: I.x, event: I.cal };
 const upTitle = { shared: 'New file', updated: 'File updated', cancelled: 'File cancelled', event: 'Event update' };
 const evDate = (d) => { if (!d) return ''; const t = new Date(d + 'T00:00:00'); return isNaN(t) ? d : t.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short' }); };
@@ -422,7 +447,7 @@ function vMe() {
       <div class="row">${I.db}<div class="m"><b>Saved on this phone</b><small>${hist} update(s) · kept ${KEEP_DAYS} days, then removed automatically</small></div><button class="btn sm ghost" onclick="clearData()">Clear</button></div>
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v1.3</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v1.4</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { if (!confirm('Remove saved updates and reports from this phone?')) return; LS.del('hist'); try { await caches.delete('pf-pdf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -440,6 +465,8 @@ function openEvent(key) {
       ${e.coordinators.length ? `<div class="sec" style="margin-top:6px"><h3>Team</h3></div><div class="chips">${e.coordinators.map((n) => `<span class="chip"><i style="background:${color(n)}">${esc(initials(n))}</i>${esc(nice(n))}</span>`).join('')}</div>` : ''}
       <div class="sec"><h3>Files</h3><span style="color:var(--mut);font-size:13px">${e.vendors.map(esc).join(', ')}</span></div>
       ${e.items.length ? e.items.map(itemCard).join('') : emptyBox('No files yet.')}
+      <button class="btn done-btn" onclick="eventDone('${esc(e.key)}','${esc(e.startDay)}')">${I.check} Event Done</button>
+      <div class="small-note">Moves this event to Past Events for everyone on the team.</div>
     </div></main>`;
   document.body.appendChild(d);
   try { window.history.pushState({ sub: 1 }, ''); } catch {}
