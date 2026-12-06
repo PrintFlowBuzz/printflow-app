@@ -289,6 +289,21 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .top{padding-left:14px;padding-right:14px}
 }
 @media (max-width:350px){ .stb3 button svg{display:none} .tag{font-size:10.5px} }
+
+/* v2.2: dashboard tiles and progress rows open their files */
+.kpi4 .kp{position:relative;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;color:inherit;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.kpi4 .kp:active{transform:scale(.97)}.kpi4 .kp .chev{position:absolute;right:8px;top:10px;width:16px;height:16px}
+.kpi4 .kp b{display:block;font-size:22px}.kpi4 .kp span{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;font-weight:700}
+.kpi4 .kp.g b{color:#067647}.kpi4 .kp.o b{color:#b54708}.kpi4 .kp.b b{color:#1d4ed8}.kpi4 .kp.r b{color:#b42318}.kpi4 .kp.v b{color:#6941c6}
+.pbars>div.ck{cursor:pointer;margin:0 -8px;padding:9px 8px;border-radius:10px}.pbars>div.ck:active{background:#f2f6ff}
+.pbars .t .l{display:flex;align-items:center;gap:2px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pbars .t .l .chev{width:15px;height:15px}
+.pbars .t .v{flex-shrink:0;margin-left:8px}
+.pbars .t span.l{color:var(--txt);font-weight:600;font-size:13.5px}.pbars .t span.v{color:var(--mut);font-weight:600;font-size:12.5px}
+/* the tab bar always sits on the bottom edge, also on short pages (iPhone home-screen app) */
+html,body{height:auto;min-height:100%}
+#app{min-height:100vh;min-height:100dvh}
+main{min-height:calc(100vh - 60px);min-height:calc(100dvh - 60px);box-sizing:border-box}
+nav.tabs{bottom:0;top:auto}
 </style>
 </head>
 <body>
@@ -627,7 +642,7 @@ function vMe() {
       <div class="row">${I.db}<div class="m"><b>Saved on this phone</b><small>${hist} update(s) · kept ${KEEP_DAYS} days, then removed automatically</small></div><button class="btn sm ghost" onclick="clearData()">Clear</button></div>
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.1</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.2</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -758,7 +773,7 @@ function openFile(id, again = false) {
 }
 // Done / Pending for one file (Pending needs a reason)
 function walkItems(id, fn) { (FEED.events || []).forEach((e) => e.items.forEach((x) => x.id === id && fn(x))); (FEED.today?.items || []).forEach((x) => x.id === id && fn(x)); }
-function reRender() { render(); if (SUB && $('#sub')) openEvent(SUB.key, true); if (FSUB && $('#sub2')) openFile(FSUB.id, true); }
+function reRender() { render(); if (SUB && SUB.key && $('#sub')) openEvent(SUB.key, true); if (FSUB && $('#sub2')) openFile(FSUB.id, true); }
 async function setStatus(id, s, note = '') {
   await enqueue({ kind: 'status', id, s, note });
   toast(s === 'progress' ? 'Marked In Progress' : s === 'pending' ? 'Marked Pending' : 'Saved');
@@ -976,7 +991,7 @@ function dashRows() {
 }
 const isDelayed = (it) => { const h = (FEED.delayHours || 48) * 3600e3, st = it.st; if (st && st.s === 'submitted') return Date.now() - Date.parse(st.at) > 24 * 3600e3; if (st && (FIN[st.s] || st.s === 'approved')) return false; return Date.now() - Date.parse(it.at) > h; };
 function cnt(rows) { const c = { n: rows.length, ap: 0, sb: 0, pr: 0, p: 0, rw: 0, open: 0, late: 0 }; rows.forEach(({ it }) => { const s = it.st?.s; if (s === 'approved' || s === 'done') c.ap++; else if (s === 'submitted') c.sb++; else if (s === 'progress') c.pr++; else if (s === 'rework') c.rw++; else if (s === 'pending') c.p++; else c.open++; if (isDelayed(it)) c.late++; }); return c; }
-function pbar(label, c) { const w = (x) => c.n ? (x / c.n) * 100 : 0; return `<div><div class="t">${label}<span>${c.ap}/${c.n} done${c.sb ? ` · ${c.sb} approval` : ''}${c.rw ? ` · ${c.rw} rework` : ''}${c.late ? ` · ${c.late} late` : ''}</span></div><div class="bar"><i class="ap" style="width:${w(c.ap)}%"></i><i class="sb" style="width:${w(c.sb)}%"></i><i class="pr" style="width:${w(c.pr)}%"></i><i class="p" style="width:${w(c.p)}%"></i><i class="rw" style="width:${w(c.rw)}%"></i></div></div>`; }
+function pbar(label, c, on = '') { const w = (x) => c.n ? (x / c.n) * 100 : 0; return `<div class="${on ? 'ck' : ''}" ${on ? `onclick="${on}"` : ''}><div class="t"><span class="l">${label}${on ? I.chev : ''}</span><span class="v">${c.ap}/${c.n} done${c.sb ? ` · ${c.sb} approval` : ''}${c.rw ? ` · ${c.rw} rework` : ''}${c.late ? ` · ${c.late} late` : ''}</span></div><div class="bar"><i class="ap" style="width:${w(c.ap)}%"></i><i class="sb" style="width:${w(c.sb)}%"></i><i class="pr" style="width:${w(c.pr)}%"></i><i class="p" style="width:${w(c.p)}%"></i><i class="rw" style="width:${w(c.rw)}%"></i></div></div>`; }
 function dashFilters() {
   const evs = FEED.events || [], users = [...new Set(evs.flatMap((e) => e.items.map((i) => i.coord)).filter(Boolean))].sort(), depts = [...new Set(Object.values(FEED.depts || {}))].sort();
   const sel = (k, opts) => `<select onchange="DF.${k}=this.value;render()">${opts.map(([v, l]) => `<option value="${esc(v)}" ${DF[k] === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
@@ -987,18 +1002,45 @@ function vDash() {
   const by = (f) => { const m = {}; rows.forEach((r) => { const k = f(r); (m[k] = m[k] || []).push(r); }); return Object.entries(m).sort((a, b) => a[0].localeCompare(b[0])); };
   const late = rows.filter((r) => isDelayed(r.it)).sort((a, b) => String(a.it.at).localeCompare(String(b.it.at))).slice(0, 25);
   return `${dashFilters()}
-    <div class="kpi4"><div><b>${evs.length}</b><span>Live events</span></div><div><b>${(FEED.past || []).length}</b><span>Finished events</span></div>
-      <div><b>${c.n}</b><span>Files / tasks</span></div><div class="g"><b>${c.ap}</b><span>Completed</span></div>
-      <div class="o"><b>${c.open + c.p}</b><span>Pending</span></div><div class="b"><b>${c.pr}</b><span>In progress</span></div>
-      <div class="v"><b>${c.sb}</b><span>Pending approvals</span></div><div class="r"><b>${c.rw}</b><span>Rework required</span></div>
-      <div class="r"><b>${c.late}</b><span>Delayed</span></div><div><b>${(FEED.audit || []).length}</b><span>Activities (30 days)</span></div></div>
-    <div class="sec"><h3>Event-wise progress</h3></div><div class="pbars">${by((r) => r.e.client).map(([k, l]) => pbar(esc(k), cnt(l))).join('') || '<div class="muted" style="padding:10px 0">No files</div>'}</div>
-    <div class="sec"><h3>Department-wise progress</h3></div><div class="pbars">${by((r) => r.dept).map(([k, l]) => pbar(esc(k), cnt(l))).join('') || '<div style="padding:10px 0;color:var(--mut)">No files</div>'}</div>
-    <div class="sec"><h3>Coordinator-wise progress</h3></div><div class="pbars">${by((r) => r.it.coord || 'Not assigned').map(([k, l]) => pbar(esc(nice(k)), cnt(l))).join('') || '<div style="padding:10px 0;color:var(--mut)">No files</div>'}</div>
+    <div class="kpi4">${[
+      [evs.length, 'Live events', '', "evTab='live';go('events')"], [(FEED.past || []).length, 'Finished events', '', "evTab='past';go('events')"],
+      [c.n, 'Files / tasks', '', "dashList('all')"], [c.ap, 'Completed', 'g', "dashList('done')"],
+      [c.open + c.p, 'Pending', 'o', "dashList('pending')"], [c.pr, 'In progress', 'b', "dashList('progress')"],
+      [c.sb, 'Pending approvals', 'v', "dashList('approval')"], [c.rw, 'Rework required', 'r', "dashList('rework')"],
+      [c.late, 'Delayed', 'r', "dashList('late')"], [(FEED.audit || []).length, 'Activities (30 days)', '', "go('activity')"],
+    ].map(([v, l, cl, on]) => `<button type="button" class="kp ${cl}" onclick="${on}"><b>${v}</b><span>${esc(l)}</span>${I.chev}</button>`).join('')}</div>
+    <div class="sec"><h3>Event-wise progress</h3></div><div class="pbars">${by((r) => r.e.key).map(([k, l]) => pbar(esc(l[0].e.client), cnt(l), `openEvent('${esc(k)}')`)).join('') || '<div class="muted" style="padding:10px 0">No files</div>'}</div>
+    <div class="sec"><h3>Department-wise progress</h3></div><div class="pbars">${by((r) => r.dept).map(([k, l]) => pbar(esc(k), cnt(l), `dashList('all',{dept:'${esc(k)}'})`)).join('') || '<div style="padding:10px 0;color:var(--mut)">No files</div>'}</div>
+    <div class="sec"><h3>Coordinator-wise progress</h3></div><div class="pbars">${by((r) => r.it.coord || 'Not assigned').map(([k, l]) => pbar(esc(nice(k)), cnt(l), `dashList('all',{coord:'${esc(k)}'})`)).join('') || '<div style="padding:10px 0;color:var(--mut)">No files</div>'}</div>
     <div class="sec"><h3>Delayed activities</h3><span style="color:var(--mut);font-size:12.5px">over ${FEED.delayHours || 48} h</span></div>
     ${late.length ? late.map((r) => `<div class="act" onclick="openFile('${esc(r.it.id)}')"><div class="ic" style="background:#fef3f2;color:#b42318">${I.clock}</div><div class="m"><b>${r.it.no ? 'File ' + esc(r.it.no) + ' – ' : ''}${esc(r.it.product)}</b><div class="s">${esc(r.e.client)} · ${esc(nice(r.it.coord || ''))} · ${esc(stName(r.it.st))} · shared ${esc(ago(r.it.at))}</div></div></div>`).join('') : emptyBox('Nothing delayed.')}`;
 }
 
+// a dashboard tile / progress row opens the list of those files (tap a file for its page)
+const DK = { all: 'Files / tasks', done: 'Completed', pending: 'Pending', progress: 'In progress', approval: 'Pending approvals', rework: 'Rework required', late: 'Delayed' };
+function dashList(kind, extra = {}) {
+  const rows = dashRows().filter(({ it, dept }) => {
+    if (extra.dept && dept !== extra.dept) return false;
+    if (extra.coord && (it.coord || 'Not assigned') !== extra.coord) return false;
+    const s = it.st?.s;
+    if (kind === 'done') return s === 'done' || s === 'approved';
+    if (kind === 'pending') return !s || s === 'pending';
+    if (kind === 'progress') return s === 'progress';
+    if (kind === 'approval') return s === 'submitted';
+    if (kind === 'rework') return s === 'rework';
+    if (kind === 'late') return isDelayed(it);
+    return true;
+  });
+  const title = extra.dept ? extra.dept : extra.coord ? nice(extra.coord) : DK[kind];
+  closeSub();
+  const d = document.createElement('div'); d.className = 'sub'; d.id = 'sub'; SUB = { list: 1 };
+  let last = '', body = '';
+  for (const { it, e } of rows) { if (e.client !== last) { body += `<div class="lvl">${esc(e.client)}</div>`; last = e.client; } body += itemCard(it, false); }
+  d.innerHTML = `<header class="top"><button class="icon-btn" onclick="closeSub()" aria-label="Back">${I.back}</button><div class="tt"><b>${esc(title)}</b><small>${rows.length} file${rows.length === 1 ? '' : 's'}${extra.dept || extra.coord ? ' · ' + esc(DK[kind]) : ''}</small></div></header>
+    <main style="padding-bottom:40px"><div class="view">${rows.length ? body : emptyBox('No files here.')}</div></main>`;
+  document.body.appendChild(d); try { window.history.pushState({ sub: 1 }, ''); } catch {}
+  loadThumbs(rows.map((x) => x.it));
+}
 // ---------------------------------------------------------------- v9: activity history
 const AF = { ev: '' };
 const ROLE_N = { coordinator: 'Coordinator', projecthead: 'Project Head', ceo: 'CEO', director: 'Director', admin: 'Admin' };
