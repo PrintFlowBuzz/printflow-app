@@ -124,6 +124,56 @@ nav.tabs button.on{color:var(--blue)}nav.tabs button.on svg{transform:translateY
 .up .ic.event{background:#f4ebff;color:#7c3aed}.up .ic.shared{background:#ecfdf5;color:#059669}.up .ic.updated{background:#eff6ff;color:#2563eb}.up .ic.cancelled{background:#fef2f2;color:#dc2626}
 .up .m{flex:1;min-width:0}.up .m b{font-size:14.5px;display:block;padding-right:14px}.up .m .s{font-size:12.5px;color:var(--mut)}.up .t{font-size:11.5px;color:#94a3b8;margin-top:3px}
 .old{font-size:12px;color:#94a3b8;text-decoration:line-through;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v9: work status, completion photos, approvals, dashboard */
+.sttag.pr{background:#eff6ff;color:#1d4ed8}.sttag.sb{background:#f4ebff;color:#6941c6}.sttag.ap{background:#ecfdf5;color:#067647}.sttag.rw{background:#fef3f2;color:#b42318}
+.stb3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.stb3 button{padding:8px 0;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:12.5px;color:#475467;display:flex;align-items:center;justify-content:center;gap:5px}
+.stb3 button svg{width:15px;height:15px}.stb3 .pr.on{background:#eff6ff;border-color:#84adff;color:#1d4ed8}.stb3 .d{background:linear-gradient(135deg,#12b76a,#067647);border:0;color:#fff}.stb3 .p.on{background:#fffaeb;border-color:#fec84b;color:#b54708}
+.fin{margin-top:10px;display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;border-radius:10px;padding:8px 10px;background:#f6fef9;color:#067647}
+.fin svg{width:16px;height:16px;flex-shrink:0}.fin.sb{background:#f9f5ff;color:#6941c6}.fin .r{margin-left:auto}
+.fin button{border:1px solid currentColor;background:#fff;color:inherit;border-radius:8px;padding:4px 8px;font-weight:700;font-size:12px}
+.rwbox{margin-top:10px;background:#fef3f2;border:1px solid #fecdca;border-radius:10px;padding:8px 10px;font-size:12.5px;color:#b42318}
+.rwbox .btn{margin-top:8px;padding:9px;font-size:13.5px}
+.rvb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.rvb .ok{background:linear-gradient(135deg,#12b76a,#067647)}.rvb .no{background:#fff;color:#b42318;border:1px solid #fda29b;box-shadow:none}
+.phs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;margin-top:10px}
+.phs .ph{position:relative;flex-shrink:0;width:72px;height:72px;border-radius:10px;overflow:hidden;background:#f2f4f7;border:1px solid var(--line)}
+.phs .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.phs .ph i{position:absolute;left:0;right:0;bottom:0;font-style:normal;font-size:9.5px;font-weight:800;text-align:center;color:#fff;background:rgba(16,24,40,.6);padding:1px 0}
+.phs .ph.x{opacity:.55}.phs .ph.up i{background:#f79009}
+.hist{background:#fff;border:1px solid var(--line);border-radius:16px;margin-top:12px;padding:6px 14px}
+.hist div{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}.hist div:first-child{border-top:0}
+.hist b{font-weight:700}.hist small{color:var(--mut);display:block}
+.cam{position:fixed;inset:0;z-index:80;background:#000;display:flex;flex-direction:column;color:#fff}
+.cam video,.cam .pv{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
+.cam .pv{display:flex;align-items:center;justify-content:center}.cam .pv img{max-width:100%;max-height:100%}
+.cam .ct{display:flex;align-items:center;gap:10px;padding:12px 16px;font-weight:700}
+.cam .ct button{color:#fff;background:rgba(255,255,255,.14);border-radius:10px;padding:7px 12px;font-weight:700}
+.cam .cb{display:flex;align-items:center;justify-content:space-around;padding:16px 12px calc(18px + env(safe-area-inset-bottom))}
+.cam .shut{width:70px;height:70px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.25)}
+.cam .shut:active{background:#fff}
+.cam .cb .lb{color:#fff;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:70px}
+.cam .cb .lb svg{width:24px;height:24px}
+.cam .strip{display:flex;gap:6px;padding:0 12px 6px;overflow-x:auto}.cam .strip img{width:52px;height:52px;object-fit:cover;border-radius:8px;border:2px solid transparent}.cam .strip img.on{border-color:#12b76a}
+.cam .go{background:#12b76a;color:#fff;border-radius:12px;padding:12px 18px;font-weight:800;font-size:15px}
+.syncbar{position:sticky;top:58px;z-index:9;margin:0 0 8px;font-size:12.5px;font-weight:700;border-radius:10px;padding:7px 12px;display:flex;align-items:center;gap:8px;background:#eff6ff;color:#1d4ed8}
+.syncbar.off{background:#fffaeb;color:#b54708}.syncbar.bad{background:#fef3f2;color:#b42318}.syncbar button{margin-left:auto;border:1px solid currentColor;border-radius:8px;padding:2px 8px;font-weight:700;font-size:12px;background:#fff;color:inherit}
+.kpi4{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.kpi4 div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}.kpi4 b{display:block;font-size:22px}.kpi4 span{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;font-weight:700}
+.kpi4 .g b{color:#067647}.kpi4 .o b{color:#b54708}.kpi4 .b b{color:#1d4ed8}.kpi4 .r b{color:#b42318}.kpi4 .v b{color:#6941c6}
+.flt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}
+.flt select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:13.5px;color:#101828}
+.pbars{background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px 14px}
+.pbars>div{padding:9px 0;border-top:1px solid var(--line)}.pbars>div:first-child{border-top:0}
+.pbars .t{display:flex;justify-content:space-between;font-size:13.5px;font-weight:600;margin-bottom:6px}.pbars .t span{color:var(--mut);font-weight:600;font-size:12.5px}
+.pbars .bar{height:7px;border-radius:4px;background:#eef2f6;overflow:hidden;display:flex}.pbars .bar i{display:block;height:100%}
+.bar i.ap{background:#12b76a}.bar i.sb{background:#9e77ed}.bar i.pr{background:#53b1fd}.bar i.p{background:#f79009}.bar i.rw{background:#f04438}
+.act{display:flex;gap:10px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+.act .ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:#f2f4f7;color:#475467}.act .ic svg{width:17px;height:17px}
+.act .m{flex:1;min-width:0;font-size:13px}.act .m b{display:block;font-size:13.5px}.act .m .s{color:var(--mut);font-size:12px}
+.rolechip{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.4px;border-radius:6px;padding:1px 6px;background:#eef4ff;color:#3538cd;margin-left:4px;vertical-align:1px}
+.lvl{font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.8px;margin:16px 4px 8px}
+.phview{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff}
+.phview img{max-width:100%;max-height:82vh}.phview .c{margin-top:10px;font-size:13px;opacity:.85;text-align:center;padding:0 12px}
 /* v8: working dates, file status, file page */
 .evd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .evd div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff}
@@ -252,6 +302,11 @@ const I = {
   share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M8 7.5l4-4 4 4"/><path d="M5 12v7.5h14V12"/></svg>',
   zin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8v6M8 11h6"/></svg>',
   clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3v11H4z"/><circle cx="12" cy="13.5" r="3.6"/></svg>',
+  img: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m20.5 16-5-5-9 8.5"/></svg>',
+  dash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="9" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.8"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.8"/><rect x="3.5" y="15.5" width="7" height="5" rx="1.8"/></svg>',
+  appr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 4.5 6.5v5.5c0 4.3 3.1 7.6 7.5 8.5 4.4-.9 7.5-4.2 7.5-8.5V6.5z"/><path d="m8.8 12.2 2.3 2.3 4.3-4.6"/></svg>',
+  activity: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12h4l2.5-6 4 12 2.5-6h4"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
   dl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5V15M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg>',
@@ -306,18 +361,19 @@ async function refresh(manual = false) {
     const { feed } = await call('feed');
     const first = !LS.get('hist', null);
     const fresh = mergeHistory(feed);
-    FEED = feed; LS.set('feed', feed); LS.set('feedAt', Date.now());
+    FEED = feed; overlayQueue(); LS.set('feed', feed); LS.set('feedAt', Date.now());
     if (!first && fresh.length && document.visibilityState === 'visible') {
       const n = fresh.length, f = fresh[0];
       pop(n === 1 ? `${upTitle[f.type] || 'Update'} – ${f.client || f.vendor}` : `${n} new updates`, fresh.slice(0, 3).map((a) => a.type === 'event' ? `Event: ${a.event?.client || ''} ${evDate(a.event?.date)}` : `${a.item.no ? 'File ' + a.item.no + ' – ' : ''}${a.item.product}`).join('\n'));
     }
     if (first) LS.set('read', Date.now());
     reRender();
-    prefetchThumbs();
+    prefetchThumbs(); prefetchPhotos(); runQueue();
     if (manual) toast('Up to date');
   } catch (e) { if (manual || !FEED) toast(e.message); }
   finally { busy = false; spinTop(false); }
 }
+async function subRefresh(b) { b.firstElementChild?.classList.add('spin'); await refresh(true); b.firstElementChild?.classList.remove('spin'); }
 function spinTop(on) { const b = $('#rf'); if (b) b.firstElementChild?.classList.toggle('spin', on); }
 
 // ---------------------------------------------------------------- login (number -> Get code on WhatsApp -> Log in)
@@ -364,8 +420,8 @@ async function requestCode() {
     const r = await call('request_code', { phone: ph });
     LS.set('lastPhone', ph);
     LG.sent = true; $('#lcw').classList.remove('hidden'); $('#lcw').classList.add('slide'); $('#lc').focus();
-    msg(`Sending the code to WhatsApp ${fmtPh(r.phone)}…`);
     startWait(r.wait || 45);
+    msg(`Sending the code to WhatsApp ${fmtPh(r.phone)}…`);
     const t0 = Date.now(); clearInterval(LG.poll);
     LG.poll = setInterval(async () => {
       if (!LG.sent) return clearInterval(LG.poll);
@@ -398,7 +454,8 @@ function shell() {
   $('#app').innerHTML = `<header class="top" id="top"><img src="icons/icon-192.png" alt=""><div class="tt"><b id="tt">Today</b><small id="ts"></small></div><button class="icon-btn" id="rf" aria-label="Refresh" onclick="refresh(true)">${I.refresh}</button></header>
     <div class="ptr" id="ptr">${I.refresh}</div>
     <main id="main"></main>
-    <nav class="tabs">${[['today', 'Today'], ['events', 'Events'], ['updates', 'Updates'], ['me', 'Me']].map(([k, l]) => `<button data-t="${k}" onclick="go('${k}')">${I[k]}<span>${l}</span>${k === 'updates' ? '<i class="dotb hidden" id="ub"></i>' : ''}</button>`).join('')}</nav>`;
+    <nav class="tabs">${tabsFor().map(([k, l]) => `<button data-t="${k}" onclick="go('${k}')">${I[k]}<span>${l}</span>${k === 'updates' ? '<i class="dotb hidden" id="ub"></i>' : k === 'appr' ? '<i class="dotb hidden" id="ab"></i>' : ''}</button>`).join('')}</nav>`;
+  SHELL_ROLE = FEED?.role || 'coordinator';
   window.addEventListener('scroll', () => $('#top')?.classList.toggle('sc', scrollY > 4), { passive: true });
   render();
 }
@@ -410,27 +467,53 @@ function go(t) {
 }
 function history_replace(t) { try { window.history.replaceState(null, '', '#' + t); } catch {} }
 function badge() { const n = unread(), b = $('#ub'); if (!b) return; b.textContent = n > 99 ? '99+' : n; b.classList.toggle('hidden', !n); if (navigator.setAppBadge) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); }
+let SHELL_ROLE = null;
+// Coordinators keep the same 4 tabs. Project Heads get Approvals; CEO / Director get Dashboard and Activity.
+function tabsFor() {
+  const r = FEED?.role || 'coordinator';
+  if (r === 'projecthead') return [['today', 'Today'], ['events', 'Events'], ['appr', 'Approvals'], ['updates', 'Updates'], ['me', 'Me']];
+  if (r === 'ceo' || r === 'director') return [['dash', 'Dashboard'], ['events', 'Events'], ['activity', 'Activity'], ['updates', 'Updates'], ['me', 'Me']];
+  return [['today', 'Today'], ['events', 'Events'], ['updates', 'Updates'], ['me', 'Me']];
+}
 function render() {
   if (!S) return;
+  if (FEED && SHELL_ROLE !== null && SHELL_ROLE !== (FEED.role || 'coordinator')) { if (!tabsFor().some(([k]) => k === tab)) tab = tabsFor()[0][0]; shell(); return; }
+  if (FEED && !tabsFor().some(([k]) => k === tab)) tab = tabsFor()[0][0];
   document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === tab));
-  const titles = { today: 'Today', events: 'Live events', updates: 'Updates', me: 'My account' };
+  const titles = { today: 'Today', events: 'Live events', updates: 'Updates', me: 'My account', appr: 'Approvals', dash: 'Dashboard', activity: 'Activity' };
   $('#tt').textContent = titles[tab];
   $('#ts').textContent = FEED ? `Updated ${ago(new Date(LS.get('feedAt', Date.now())).toISOString())}` : 'Loading…';
+  const ab = $('#ab'); if (ab) { const n = (FEED?.approvals || []).length; ab.textContent = n; ab.classList.toggle('hidden', !n); }
   const m = $('#main');
   if (!FEED) { m.innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; return; }
-  m.innerHTML = `<div class="view">${({ today: vToday, events: vEvents, updates: vUpdates, me: vMe })[tab]()}</div>`;
+  m.innerHTML = `<div class="view">${syncBar()}${({ today: vToday, events: vEvents, updates: vUpdates, me: vMe, appr: vAppr, dash: vDash, activity: vActivity })[tab]()}</div>`;
   badge();
 }
 
 // ---------------------------------------------------------------- views
 const dmy = (d) => { if (!d) return ''; const t = new Date(String(d).length === 10 ? d + 'T00:00:00' : d); return isNaN(t) ? d : t.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }); };
-const stTag = (st) => !st ? '<span class="sttag n">NOT MARKED</span>' : st.s === 'done' ? '<span class="sttag d">DONE</span>' : '<span class="sttag p">PENDING</span>';
-const stBtns = (it) => it.status === 'deleted' ? '' : `<div class="stb" onclick="event.stopPropagation()"><button class="d ${it.st?.s === 'done' ? 'on' : ''}" onclick="setStatus('${esc(it.id)}','done')">${I.check} Done</button><button class="p ${it.st?.s === 'pending' ? 'on' : ''}" onclick="askPending('${esc(it.id)}')">${I.clock} Pending</button></div>${it.st?.s === 'pending' && it.st.note ? `<div class="pnote"><b>Reason:</b> ${esc(it.st.note)}</div>` : ''}`;
+const ST = { progress: ['In Progress', 'pr'], pending: ['Pending', 'p'], submitted: ['Submitted for Approval', 'sb'], approved: ['Approved', 'ap'], rework: ['Rework Required', 'rw'], done: ['Done', 'd'] };
+const FIN = { done: 1, approved: 1, submitted: 1 };
+const stName = (st) => !st || !ST[st.s] ? 'Not Marked' : ST[st.s][0];
+const stTag = (st) => !st || !ST[st.s] ? '<span class="sttag n">NOT MARKED</span>' : `<span class="sttag ${ST[st.s][1]}">${ST[st.s][0].toUpperCase()}</span>`;
+const isHead = (e) => FEED.role === 'projecthead' && e && (e.heads || []).includes(FEED.name);
+const goodPhotos = (st) => ((st && st.photos) || []).filter((p) => !p.rej && !p.rep);
+function stBtns(it) {
+  if (it.status === 'deleted') return '';
+  const st = it.st, id = esc(it.id), ev = eventOf(it.id), who = (x) => esc(nice(x || ''));
+  let h = '';
+  if (st && st.s === 'approved') h = `<div class="fin">${I.check}<span>Approved by ${who(st.rv?.by || st.by)} · ${tm(st.rv?.at || st.at)}</span></div>`;
+  else if (st && FIN[st.s]) h = `<div class="fin ${st.s === 'submitted' ? 'sb' : ''}">${I.check}<span>${st.s === 'submitted' ? 'Submitted' : 'Done'} by ${who(st.by)} · ${tm(st.at)}</span>${st.s === 'submitted' && !isHead(ev) ? `<span class="r"><button onclick="event.stopPropagation();openCamera('${id}')">Add photo</button></span>` : ''}</div>`;
+  else if (st && st.s === 'rework') h = `<div class="rwbox" onclick="event.stopPropagation()"><b>Rework required</b> – ${who(st.rv?.by || st.by)}: ${esc(st.rv?.note || st.note)}<button class="btn" onclick="openCamera('${id}')">${I.cam} Retake photo &amp; submit again</button></div>`;
+  else h = `<div class="stb3" onclick="event.stopPropagation()"><button class="pr ${st?.s === 'progress' ? 'on' : ''}" onclick="setStatus('${id}','progress')">${I.upd} In Progress</button><button class="d" onclick="openCamera('${id}')">${I.cam} Done</button><button class="p ${st?.s === 'pending' ? 'on' : ''}" onclick="askPending('${id}')">${I.clock} Pending</button></div>${st?.s === 'pending' && st.note ? `<div class="pnote"><b>Reason:</b> ${esc(st.note)}</div>` : ''}`;
+  if (st && st.s === 'submitted' && isHead(ev)) h += `<div class="rvb" onclick="event.stopPropagation()"><button class="btn ok" onclick="review('${id}',true)">${I.check} Approve</button><button class="btn no" onclick="askRework('${id}')">${I.upd} Send Back</button></div>`;
+  return h;
+}
 const itemCard = (it, act = true) => `<div class="card item" data-id="${esc(it.id)}" onclick="openFile('${esc(it.id)}')">
   ${THUMB[it.id] ? `<img class="ith" src="${THUMB[it.id]}" alt="">` : `<div class="badge-no"><small>FILE</small>${esc(it.no || '–')}</div>`}
   <div class="m"><b>${esc(it.product)}</b><div class="s">${esc(it.client)}${it.contact ? ' · ' + esc(nice(it.contact)) : ''}</div>
-    <div class="tags">${it.material ? `<span class="tag">${esc(it.material)}</span>` : ''}${it.size ? `<span class="tag">${esc(it.size)}</span>` : ''}${it.qty ? `<span class="tag">Qty ${esc(it.qty)}</span>` : ''}${it.sqft ? `<span class="tag">${it.sqft} sq ft</span>` : ''}<span class="tag ${it.status === 'deleted' ? 'bad' : 'ok'}">${esc(it.vendor)}</span></div>
-    <div class="s" style="margin-top:6px;font-size:11.5px;display:flex;justify-content:space-between;gap:8px;align-items:center"><span>${tm(it.at)}${it.by ? ' · by ' + esc(nice(it.by)) : ''}</span>${stTag(it.st)}</div>${act ? stBtns(it) : ''}</div></div>`;
+    <div class="tags">${it.material ? `<span class="tag">${esc(it.material)}</span>` : ''}${it.size ? `<span class="tag">${esc(it.size)}</span>` : ''}${it.qty ? `<span class="tag">Qty ${esc(it.qty)}</span>` : ''}${it.sqft ? `<span class="tag">${it.sqft} sq ft</span>` : ''}<span class="tag ${it.status === 'deleted' ? 'bad' : 'ok'}">${esc(it.vendor)}</span>${goodPhotos(it.st).length ? `<span class="tag upd">${goodPhotos(it.st).length} photo${goodPhotos(it.st).length === 1 ? '' : 's'}</span>` : ''}</div>
+    <div class="s" style="margin-top:6px;font-size:11.5px;display:flex;justify-content:space-between;gap:8px;align-items:center"><span>${tm(it.at)}${it.by ? ' · by ' + esc(nice(it.by)) : ''}</span>${stTag(it.st)}</div>${photoStrip(it.st)}${act ? stBtns(it) : ''}</div></div>`;
 function vToday() {
   const t = FEED.today, h = new Date().getHours();
   const name = nice(FEED.name || S.name).split(' ')[0];
@@ -444,10 +527,10 @@ function vToday() {
     <div class="sec"><h3>Today's files</h3><span class="live"><i></i>LIVE</span></div>
     ${t.items.length ? t.items.map(itemCard).join('') : emptyBox('No files for you yet today.')}`;
 }
-const marks = (e) => { const it = (e.items || []).filter((x) => x.status !== 'deleted'); const d = it.filter((x) => x.st?.s === 'done').length, p = it.filter((x) => x.st?.s === 'pending' && x.st.note).length; return { n: it.length, d, p, left: it.length - d - p }; };
+const marks = (e) => { const it = (e.items || []).filter((x) => x.status !== 'deleted'); const c = (k) => it.filter((x) => x.st?.s === k).length; const ap = c('approved') + c('done'), sb = c('submitted'), p = it.filter((x) => x.st?.s === 'pending' && x.st.note).length; return { n: it.length, d: ap + sb, ap, sb, p, pr: c('progress'), rw: c('rework'), left: it.length - ap - sb - p }; };
 const evDates = (e) => `<div class="evd"><div><small>Working Start Date</small><b>${esc(dmy(e.startDay))}</b></div><div><small>Working End Date</small>${e.doneAt ? `<b>${esc(dmy(e.endDay || e.doneAt))}</b>` : `<b class="on">Ongoing</b>`}</div></div>`;
-const evProg = (e) => { const m = marks(e); if (!m.n) return ''; return `<div class="prog"><div class="bar"><i class="d" style="width:${(m.d / m.n) * 100}%"></i><i class="p" style="width:${(m.p / m.n) * 100}%"></i></div><div class="t"><span>${m.d} done${m.p ? ` · ${m.p} pending` : ''}</span><span>${m.left ? `${m.left} not marked` : 'All files marked'}</span></div></div>`; };
-const doneBtn = (e) => { const m = marks(e); return `<button class="ev-done ${m.left ? 'wait' : ''}" onclick="event.stopPropagation();eventDone('${esc(e.key)}','${esc(e.startDay)}')">${I.check} ${m.left ? `Event Done · mark ${m.left} file${m.left === 1 ? '' : 's'} first` : 'Event Done'}</button>`; };
+const evProg = (e) => { const m = marks(e); if (!m.n) return ''; const w = (x) => (x / m.n) * 100; return `<div class="prog"><div class="bar"><i class="d" style="width:${w(m.ap)}%"></i><i class="d" style="width:${w(m.sb)}%;background:#9e77ed"></i><i class="p" style="width:${w(m.p)}%"></i><i class="p" style="width:${w(m.rw)}%;background:#f04438"></i></div><div class="t"><span>${m.ap} done${m.sb ? ` · ${m.sb} awaiting approval` : ''}${m.p ? ` · ${m.p} pending` : ''}${m.rw ? ` · ${m.rw} rework` : ''}</span><span>${m.left ? `${m.left} open` : 'All files marked'}</span></div></div>`; };
+const doneBtn = (e) => { const m = marks(e); if (FEED.role && FEED.role !== 'coordinator' && FEED.role !== 'projecthead') return ''; return `<button class="ev-done ${m.left ? 'wait' : ''}" onclick="event.stopPropagation();eventDone('${esc(e.key)}','${esc(e.startDay)}')">${I.check} ${m.left ? `Event Done · mark ${m.left} file${m.left === 1 ? '' : 's'} first` : 'Event Done'}</button>`; };
 const evCard = (e) => `<div class="card ev" onclick="openEvent('${esc(e.key)}')"><div class="h"><div class="av" style="background:${color(e.client)}">${esc(initials(e.client))}</div>
   <div style="flex:1;min-width:0"><b>${esc(e.client)}</b><span class="live"><i></i>LIVE · updated ${esc(ago(e.updatedAt))}</span></div>${I.chev}</div>
   ${evDates(e)}
@@ -471,8 +554,8 @@ async function eventDone(key, startDay, undo = false) {
     const m = e && marks(e);
     if (m && m.left) { // every file must be marked Done, or Pending with a reason
       if (!$('#sub') || SUB?.key !== key) openEvent(key);
-      setTimeout(() => { const need = e.items.filter((x) => x.status !== 'deleted' && !(x.st && (x.st.s === 'done' || x.st.note))); document.querySelectorAll('#sub .item').forEach((c) => c.classList.toggle('need', need.some((x) => x.id === c.dataset.id))); document.querySelector('#sub .item.need')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
-      toast(`Mark ${m.left} file${m.left === 1 ? '' : 's'} Done or Pending first`); return;
+      setTimeout(() => { const need = e.items.filter((x) => x.status !== 'deleted' && !(x.st && (FIN[x.st.s] || (x.st.s === 'pending' && x.st.note)))); document.querySelectorAll('#sub .item').forEach((c) => c.classList.toggle('need', need.some((x) => x.id === c.dataset.id))); document.querySelector('#sub .item.need')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
+      toast(`Finish ${m.left} file${m.left === 1 ? '' : 's'} first – Done with photo, or Pending with a reason`); return;
     }
   }
   try { await call('event_done', { key, startDay, undo }); toast(undo ? 'Event is live again' : 'Event done – final report sent to the Admin ✓'); closeSub(); evTab = undo ? 'live' : 'past'; go('events'); await refresh(); }
@@ -518,7 +601,7 @@ function vMe() {
       <div class="row">${I.db}<div class="m"><b>Saved on this phone</b><small>${hist} update(s) · kept ${KEEP_DAYS} days, then removed automatically</small></div><button class="btn sm ghost" onclick="clearData()">Clear</button></div>
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v1.6</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.0</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -533,17 +616,20 @@ function openEvent(key, again = false) {
   const d = again ? $('#sub') : document.createElement('div'); if (!d) return;
   if (!again) { d.className = 'sub'; d.id = 'sub'; }
   const y = d.scrollTop;
-  d.innerHTML = `<header class="top"><button class="icon-btn" onclick="closeSub()" aria-label="Back">${I.back}</button><div class="tt"><b>${esc(e.client)}</b><small><span class="live"><i></i>LIVE</span> · updated ${esc(ago(e.updatedAt))}</small></div></header>
-    <main style="padding-bottom:40px"><div class="view">
+  d.innerHTML = `<header class="top"><button class="icon-btn" onclick="closeSub()" aria-label="Back">${I.back}</button><div class="tt"><b>${esc(e.client)}</b><small><span class="live"><i></i>LIVE</span> · updated ${esc(ago(e.updatedAt))}</small></div><button class="icon-btn sub-rf" aria-label="Refresh" onclick="subRefresh(this)">${I.refresh}</button></header>
+    <main style="padding-bottom:40px"><div class="view">${syncBar()}
       ${evDates(e)}
       <div class="stat3" style="margin-top:8px"><div><b>${e.files}</b><span>Files</span></div><div><b>${(e.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft</span></div><div><b>${e.vendors.length}</b><span>Vendor${e.vendors.length === 1 ? '' : 's'}</span></div></div>
       ${evProg(e)}
       <button class="btn ghost" style="margin:14px 0" ${e.pdfId ? '' : 'disabled'} onclick="openPdf('${e.pdfId}','${esc(e.client).replace(/'/g, '\\\'')}','${esc(e.updatedAt || '')}')">${I.pdf} Open live event report</button>
       ${e.coordinators.length ? `<div class="sec" style="margin-top:6px"><h3>Team</h3></div><div class="chips">${e.coordinators.map((n) => `<span class="chip"><i style="background:${color(n)}">${esc(initials(n))}</i>${esc(nice(n))}</span>`).join('')}</div>` : ''}
+      ${(e.heads || []).length ? `<div class="small-note" style="margin:8px 0 0;text-align:left">Project Head: <b>${e.heads.map((n) => esc(nice(n))).join(', ')}</b> – Done files go to them for approval.</div>` : ''}
+      ${FEED.role && FEED.role !== 'coordinator' ? (() => { const m = {}; e.items.forEach((it) => { if (it.status !== 'deleted') (m[it.coord || 'Not assigned'] = m[it.coord || 'Not assigned'] || []).push({ it }); }); const acts = (FEED.audit || []).filter((a) => a.key === e.key).slice(0, 12);
+        return `<div class="sec"><h3>Coordinator-wise progress</h3></div><div class="pbars">${Object.entries(m).map(([k, l]) => pbar(esc(nice(k)), cnt(l))).join('')}</div>${acts.length ? `<div class="sec"><h3>Recent activity</h3></div>${acts.map(actRow).join('')}` : ''}`; })() : ''}
       <div class="sec"><h3>Files</h3><span style="color:var(--mut);font-size:13px">${e.vendors.map(esc).join(', ')}</span></div>
       ${e.items.length ? e.items.map((it) => itemCard(it)).join('') : emptyBox('No files yet.')}
       ${doneBtn(e)}
-      <div class="small-note">Mark every file Done (or Pending with a reason), then tap Event Done. The final report goes to the Admin on WhatsApp and the event moves to Past Events.</div>
+      <div class="small-note">Mark every file Done with a photo (or Pending with a reason), then tap Event Done. The final report goes to the Admin on WhatsApp and the event moves to Past Events.</div>
     </div></main>`;
   if (!again) { document.body.appendChild(d); try { window.history.pushState({ sub: 1 }, ''); } catch {} }
   else d.scrollTop = y;
@@ -551,7 +637,7 @@ function openEvent(key, again = false) {
 }
 function closeSub() { const s = $('#sub'); if (s) s.remove(); SUB = null; closeFile(); }
 function closeFile() { const s = $('#sub2'); if (s) s.remove(); FSUB = null; }
-window.addEventListener('popstate', () => { if ($('.sheet-bg')) { $('.sheet-bg').remove(); return; } if ($('.pdfv')) { closePdf(); return; } if ($('#sub2')) { closeFile(); return; } if ($('#sub')) { closeSub(); } });
+window.addEventListener('popstate', () => { if ($('.phview')) { $('.phview').remove(); return; } if ($('#cam')) { closeCamera(); return; } if ($('.sheet-bg')) { $('.sheet-bg').remove(); return; } if ($('.pdfv')) { closePdf(); return; } if ($('#sub2')) { closeFile(); return; } if ($('#sub')) { closeSub(); } });
 
 // ---------------------------------------------------------------- one file (details + picture)
 const THUMB = {}; const thumbWait = {}; const NOPIC = LS.get('nopic', {});
@@ -621,19 +707,24 @@ function openFile(id, again = false) {
   if (!d) { d = document.createElement('div'); d.className = 'sub'; d.id = 'sub2'; }
   const ev = eventOf(id), live = !!ev && it.status !== 'deleted';
   const row = (k, v) => v || v === 0 ? `<div><span>${k}</span><b>${esc(v)}</b></div>` : '';
-  d.innerHTML = `<header class="top"><button class="icon-btn" onclick="window.history.back()" aria-label="Back">${I.back}</button><div class="tt"><b>${it.no ? 'File ' + esc(it.no) + ' – ' : ''}${esc(it.product)}</b><small>${esc(it.client)}</small></div></header>
-    <main style="padding-bottom:40px"><div class="view">
+  d.innerHTML = `<header class="top"><button class="icon-btn" onclick="window.history.back()" aria-label="Back">${I.back}</button><div class="tt"><b>${it.no ? 'File ' + esc(it.no) + ' – ' : ''}${esc(it.product)}</b><small>${esc(it.client)}</small></div><button class="icon-btn sub-rf" aria-label="Refresh" onclick="subRefresh(this)">${I.refresh}</button></header>
+    <main style="padding-bottom:40px"><div class="view">${syncBar()}
       <div class="fimg" id="fimg">${picHtml(id, it)}</div>
       <div class="kv">
         ${row('Event', it.client)}${row('Item', it.product)}${row('File No.', it.no)}${row('File Name', it.file)}
         ${row('Size & Quantity', [it.size, it.qty ? 'Qty ' + it.qty : ''].filter(Boolean).join(' · '))}${row('Sq Ft', it.sqft || '')}
         ${row('Material', it.material)}${row('Shared By', it.by ? nice(it.by) : '')}${row('Vendor', it.vendor)}${row('Shared', tm(it.at))}
         ${row('Contact', it.contact ? nice(it.contact) : '')}
-        ${row('Status', it.status === 'deleted' ? 'Cancelled' : !it.st ? 'Not marked' : it.st.s === 'done' ? 'Done' : 'Pending')}
+        ${row('Coordinator', it.coord ? nice(it.coord) : '')}
+        ${row('Status', it.status === 'deleted' ? 'Cancelled' : stName(it.st))}
         ${it.st ? row('Marked By', `${nice(it.st.by || '')}${it.st.at ? ' · ' + tm(it.st.at) : ''}`) : ''}
         ${it.st?.s === 'pending' ? row('Reason', it.st.note) : ''}
+        ${it.st?.rv ? row(it.st.rv.ok ? 'Approved By' : 'Sent Back By', `${nice(it.st.rv.by)} · ${tm(it.st.rv.at)}`) : ''}
+        ${it.st?.rv?.note ? row('Remark', it.st.rv.note) : ''}
       </div>
+      ${(it.st?.photos || []).length ? `<div class="sec"><h3>Completion photos</h3><span style="color:var(--mut);font-size:12.5px">tap to open</span></div>${photoStrip(it.st)}` : ''}
       ${live ? stBtns(it) : ''}
+      ${(it.st?.hist || []).length ? `<div class="sec"><h3>History</h3></div><div class="hist">${[...it.st.hist].reverse().map((h) => `<div><span>${stTag(h)}</span><span><b>${esc(nice(h.by))}</b>${h.note ? ' – ' + esc(h.note) : ''}<small>${esc(dmy(h.at))} ${esc(tm(h.at))}</small></span></div>`).join('')}</div>` : ''}
       ${ev ? `<button class="btn ghost" style="margin-top:14px" onclick="closeFile();openEvent('${esc(ev.key)}')">${I.events} Open event – ${esc(ev.client)}</button>` : ''}
     </div></main>`;
   if (fresh && !d.isConnected) { document.body.appendChild(d); try { window.history.pushState({ sub: 2 }, ''); } catch {} }
@@ -643,11 +734,8 @@ function openFile(id, again = false) {
 function walkItems(id, fn) { (FEED.events || []).forEach((e) => e.items.forEach((x) => x.id === id && fn(x))); (FEED.today?.items || []).forEach((x) => x.id === id && fn(x)); }
 function reRender() { render(); if (SUB && $('#sub')) openEvent(SUB.key, true); if (FSUB && $('#sub2')) openFile(FSUB.id, true); }
 async function setStatus(id, s, note = '') {
-  const before = findItem(id)?.st || null;
-  const st = { s, note: s === 'pending' ? note : '', by: FEED.name || S.name, at: new Date().toISOString() };
-  walkItems(id, (x) => { x.st = st; }); LS.set('feed', FEED); reRender();
-  try { await call('file_status', { id, s, note }); toast(s === 'done' ? 'Marked Done' : 'Marked Pending'); }
-  catch (e) { walkItems(id, (x) => { x.st = before; }); reRender(); toast(e.message); }
+  await enqueue({ kind: 'status', id, s, note });
+  toast(s === 'progress' ? 'Marked In Progress' : s === 'pending' ? 'Marked Pending' : 'Saved');
 }
 function askPending(id) {
   const it = findItem(id); if (!it) return;
@@ -663,6 +751,245 @@ function askPending(id) {
   t.oninput = upd; t.focus();
   ok.onclick = () => { const n = t.value.trim(); if (n.length < 3) return; b.remove(); setStatus(id, 'pending', n); };
 }
+// ---------------------------------------------------------------- v9: offline queue (IndexedDB) – photos and statuses are kept until the server confirms
+let QUEUE = [], qBusy = false, qFail = 0;
+function idb() { return new Promise((res, rej) => { const r = indexedDB.open('pf-q', 1); r.onupgradeneeded = () => r.result.createObjectStore('q', { keyPath: 'qid' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function qAll() { try { const db = await idb(); return await new Promise((res) => { const t = db.transaction('q').objectStore('q').getAll(); t.onsuccess = () => res((t.result || []).sort((a, b) => a.qid.localeCompare(b.qid))); t.onerror = () => res([]); }); } catch { return []; } }
+async function qPut(o) { const db = await idb(); return new Promise((res, rej) => { const t = db.transaction('q', 'readwrite'); t.objectStore('q').put(o); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+async function qDel(qid) { try { const db = await idb(); await new Promise((res) => { const t = db.transaction('q', 'readwrite'); t.objectStore('q').delete(qid); t.oncomplete = res; t.onerror = res; }); } catch {} }
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+async function enqueue(op) {
+  op.qid = Date.now().toString().padStart(15, '0') + '-' + uid(); op.at = new Date().toISOString(); op.tries = 0;
+  await qPut(op); QUEUE = await qAll(); overlayQueue(); reRender(); runQueue();
+}
+// show what is waiting as if it was already sent (so the screen is right while offline)
+function overlayQueue() {
+  if (!FEED) return;
+  for (const op of QUEUE) {
+    walkItems(op.id, (x) => {
+      const st = x.st = x.st ? { ...x.st, photos: [...(x.st.photos || [])] } : { photos: [], hist: [] };
+      if (op.kind === 'photo' && !st.photos.some((p) => p.cid === op.cid)) st.photos.push({ pid: 'local:' + op.cid, cid: op.cid, at: op.at, by: FEED.name, local: true });
+      if (op.kind === 'status') {
+        if (op.s === 'done') { if (!FIN[st.s]) { st.s = (eventOf(op.id)?.heads || []).length ? 'submitted' : 'done'; st.by = FEED.name; st.at = op.at; } }
+        else if (st.s !== 'approved') { st.s = op.s; st.note = op.note || ''; st.by = FEED.name; st.at = op.at; }
+      }
+    });
+  }
+}
+async function runQueue() {
+  if (qBusy || !S) return; qBusy = true;
+  try {
+    QUEUE = await qAll();
+    for (const op of QUEUE) {
+      if (!navigator.onLine) break;
+      try {
+        let r;
+        if (op.kind === 'photo') {
+          r = await call('photo_upload', { id: op.id, cid: op.cid, data: op.data, thumb: op.thumb, w: op.w, h: op.h });
+          if (r.pid && op.thumbUrl !== undefined) await savePhotoThumb(r.pid, op.thumb);
+        } else if (op.kind === 'status') r = await call('file_status', { id: op.id, s: op.s, note: op.note || '' });
+        else if (op.kind === 'review') r = await call('review', { id: op.id, ok: op.ok, note: op.note || '' });
+        else if (op.kind === 'remove') r = await call('photo_remove', { id: op.id, pid: op.pid });
+        if (r && r.st) walkItems(op.id, (x) => { x.st = r.st; });
+        if (r && r.already && op.kind === 'status') toast(`Already ${stName(r.already).toLowerCase()} by ${nice(r.already.by)}`);
+        await qDel(op.qid); qFail = 0;
+      } catch (e) {
+        if (/internet|busy|Failed to fetch|NetworkError/i.test(e.message)) { qFail++; break; } // offline -> try again later
+        await qDel(op.qid); // refused by the server (e.g. needs a photo) -> show why
+        pop(op.kind === 'photo' ? 'Photo upload failed' : 'Could not save', e.message);
+      }
+    }
+    QUEUE = await qAll();
+  } finally { qBusy = false; }
+  if (FEED) { LS.set('feed', FEED); reRender(); }
+  if (QUEUE.length) setTimeout(runQueue, Math.min(60000, 5000 * Math.max(1, qFail)));
+}
+window.addEventListener('online', () => { runQueue(); refresh(); });
+function syncBar() {
+  if (!QUEUE.length) return '';
+  const ph = QUEUE.filter((q) => q.kind === 'photo').length, n = QUEUE.length;
+  const off = !navigator.onLine;
+  return `<div class="syncbar ${off ? 'off' : ''}">${I.upd}<span>${off ? 'Offline – ' : 'Uploading – '}${ph ? `${ph} photo${ph === 1 ? '' : 's'}` : ''}${ph && n - ph ? ' and ' : ''}${n - ph ? `${n - ph} change${n - ph === 1 ? '' : 's'}` : ''} ${off ? 'will be sent when the internet is back' : 'waiting'}</span><button onclick="runQueue()">Retry</button></div>`;
+}
+
+// ---------------------------------------------------------------- v9: camera inside the app
+let CAM = null;
+async function shrink(src, max, q) { // src: ImageBitmap / video / img
+  const w0 = src.videoWidth || src.naturalWidth || src.width, h0 = src.videoHeight || src.naturalHeight || src.height;
+  const k = Math.min(1, max / Math.max(w0, h0)), w = Math.round(w0 * k), h = Math.round(h0 * k);
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, w, h);
+  const url = c.toDataURL('image/jpeg', q); return { b64: url.split(',')[1], url, w, h };
+}
+async function addShot(src) {
+  const full = await shrink(src, 1600, 0.82), th = await shrink(src, 360, 0.72);
+  CAM.shots.push({ cid: uid(), data: full.b64, thumb: th.b64, url: th.url, big: full.url, w: full.w, h: full.h });
+  CAM.sel = CAM.shots.length - 1; camReview();
+}
+async function openCamera(id) {
+  const it = findItem(id); if (!it) return;
+  closeCamera();
+  CAM = { id, shots: [], stream: null, sel: 0 };
+  const d = document.createElement('div'); d.className = 'cam'; d.id = 'cam';
+  document.body.appendChild(d);
+  try { window.history.pushState({ cam: 1 }, ''); } catch {}
+  camLive();
+}
+async function camLive() {
+  const d = $('#cam'); if (!d || !CAM) return;
+  const it = findItem(CAM.id) || {};
+  d.innerHTML = `<div class="ct"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${it.no ? 'File ' + esc(it.no) + ' – ' : ''}${esc(it.product || '')}</span><button onclick="window.history.back()">Close</button></div>
+    <video id="camv" autoplay playsinline muted></video>
+    ${CAM.shots.length ? `<div class="strip">${CAM.shots.map((x, i) => `<img src="${x.url}" onclick="CAM.sel=${i};camReview()">`).join('')}</div>` : ''}
+    <div class="cb"><label class="lb">${I.img}<span>Gallery</span><input type="file" accept="image/*" multiple hidden onchange="camFiles(this)"></label><button class="shut" aria-label="Take photo" onclick="camShoot()"></button><span class="lb" style="${CAM.shots.length ? '' : 'visibility:hidden'}" onclick="camReview()">${I.check}<span>${CAM.shots.length} taken</span></span></div>`;
+  try {
+    if (!CAM.stream) CAM.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false });
+    $('#camv').srcObject = CAM.stream;
+  } catch (e) {
+    $('#camv')?.replaceWith(Object.assign(document.createElement('div'), { className: 'pv', innerHTML: `<div style="text-align:center;padding:20px;font-size:14px">Camera is not allowed for PrintFlow.<br>Allow the camera in the phone settings, or pick a photo from the Gallery.</div>` }));
+  }
+}
+async function camShoot() {
+  const v = $('#camv'); if (!v || !v.videoWidth) { toast('Camera is starting…'); return; }
+  if (navigator.vibrate) navigator.vibrate(20);
+  await addShot(v);
+}
+async function camFiles(inp) {
+  for (const f of [...inp.files].slice(0, 6)) {
+    try { const bm = await createImageBitmap(f, { imageOrientation: 'from-image' }); await addShot(bm); bm.close?.(); }
+    catch { const img = new Image(); img.src = URL.createObjectURL(f); await img.decode(); await addShot(img); }
+  }
+}
+function camReview() {
+  const d = $('#cam'); if (!d || !CAM || !CAM.shots.length) return camLive();
+  const x = CAM.shots[CAM.sel] || CAM.shots[0];
+  d.innerHTML = `<div class="ct"><span style="flex:1">Photo ${CAM.sel + 1} of ${CAM.shots.length}</span><button onclick="window.history.back()">Close</button></div>
+    <div class="pv"><img src="${x.big}" alt=""></div>
+    <div class="strip">${CAM.shots.map((s, i) => `<img class="${i === CAM.sel ? 'on' : ''}" src="${s.url}" onclick="CAM.sel=${i};camReview()">`).join('')}</div>
+    <div class="cb"><span class="lb" onclick="camRetake()">${I.upd}<span>Retake</span></span><span class="lb" onclick="camLive()">${I.plus}<span>Add another</span></span><button class="go" onclick="camSubmit()">Submit Done</button></div>`;
+}
+function camRetake() { if (!CAM) return; CAM.shots.splice(CAM.sel, 1); CAM.sel = Math.max(0, CAM.sel - 1); camLive(); }
+async function camSubmit() {
+  if (!CAM || !CAM.shots.length) return;
+  const { id, shots } = CAM;
+  closeCamera(true);
+  for (const x of shots) { PHOTO['local:' + x.cid] = x.url; await enqueue({ kind: 'photo', id, cid: x.cid, data: x.data, thumb: x.thumb, w: x.w, h: x.h, thumbUrl: null }); }
+  const st = findItem(id)?.st;
+  if (!st || !FIN[st.s]) await enqueue({ kind: 'status', id, s: 'done' });
+  toast(navigator.onLine ? 'Done – photo is uploading' : 'Saved – will upload when online');
+}
+function closeCamera(silent) { if (CAM?.stream) CAM.stream.getTracks().forEach((t) => t.stop()); CAM = null; $('#cam')?.remove(); }
+
+// ---------------------------------------------------------------- v9: completion photos (from Google Drive, small copies kept for viewing)
+const PHOTO = {};
+async function phCache() { try { return await caches.open('pf-ph'); } catch { return null; } }
+async function loadSavedPhotos() { const c = await phCache(); if (!c) return; for (const req of await c.keys()) { const id = new URL(req.url).pathname.split('/').pop(); if (!PHOTO[id]) { const r = await c.match(req); if (r) PHOTO[id] = URL.createObjectURL(await r.blob()); } } }
+async function savePhotoThumb(pid, b64) { if (!b64) return; const blob = b64Blob(b64); PHOTO[pid] = URL.createObjectURL(blob); try { await (await phCache())?.put(new Request('/ph/' + pid), new Response(blob, { headers: { 'content-type': 'image/jpeg' } })); } catch {} }
+let phBusy = false;
+async function prefetchPhotos() {
+  if (phBusy || !FEED) return; phBusy = true;
+  try {
+    const all = []; (FEED.events || []).forEach((e) => e.items.forEach((it) => ((it.st && it.st.photos) || []).forEach((p) => { if (!p.local) all.push(p.pid); })));
+    const want = [...new Set(all)].filter((p) => !PHOTO[p]).slice(0, 80);
+    for (let i = 0; i < want.length; i += 8) {
+      const r = await call('photo_thumbs', { pids: want.slice(i, i + 8) }).catch(() => null); if (!r) break;
+      for (const [pid, b] of Object.entries(r.data || {})) await savePhotoThumb(pid, b);
+      document.querySelectorAll('.ph[data-pid]').forEach((el) => { const p = el.dataset.pid; if (PHOTO[p] && !el.querySelector('img')) el.insertAdjacentHTML('afterbegin', `<img src="${PHOTO[p]}" alt="">`); });
+    }
+    const keep = new Set(all), c = await phCache(); // photos of finished / deleted files are removed from the phone
+    if (c) for (const req of await c.keys()) { const id = new URL(req.url).pathname.split('/').pop(); if (!keep.has(id)) { await c.delete(req); delete PHOTO[id]; } }
+  } finally { phBusy = false; }
+}
+function photoStrip(st) {
+  const list = (st && st.photos) || []; if (!list.length) return '';
+  return `<div class="phs">${list.map((p) => `<div class="ph ${p.rep || p.rej ? 'x' : ''} ${p.local ? 'up' : ''}" data-pid="${esc(p.pid)}" onclick="event.stopPropagation();viewPhoto('${esc(p.pid)}')">${PHOTO[p.pid] ? `<img src="${PHOTO[p.pid]}" alt="">` : ''}<i>${p.local ? 'UPLOADING' : p.rej ? 'REJECTED' : p.rep ? 'REPLACED' : esc(tm(p.at))}</i></div>`).join('')}</div>`;
+}
+async function viewPhoto(pid) {
+  const all = []; walkAll((it) => ((it.st && it.st.photos) || []).forEach((p) => all.push(p)));
+  const p = all.find((x) => x.pid === pid) || {};
+  const v = document.createElement('div'); v.className = 'phview'; v.onclick = () => v.remove();
+  v.innerHTML = `<img src="${PHOTO[pid] || ''}" alt=""><div class="c">${esc(nice(p.by || ''))}${p.at ? ' · ' + esc(dmy(p.at)) + ' ' + esc(tm(p.at)) : ''}${p.rej ? ' · Rejected' : p.rep ? ' · Replaced' : ''}<br>Loading full photo…</div>`;
+  document.body.appendChild(v);
+  if (pid.startsWith('local:')) { v.querySelector('.c').lastChild.textContent = 'Waiting to upload'; return; }
+  try { const r = await call('photo_full', { pid }); if (v.isConnected) { v.querySelector('img').src = 'data:image/jpeg;base64,' + r.data; v.querySelector('.c').lastChild.textContent = 'Full photo – tap to close'; } } catch (e) { v.querySelector('.c').lastChild.textContent = e.message; }
+}
+function walkAll(fn) { (FEED.events || []).forEach((e) => e.items.forEach(fn)); (FEED.today?.items || []).forEach(fn); }
+
+// ---------------------------------------------------------------- v9: approvals (Project Head)
+async function review(id, ok, note = '') { await enqueue({ kind: 'review', id, ok, note }); walkItems(id, (x) => { if (x.st) { x.st = { ...x.st, s: ok ? 'approved' : 'rework', rv: { by: FEED.name, at: new Date().toISOString(), ok, note } }; } }); FEED.approvals = (FEED.approvals || []).filter((a) => a.id !== id); reRender(); toast(ok ? 'Approved' : 'Sent back for rework'); }
+function askRework(id) {
+  const it = findItem(id); if (!it) return;
+  $('.sheet-bg')?.remove();
+  const b = document.createElement('div'); b.className = 'sheet-bg';
+  b.innerHTML = `<div class="sheet" onclick="event.stopPropagation()"><h3>Send back – ${it.no ? 'File ' + esc(it.no) + ' – ' : ''}${esc(it.product)}</h3><p>Write what must be corrected. The coordinator gets a notification and must upload a new photo.</p>
+    <textarea id="pn" placeholder="e.g. Photo is not clear – take it again from the front"></textarea>
+    <div class="row2"><button class="btn ghost" onclick="this.closest('.sheet-bg').remove()">Cancel</button><button class="btn" id="pnok" disabled>Send Back</button></div></div>`;
+  b.onclick = () => b.remove(); document.body.appendChild(b);
+  const t = $('#pn'), ok = $('#pnok'); t.oninput = () => { ok.disabled = t.value.trim().length < 3; }; t.focus();
+  ok.onclick = () => { const n = t.value.trim(); if (n.length < 3) return; b.remove(); review(id, false, n); };
+}
+function vAppr() {
+  const list = (FEED.approvals || []).map((a) => ({ a, it: findItem(a.id) })).filter((x) => x.it);
+  if (!list.length) return emptyBox('Nothing waiting for approval. Files appear here when a coordinator submits them with a photo.');
+  let out = '', last = '';
+  for (const { a, it } of list) {
+    if (a.client !== last) { out += `<div class="lvl">${esc(a.client)}</div>`; last = a.client; }
+    out += itemCard(it);
+  }
+  setTimeout(() => loadThumbs(list.map((x) => x.it)), 50);
+  return `<div class="small-note" style="margin-top:0">${list.length} file${list.length === 1 ? '' : 's'} waiting. Check the photo, then Approve or Send Back.</div>` + out;
+}
+
+// ---------------------------------------------------------------- v9: dashboard (CEO / Director)
+const DF = { ev: '', days: '0', dept: '', user: '' };
+function dashRows() {
+  const cut = DF.days === '0' ? 0 : Date.now() - Number(DF.days) * 864e5, dep = FEED.depts || {};
+  const rows = [];
+  (FEED.events || []).forEach((e) => { if (DF.ev && e.key !== DF.ev) return; e.items.forEach((it) => { if (it.status === 'deleted') return; if (cut && Date.parse(it.at) < cut) return; const d = dep[it.vendor] || 'Printing'; if (DF.dept && d !== DF.dept) return; if (DF.user && it.coord !== DF.user) return; rows.push({ it, e, dept: d }); }); });
+  return rows;
+}
+const isDelayed = (it) => { const h = (FEED.delayHours || 48) * 3600e3, st = it.st; if (st && st.s === 'submitted') return Date.now() - Date.parse(st.at) > 24 * 3600e3; if (st && (FIN[st.s] || st.s === 'approved')) return false; return Date.now() - Date.parse(it.at) > h; };
+function cnt(rows) { const c = { n: rows.length, ap: 0, sb: 0, pr: 0, p: 0, rw: 0, open: 0, late: 0 }; rows.forEach(({ it }) => { const s = it.st?.s; if (s === 'approved' || s === 'done') c.ap++; else if (s === 'submitted') c.sb++; else if (s === 'progress') c.pr++; else if (s === 'rework') c.rw++; else if (s === 'pending') c.p++; else c.open++; if (isDelayed(it)) c.late++; }); return c; }
+function pbar(label, c) { const w = (x) => c.n ? (x / c.n) * 100 : 0; return `<div><div class="t">${label}<span>${c.ap}/${c.n} done${c.sb ? ` · ${c.sb} approval` : ''}${c.rw ? ` · ${c.rw} rework` : ''}${c.late ? ` · ${c.late} late` : ''}</span></div><div class="bar"><i class="ap" style="width:${w(c.ap)}%"></i><i class="sb" style="width:${w(c.sb)}%"></i><i class="pr" style="width:${w(c.pr)}%"></i><i class="p" style="width:${w(c.p)}%"></i><i class="rw" style="width:${w(c.rw)}%"></i></div></div>`; }
+function dashFilters() {
+  const evs = FEED.events || [], users = [...new Set(evs.flatMap((e) => e.items.map((i) => i.coord)).filter(Boolean))].sort(), depts = [...new Set(Object.values(FEED.depts || {}))].sort();
+  const sel = (k, opts) => `<select onchange="DF.${k}=this.value;render()">${opts.map(([v, l]) => `<option value="${esc(v)}" ${DF[k] === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  return `<div class="flt">${sel('ev', [['', 'All events'], ...evs.map((e) => [e.key, e.client])])}${sel('days', [['0', 'All dates'], ['1', 'Today'], ['7', 'Last 7 days'], ['30', 'Last 30 days']])}${sel('dept', [['', 'All departments'], ...depts.map((d) => [d, d])])}${sel('user', [['', 'All coordinators'], ...users.map((u) => [u, nice(u)])])}</div>`;
+}
+function vDash() {
+  const rows = dashRows(), c = cnt(rows), evs = DF.ev ? (FEED.events || []).filter((e) => e.key === DF.ev) : (FEED.events || []);
+  const by = (f) => { const m = {}; rows.forEach((r) => { const k = f(r); (m[k] = m[k] || []).push(r); }); return Object.entries(m).sort((a, b) => a[0].localeCompare(b[0])); };
+  const late = rows.filter((r) => isDelayed(r.it)).sort((a, b) => String(a.it.at).localeCompare(String(b.it.at))).slice(0, 25);
+  return `${dashFilters()}
+    <div class="kpi4"><div><b>${evs.length}</b><span>Live events</span></div><div><b>${(FEED.past || []).length}</b><span>Finished events</span></div>
+      <div><b>${c.n}</b><span>Files / tasks</span></div><div class="g"><b>${c.ap}</b><span>Completed</span></div>
+      <div class="o"><b>${c.open + c.p}</b><span>Pending</span></div><div class="b"><b>${c.pr}</b><span>In progress</span></div>
+      <div class="v"><b>${c.sb}</b><span>Pending approvals</span></div><div class="r"><b>${c.rw}</b><span>Rework required</span></div>
+      <div class="r"><b>${c.late}</b><span>Delayed</span></div><div><b>${(FEED.audit || []).length}</b><span>Activities (30 days)</span></div></div>
+    <div class="sec"><h3>Event-wise progress</h3></div><div class="pbars">${by((r) => r.e.client).map(([k, l]) => pbar(esc(k), cnt(l))).join('') || '<div class="muted" style="padding:10px 0">No files</div>'}</div>
+    <div class="sec"><h3>Department-wise progress</h3></div><div class="pbars">${by((r) => r.dept).map(([k, l]) => pbar(esc(k), cnt(l))).join('') || '<div style="padding:10px 0;color:var(--mut)">No files</div>'}</div>
+    <div class="sec"><h3>Coordinator-wise progress</h3></div><div class="pbars">${by((r) => r.it.coord || 'Not assigned').map(([k, l]) => pbar(esc(nice(k)), cnt(l))).join('') || '<div style="padding:10px 0;color:var(--mut)">No files</div>'}</div>
+    <div class="sec"><h3>Delayed activities</h3><span style="color:var(--mut);font-size:12.5px">over ${FEED.delayHours || 48} h</span></div>
+    ${late.length ? late.map((r) => `<div class="act" onclick="openFile('${esc(r.it.id)}')"><div class="ic" style="background:#fef3f2;color:#b42318">${I.clock}</div><div class="m"><b>${r.it.no ? 'File ' + esc(r.it.no) + ' – ' : ''}${esc(r.it.product)}</b><div class="s">${esc(r.e.client)} · ${esc(nice(r.it.coord || ''))} · ${esc(stName(r.it.st))} · shared ${esc(ago(r.it.at))}</div></div></div>`).join('') : emptyBox('Nothing delayed.')}`;
+}
+
+// ---------------------------------------------------------------- v9: activity history
+const AF = { ev: '' };
+const ROLE_N = { coordinator: 'Coordinator', projecthead: 'Project Head', ceo: 'CEO', director: 'Director', admin: 'Admin' };
+function actRow(a) {
+  const ic = a.type === 'photo' ? I.cam : a.type === 'review' ? I.appr : a.type === 'photo_replaced' ? I.upd : I.check;
+  const what = a.type === 'photo' ? 'uploaded a completion photo' : a.type === 'photo_replaced' ? 'replaced a photo' : a.type === 'review' ? (a.to === 'approved' ? 'approved the work' : 'sent it back for rework') : a.type === 'event_done' ? 'marked the event done' : `changed status${a.from ? ' from ' + stName({ s: a.from }) : ''} to ${stName({ s: a.to })}`;
+  return `<div class="act" ${a.fid ? `onclick="openFile('${esc(a.fid)}')"` : ''}><div class="ic">${ic}</div><div class="m"><b>${esc(nice(a.by))}<span class="rolechip">${esc((ROLE_N[a.role] || a.role || '').toUpperCase())}</span></b>${esc(what)}${a.note && a.type !== 'photo' ? ` – “${esc(a.note)}”` : ''}<div class="s">${esc(a.file || '')}${a.client ? ' · ' + esc(a.client) : ''} · ${esc(dmy(a.at))} ${esc(tm(a.at))}</div></div></div>`;
+}
+function vActivity() {
+  const evs = [...new Map([...(FEED.events || []), ...(FEED.past || [])].map((e) => [e.key, e])).values()];
+  const list = (FEED.audit || []).filter((a) => !AF.ev || a.key === AF.ev);
+  const head = `<div class="flt" style="grid-template-columns:1fr"><select onchange="AF.ev=this.value;render()"><option value="">All events</option>${evs.map((e) => `<option value="${esc(e.key)}" ${AF.ev === e.key ? 'selected' : ''}>${esc(e.client)}</option>`).join('')}</select></div>`;
+  if (!list.length) return head + emptyBox('No activity yet.');
+  if (!AF.ev) return head + list.slice(0, 150).map(actRow).join('');
+  const lv = (r) => list.filter((a) => (r === 'coordinator' ? !['ceo', 'projecthead', 'director'].includes(a.role) : a.role === r));
+  return head + [['director', 'Director activities'], ['ceo', 'CEO activities'], ['projecthead', 'Project Head activities'], ['coordinator', 'Coordinator activities']].map(([r, t]) => { const l = lv(r); return l.length ? `<div class="lvl">${t} · ${l.length}</div>${l.map(actRow).join('')}` : ''; }).join('');
+}
 // ---------------------------------------------------------------- one upcoming event
 function openNotice(id) {
   const all = [...(FEED.notices || [])]; for (const a of history()) if (a.type === 'event' && String(a.id) === 'e_' + id) all.push({ id, ...a.event, at: a.at });
@@ -672,7 +999,7 @@ function openNotice(id) {
   const t = n.date ? new Date(n.date + 'T00:00:00') : null;
   const row = (k, v) => v ? `<div><span>${k}</span><b>${esc(v)}</b></div>` : '';
   const live = (FEED.events || []).find((e) => e.client.toLowerCase() === String(n.client || '').toLowerCase());
-  d.innerHTML = `<header class="top"><button class="icon-btn" onclick="window.history.back()" aria-label="Back">${I.back}</button><div class="tt"><b>${esc(n.client || 'Event')}</b><small>Upcoming event</small></div></header>
+  d.innerHTML = `<header class="top"><button class="icon-btn" onclick="window.history.back()" aria-label="Back">${I.back}</button><div class="tt"><b>${esc(n.client || 'Event')}</b><small>Upcoming event</small></div><button class="icon-btn sub-rf" aria-label="Refresh" onclick="subRefresh(this)">${I.refresh}</button></header>
     <main style="padding-bottom:40px"><div class="view">
       <div class="card nt" style="cursor:default"><div class="nt-d">${t && !isNaN(t) ? `<small>${t.toLocaleDateString('en-IN', { month: 'short' }).toUpperCase()}</small>${t.getDate()}` : '—'}</div><div class="m"><b>${esc(n.client || 'Event')}</b><div class="s">${t && !isNaN(t) ? esc(t.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })) : ''}</div></div></div>
       <div class="kv">${row('Event', n.client)}${row('Date', t && !isNaN(t) ? dmy(n.date) : n.date)}${row('Venue', n.venue)}${row('Co-ordinators', (n.coordinators || []).join(', '))}${row('Sent', n.at ? tm(n.at) : '')}</div>
@@ -789,7 +1116,17 @@ async function installApp() { if (!deferredInstall) return; deferredInstall.prom
 // ---------------------------------------------------------------- start
 (async () => {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    // new app versions are picked up by themselves while the app is open (checked every minute)
+    const hadCtl = !!navigator.serviceWorker.controller; let reloading = false;
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+      setInterval(() => reg.update().catch(() => {}), 60000);
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+    }).catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadCtl || reloading) return;
+      const go2 = () => { if ($('#sub') || $('#sub2') || $('.pdfv') || $('.sheet-bg')) return setTimeout(go2, 3000); reloading = true; location.reload(); };
+      go2();
+    });
     navigator.serviceWorker.addEventListener('message', (e) => {
       if (e.data?.type === 'push') { pop(e.data.title, e.data.body); refresh(); }
       if (e.data?.type === 'open') { refresh(); go('updates'); }
@@ -799,10 +1136,12 @@ async function installApp() { if (!deferredInstall) return; deferredInstall.prom
   if (!S) return loginView();
   const h = location.hash.slice(1); if (['today', 'events', 'updates', 'me'].includes(h)) tab = h;
   await loadSavedThumbs().catch(() => {});
-  shell(); refresh(); ensurePush();
+  await loadSavedPhotos().catch(() => {});
+  QUEUE = await qAll(); overlayQueue();
+  shell(); refresh(); ensurePush(); runQueue();
   prunePdfCache();
-  setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, 20000);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (Date.now() - LS.get('feedAt', 0) > 15000) refresh(); if ($('#gate')) ensurePush(); } });
+  setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, 8000); // real time while the app is open
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (Date.now() - LS.get('feedAt', 0) > 3000) refresh(); if ($('#gate')) ensurePush(); } });
   setInterval(() => { if (FEED) $('#ts').textContent = `Updated ${ago(new Date(LS.get('feedAt', Date.now())).toISOString())}`; }, 30000);
 })();
 </script>
