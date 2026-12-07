@@ -101,6 +101,19 @@ nav.tabs button.on{color:var(--blue)}nav.tabs button.on svg{transform:translateY
 .ev.past{cursor:default;background:#fcfcfd}
 .donetag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#475467;letter-spacing:.4px}.donetag svg{width:13px;height:13px;color:#12b76a}
 .pact{display:flex;gap:8px;margin-top:12px}.pact .btn{flex:1}
+.card.ev.past{cursor:pointer}.card.ev.past:active{transform:scale(.995)}
+.pact2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.pact2 .wide{grid-column:1/-1}.pact2 .btn.sm{width:100%;padding:11px 10px}
+.btn.cl{background:linear-gradient(135deg,#12b76a,#067647);box-shadow:0 6px 16px rgba(6,118,71,.25)}
+nav.tabs.six button{font-size:10.5px;letter-spacing:-.15px}nav.tabs.six button svg{width:21px;height:21px}
+.rep{display:flex;gap:12px;align-items:center;cursor:pointer}.rep:active{transform:scale(.99)}
+.rep .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none}.rep .ic svg{width:22px;height:22px}
+.rep .m{flex:1;min-width:0}.rep .m b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.rep .m .s{font-size:12.5px;color:var(--mut);margin-top:2px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rep .k{font-size:10.5px;font-weight:800;letter-spacing:.6px;white-space:nowrap}
+.rep.pr .ic{background:#eff8ff;color:#175cd3}.rep.pr .k{color:#175cd3}.rep.cp .ic{background:#eef4ff;color:#3538cd}.rep.cp .k{color:#3538cd}.rep.cl .ic{background:#ecfdf3;color:#067647}.rep.cl .k{color:#067647}
+.rep .nw{font-size:10px;font-weight:800;color:#fff;background:#f04438;border-radius:8px;padding:2px 6px;margin-left:6px;letter-spacing:.3px}
+.rep-note{font-size:12.5px;color:var(--mut);margin:-2px 2px 12px;line-height:1.45}
+.seg2.three button{font-size:12.5px}.seg2.three button b{margin-left:3px;padding:0 5px;min-width:18px}
 .btn.sm svg{width:16px;height:16px}
 .done-btn{margin-top:18px;background:linear-gradient(135deg,#12b76a,#067647);box-shadow:0 8px 20px rgba(6,118,71,.28)}
 .ev{position:relative;overflow:hidden;cursor:pointer;transition:transform .15s}
@@ -346,6 +359,7 @@ const I = {
   img: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m20.5 16-5-5-9 8.5"/></svg>',
   dash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="9" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.8"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.8"/><rect x="3.5" y="15.5" width="7" height="5" rx="1.8"/></svg>',
   appr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 4.5 6.5v5.5c0 4.3 3.1 7.6 7.5 8.5 4.4-.9 7.5-4.2 7.5-8.5V6.5z"/><path d="m8.8 12.2 2.3 2.3 4.3-4.6"/></svg>',
+  reports: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3.5h9l4 4v13h-13z"/><path d="M14.5 3.5v4h4"/><path d="M8.5 17v-3M12 17v-6M15.5 17v-4"/></svg>',
   activity: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12h4l2.5-6 4 12 2.5-6h4"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
@@ -494,7 +508,7 @@ function shell() {
   $('#app').innerHTML = `<header class="top" id="top"><img src="icons/icon-192.png" alt=""><div class="tt"><b id="tt">Today</b><small id="ts"></small></div><button class="icon-btn" id="rf" aria-label="Refresh" onclick="refresh(true)">${I.refresh}</button></header>
     <div class="ptr" id="ptr">${I.refresh}</div>
     <main id="main"></main>
-    <nav class="tabs">${tabsFor().map(([k, l]) => `<button data-t="${k}" onclick="go('${k}')">${I[k]}<span>${l}</span>${k === 'updates' ? '<i class="dotb hidden" id="ub"></i>' : k === 'appr' ? '<i class="dotb hidden" id="ab"></i>' : ''}</button>`).join('')}</nav>`;
+    <nav class="tabs ${tabsFor().length > 5 ? 'six' : ''}">${tabsFor().map(([k, l]) => `<button data-t="${k}" onclick="go('${k}')">${I[k]}<span>${l}</span>${k === 'updates' ? '<i class="dotb hidden" id="ub"></i>' : k === 'appr' ? '<i class="dotb hidden" id="ab"></i>' : k === 'reports' ? '<i class="dotb hidden" id="rb"></i>' : ''}</button>`).join('')}</nav>`;
   SHELL_ROLE = FEED?.role || 'coordinator';
   window.addEventListener('scroll', () => $('#top')?.classList.toggle('sc', scrollY > 4), { passive: true });
   render();
@@ -502,6 +516,7 @@ function shell() {
 function go(t) {
   tab = t; closeSub();
   if (t === 'updates') setTimeout(() => { LS.set('read', Date.now()); badge(); }, 1500);
+  if (t === 'reports') setTimeout(() => { LS.set('repSeen', new Date().toISOString()); const rb = $('#rb'); if (rb) rb.classList.add('hidden'); }, 2500);
   render(); scrollTo({ top: 0 });
   history_replace(t);
 }
@@ -511,8 +526,8 @@ let SHELL_ROLE = null;
 // Coordinators keep the same 4 tabs. Project Heads get Approvals; CEO / Director get Dashboard and Activity.
 function tabsFor() {
   const r = FEED?.role || 'coordinator';
-  if (r === 'projecthead') return [['today', 'Today'], ['events', 'Events'], ['appr', 'Approvals'], ['updates', 'Updates'], ['me', 'Me']];
-  if (r === 'ceo' || r === 'director') return [['dash', 'Dashboard'], ['events', 'Events'], ['activity', 'Activity'], ['updates', 'Updates'], ['me', 'Me']];
+  if (r === 'projecthead') return [['today', 'Today'], ['events', 'Events'], ['appr', 'Approvals'], ['reports', 'Reports'], ['updates', 'Updates'], ['me', 'Me']];
+  if (r === 'ceo' || r === 'director') return [['dash', 'Dashboard'], ['events', 'Events'], ['reports', 'Reports'], ['activity', 'Activity'], ['updates', 'Updates'], ['me', 'Me']];
   return [['today', 'Today'], ['events', 'Events'], ['updates', 'Updates'], ['me', 'Me']];
 }
 function render() {
@@ -520,13 +535,14 @@ function render() {
   if (FEED && SHELL_ROLE !== null && SHELL_ROLE !== (FEED.role || 'coordinator')) { if (!tabsFor().some(([k]) => k === tab)) tab = tabsFor()[0][0]; shell(); return; }
   if (FEED && !tabsFor().some(([k]) => k === tab)) tab = tabsFor()[0][0];
   document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === tab));
-  const titles = { today: 'Today', events: 'Live events', updates: 'Updates', me: 'My account', appr: 'Approvals', dash: 'Dashboard', activity: 'Activity' };
+  const titles = { today: 'Today', events: 'Live events', updates: 'Updates', me: 'My account', appr: 'Approvals', dash: 'Dashboard', activity: 'Activity', reports: 'Reports' };
   $('#tt').textContent = titles[tab];
   $('#ts').textContent = FEED ? `Updated ${ago(new Date(LS.get('feedAt', Date.now())).toISOString())}` : 'Loading…';
   const ab = $('#ab'); if (ab) { const n = (FEED?.approvals || []).length; ab.textContent = n; ab.classList.toggle('hidden', !n); }
+  const rb = $('#rb'); if (rb && FEED) { const n = newReports(); rb.textContent = n; rb.classList.toggle('hidden', !n); }
   const m = $('#main');
   if (!FEED) { m.innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; return; }
-  m.innerHTML = `<div class="view">${syncBar()}${({ today: vToday, events: vEvents, updates: vUpdates, me: vMe, appr: vAppr, dash: vDash, activity: vActivity })[tab]()}</div>`;
+  m.innerHTML = `<div class="view">${syncBar()}${({ today: vToday, events: vEvents, updates: vUpdates, me: vMe, appr: vAppr, dash: vDash, activity: vActivity, reports: vReports })[tab]()}</div>`;
   badge();
 }
 
@@ -584,11 +600,16 @@ function vEvents() {
   if (evTab === 'past') return seg + (past.length ? past.map(pastCard).join('') : emptyBox('No past events yet. When an event is finished, open it and tap "Event Done".'));
   return seg + (FEED.events.length ? FEED.events.map(evCard).join('') : emptyBox('No live events right now. They appear here when files with your name (or your events) are shared.'));
 }
-const pastCard = (e) => `<div class="card ev past"><div class="h"><div class="av" style="background:#98a2b3">${esc(initials(e.client))}</div>
-  <div style="flex:1;min-width:0"><b>${esc(e.client)}</b><span class="donetag">${I.check} DONE · ${esc(new Date(e.doneAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }))}${e.doneBy ? ' · ' + esc(nice(e.doneBy)) : ''}</span></div></div>
+const pastCard = (e) => `<div class="card ev past" onclick="openPast('${esc(e.key)}','${esc(e.startDay)}')"><div class="h"><div class="av" style="background:#98a2b3">${esc(initials(e.client))}</div>
+  <div style="flex:1;min-width:0"><b>${esc(e.client)}</b><span class="donetag">${I.check} DONE · ${esc(new Date(e.doneAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }))}${e.doneBy ? ' · ' + esc(nice(e.doneBy)) : ''}</span></div>${I.chev}</div>
   ${evDates(e)}
   <div class="st"><div><b>${e.files || 0}</b><span>Files</span></div><div><b>${(e.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft</span></div><div><b>${e.pending || 0}</b><span>Pending</span></div></div>
-  <div class="pact">${e.pdfId ? `<button class="btn sm ghost" onclick="openPdf('${e.pdfId}','${esc(e.client).replace(/'/g, "\\'")}','${esc(e.doneAt)}')">${I.pdf} Report</button>` : ''}<button class="btn sm ghost" onclick="eventDone('${esc(e.key)}','${esc(e.startDay)}',true)">${I.upd} Reopen</button></div></div>`;
+  <div class="pact2" onclick="event.stopPropagation()">${closureBtn(e, 'wide')}${e.pdfId ? `<button class="btn sm ghost" onclick="openPdf('${e.pdfId}','${jsq(e.client)}','${esc(e.doneAt)}')">${I.pdf} Report</button>` : ''}<button class="btn sm ghost ${e.pdfId ? '' : 'wide'}" onclick="eventDone('${esc(e.key)}','${esc(e.startDay)}',true)">${I.upd} Reopen</button></div></div>`;
+const jsq = (t) => esc(t).replace(/'/g, "\\'");
+// v9.3: Closure Report = final report with the pictures (made by the Master PC after Event Done)
+const closureBtn = (e, cls = '') => e.closureId ? `<button class="btn sm cl ${cls}" onclick="event.stopPropagation();openPdf('${e.closureId}','${jsq(e.client)} – Closure Report','${esc(e.repAt || e.doneAt)}')">${I.pdf} Closure Report</button>`
+  : `<button class="btn sm ghost ${cls}" disabled>${I.clock} Closure Report – being prepared</button>`;
+const completionBtn = (e, cls = '') => e.completionId ? `<button class="btn sm ghost ${cls}" onclick="event.stopPropagation();openPdf('${e.completionId}','${jsq(e.client)} – Project Completion','${esc(e.repAt || e.doneAt)}')">${I.pdf} Completion Report</button>` : '';
 async function eventDone(key, startDay, undo = false) {
   if (!undo) {
     const e = FEED.events.find((x) => x.key === key && x.startDay === startDay);
@@ -642,7 +663,7 @@ function vMe() {
       <div class="row">${I.db}<div class="m"><b>Saved on this phone</b><small>${hist} update(s) · kept ${KEEP_DAYS} days, then removed automatically</small></div><button class="btn sm ghost" onclick="clearData()">Clear</button></div>
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.2</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.3</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -676,6 +697,33 @@ function openEvent(key, again = false) {
   else d.scrollTop = y;
   loadThumbs(e.items);
 }
+// v9.3: a finished event – everything that was done (read-only, for everybody who can see the event)
+function openPast(key, startDay, again = false) {
+  const e = (FEED.past || []).find((x) => x.key === key && x.startDay === startDay); if (!e) { if (again) closeSub(); return; }
+  if (!again) closeSub();
+  SUB = { key, startDay, past: true };
+  const d = again ? $('#sub') : document.createElement('div'); if (!d) return;
+  if (!again) { d.className = 'sub'; d.id = 'sub'; }
+  const y = d.scrollTop, items = e.items || [];
+  d.innerHTML = `<header class="top"><button class="icon-btn" onclick="closeSub()" aria-label="Back">${I.back}</button><div class="tt"><b>${esc(e.client)}</b><small><span class="donetag">${I.check} DONE · ${esc(dmy(e.doneAt))}${e.doneBy ? ' · ' + esc(nice(e.doneBy)) : ''}</span></small></div><button class="icon-btn sub-rf" aria-label="Refresh" onclick="subRefresh(this)">${I.refresh}</button></header>
+    <main style="padding-bottom:40px"><div class="view">
+      ${evDates(e)}
+      <div class="stat3" style="margin-top:8px"><div><b>${e.files || items.length}</b><span>Files</span></div><div><b>${(e.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft</span></div><div><b>${e.pending || 0}</b><span>Pending</span></div></div>
+      ${evProg({ items })}
+      <div class="pact2" style="margin:14px 0">${closureBtn(e, 'wide')}${completionBtn(e, e.pdfId ? '' : 'wide')}${e.pdfId ? `<button class="btn sm ghost ${e.completionId ? '' : 'wide'}" onclick="openPdf('${e.pdfId}','${jsq(e.client)}','${esc(e.doneAt)}')">${I.pdf} Printing Report</button>` : ''}</div>
+      ${(e.coordinators || []).length ? `<div class="sec" style="margin-top:6px"><h3>Team</h3></div><div class="chips">${e.coordinators.map((n) => `<span class="chip"><i style="background:${color(n)}">${esc(initials(n))}</i>${esc(nice(n))}</span>`).join('')}</div>` : ''}
+      ${(e.heads || []).length ? `<div class="small-note" style="margin:8px 0 0;text-align:left">Project Head: <b>${e.heads.map((n) => esc(nice(n))).join(', ')}</b></div>` : ''}
+      ${FEED.role && FEED.role !== 'coordinator' ? (() => { const m = {}; items.forEach((it) => { (m[it.coord || 'Not assigned'] = m[it.coord || 'Not assigned'] || []).push({ it }); }); const acts = (FEED.audit || []).filter((a) => a.key === e.key && (!a.day || a.day === e.startDay)).slice(0, 12);
+        return Object.keys(m).length ? `<div class="sec"><h3>Coordinator-wise work</h3></div><div class="pbars">${Object.entries(m).map(([k, l]) => pbar(esc(nice(k)), { ...cnt(l), late: 0 })).join('')}</div>${acts.length ? `<div class="sec"><h3>Activity</h3></div>${acts.map(actRow).join('')}` : ''}` : ''; })() : ''}
+      <div class="sec"><h3>Work done</h3><span style="color:var(--mut);font-size:13px">${esc((e.vendors || []).join(', '))}</span></div>
+      ${items.length ? items.map((it) => itemCard(it, false)).join('') : emptyBox('The files of this event are no longer kept on the phone list. Open the Closure Report to see the work.')}
+      <div class="small-note">Event marked done by ${esc(nice(e.doneBy || ''))} on ${esc(dmy(e.doneAt))} ${esc(tm(e.doneAt))}. Open the Closure Report for every file with its completion photo.</div>
+    </div></main>`;
+  if (!again) { document.body.appendChild(d); try { window.history.pushState({ sub: 1 }, ''); } catch {} }
+  else d.scrollTop = y;
+  loadThumbs(items);
+}
+function pastOf(id) { return (FEED.past || []).find((e) => (e.items || []).some((x) => x.id === id)); }
 function closeSub() { const s = $('#sub'); if (s) s.remove(); SUB = null; closeFile(); }
 function closeFile() { const s = $('#sub2'); if (s) s.remove(); FSUB = null; }
 window.addEventListener('popstate', () => { if ($('.phview')) { $('.phview').remove(); return; } if ($('#cam')) { closeCamera(); return; } if ($('.sheet-bg')) { $('.sheet-bg').remove(); return; } if ($('.pdfv')) { closePdf(); return; } if ($('#sub2')) { closeFile(); return; } if ($('#sub')) { closeSub(); } });
@@ -735,6 +783,7 @@ function findItem(id) {
   let best = null;
   const see = (x) => { if (x && x.id === id && (!best || (x.st && !best.st))) best = x; };
   (FEED.events || []).forEach((e) => e.items.forEach(see)); (FEED.today?.items || []).forEach(see);
+  if (!best) (FEED.past || []).forEach((e) => (e.items || []).forEach(see));
   if (!best) for (const a of history()) if (a.item?.id === id) { best = a.item; break; }
   return best;
 }
@@ -766,14 +815,14 @@ function openFile(id, again = false) {
       ${(it.st?.photos || []).length ? `<div class="sec"><h3>Completion photos</h3><span style="color:var(--mut);font-size:12.5px">tap to open</span></div>${photoStrip(it.st)}` : ''}
       ${live ? stBtns(it) : ''}
       ${(it.st?.hist || []).length ? `<div class="sec"><h3>History</h3></div><div class="hist">${[...it.st.hist].reverse().map((h) => `<div><span>${stTag(h)}</span><span><b>${esc(nice(h.by))}</b>${h.note ? ' – ' + esc(h.note) : ''}<small>${esc(dmy(h.at))} ${esc(tm(h.at))}</small></span></div>`).join('')}</div>` : ''}
-      ${ev ? `<button class="btn ghost" style="margin-top:14px" onclick="closeFile();openEvent('${esc(ev.key)}')">${I.events} Open event – ${esc(ev.client)}</button>` : ''}
+      ${ev ? `<button class="btn ghost" style="margin-top:14px" onclick="closeFile();openEvent('${esc(ev.key)}')">${I.events} Open event – ${esc(ev.client)}</button>` : (() => { const pe = pastOf(id); return pe && !(SUB && SUB.past && SUB.key === pe.key) ? `<button class="btn ghost" style="margin-top:14px" onclick="closeFile();openPast('${esc(pe.key)}','${esc(pe.startDay)}')">${I.events} Open finished event – ${esc(pe.client)}</button>` : ''; })()}
     </div></main>`;
   if (fresh && !d.isConnected) { document.body.appendChild(d); try { window.history.pushState({ sub: 2 }, ''); } catch {} }
   if (!THUMB[id]) getThumb(id).then(() => showPic(id));
 }
 // Done / Pending for one file (Pending needs a reason)
 function walkItems(id, fn) { (FEED.events || []).forEach((e) => e.items.forEach((x) => x.id === id && fn(x))); (FEED.today?.items || []).forEach((x) => x.id === id && fn(x)); }
-function reRender() { render(); if (SUB && SUB.key && $('#sub')) openEvent(SUB.key, true); if (FSUB && $('#sub2')) openFile(FSUB.id, true); }
+function reRender() { render(); if (SUB && SUB.key && $('#sub')) { if (SUB.past) openPast(SUB.key, SUB.startDay, true); else openEvent(SUB.key, true); } if (FSUB && $('#sub2')) openFile(FSUB.id, true); }
 async function setStatus(id, s, note = '') {
   await enqueue({ kind: 'status', id, s, note });
   toast(s === 'progress' ? 'Marked In Progress' : s === 'pending' ? 'Marked Pending' : 'Saved');
@@ -1049,6 +1098,37 @@ function actRow(a) {
   const what = a.type === 'photo' ? 'uploaded a completion photo' : a.type === 'photo_replaced' ? 'replaced a photo' : a.type === 'review' ? (a.to === 'approved' ? 'approved the work' : 'sent it back for rework') : a.type === 'event_done' ? 'marked the event done' : `changed status${a.from ? ' from ' + stName({ s: a.from }) : ''} to ${stName({ s: a.to })}`;
   return `<div class="act" ${a.fid ? `onclick="openFile('${esc(a.fid)}')"` : ''}><div class="ic">${ic}</div><div class="m"><b>${esc(nice(a.by))}<span class="rolechip">${esc((ROLE_N[a.role] || a.role || '').toUpperCase())}</span></b>${esc(what)}${a.note && a.type !== 'photo' ? ` – “${esc(a.note)}”` : ''}<div class="s">${esc(a.file || '')}${a.client ? ' · ' + esc(a.client) : ''} · ${esc(dmy(a.at))} ${esc(tm(a.at))}</div></div></div>`;
 }
+// ---------------------------------------------------------------- v9.3: Reports (Project Head, CEO, Director)
+// Printing department (live / printing reports of every event), Project Completion (status table), Closure (final report with pictures)
+let repTab = 'completion';
+function reportLists() {
+  const out = { printing: [], completion: [], closure: [] }, past = FEED.past || [];
+  (FEED.events || []).forEach((e) => { if (e.pdfId) out.printing.push({ id: e.pdfId, client: e.client, title: e.client, sub: `Live · updated ${ago(e.updatedAt)} · ${e.files} file${e.files === 1 ? '' : 's'}`, at: e.updatedAt || '', ver: e.updatedAt || '', k: 'LIVE PRINTING REPORT' }); });
+  past.forEach((e) => {
+    const dd = `${dmy(e.startDay)}${e.endDay && e.endDay !== e.startDay ? ' – ' + dmy(e.endDay) : ''}`;
+    if (e.pdfId) out.printing.push({ id: e.pdfId, client: e.client, title: e.client, sub: `${dd} · ${e.files || 0} file${e.files === 1 ? '' : 's'}`, at: e.doneAt, ver: e.doneAt, k: 'PRINTING REPORT' });
+    const by = `Done by ${nice(e.doneBy || '')} · ${dmy(e.doneAt)}`;
+    if (e.completionId) out.completion.push({ id: e.completionId, client: e.client, title: e.client + ' – Project Completion', sub: `${by}${e.pending ? ` · ${e.pending} pending` : ''}`, at: e.repAt || e.doneAt, ver: e.repAt || e.doneAt, k: 'PROJECT COMPLETION' });
+    if (e.closureId) out.closure.push({ id: e.closureId, client: e.client, title: e.client + ' – Closure Report', sub: `${by} · with pictures`, at: e.repAt || e.doneAt, ver: e.repAt || e.doneAt, k: 'CLOSURE REPORT' });
+  });
+  Object.values(out).forEach((l) => l.sort((a, b) => String(b.at).localeCompare(String(a.at))));
+  out.waiting = past.filter((e) => !e.completionId || !e.closureId).length;
+  return out;
+}
+function newReports() {
+  if (!tabsFor().some(([k]) => k === 'reports')) return 0;
+  let seen = LS.get('repSeen', null); if (!seen) { seen = new Date().toISOString(); LS.set('repSeen', seen); }
+  const l = reportLists(); return [...l.completion, ...l.closure].filter((r) => String(r.at) > seen).length;
+}
+function vReports() {
+  const l = reportLists(), seen = LS.get('repSeen', '');
+  const seg = `<div class="seg2 three">${[['printing', 'Printing'], ['completion', 'Completion'], ['closure', 'Closure']].map(([k, t]) => `<button class="${repTab === k ? 'on' : ''}" onclick="repTab='${k}';render()">${t} <b>${l[k].length}</b></button>`).join('')}</div>`;
+  const note = { printing: 'Reports from the Printing department – every file shared for print, per event (live while the event runs).', completion: 'Project Completion reports – status of every file when the event was marked done (who did it, approvals, pending reasons).', closure: 'Closure reports – the final report with the print file and the completion photo of every file.' }[repTab];
+  const cls = { printing: 'pr', completion: 'cp', closure: 'cl' }[repTab];
+  const card = (r) => `<div class="card rep ${cls}" onclick="openPdf('${r.id}','${jsq(r.title)}','${esc(r.ver)}')"><div class="ic">${repTab === 'printing' ? I.pdf : I.reports}</div><div class="m"><span class="k">${r.k}</span>${repTab !== 'printing' && seen && String(r.at) > seen ? '<span class="nw">NEW</span>' : ''}<b>${esc(r.client)}</b><div class="s">${esc(r.sub)}</div></div>${I.chev}</div>`;
+  const wait = repTab !== 'printing' && l.waiting ? `<div class="small-note" style="text-align:left;margin-top:4px">${l.waiting} finished event${l.waiting === 1 ? ' is' : 's are'} waiting for ${l.waiting === 1 ? 'its' : 'their'} reports – the Master PC makes them within a few minutes.</div>` : '';
+  return seg + `<div class="rep-note">${note}</div>` + (l[repTab].length ? l[repTab].map(card).join('') : emptyBox(repTab === 'printing' ? 'No printing reports yet.' : 'No reports yet. They appear here when an event is marked Event Done.')) + wait;
+}
 function vActivity() {
   const evs = [...new Map([...(FEED.events || []), ...(FEED.past || [])].map((e) => [e.key, e])).values()];
   const list = (FEED.audit || []).filter((a) => !AF.ev || a.key === AF.ev);
@@ -1197,12 +1277,12 @@ async function installApp() { if (!deferredInstall) return; deferredInstall.prom
     });
     navigator.serviceWorker.addEventListener('message', (e) => {
       if (e.data?.type === 'push') { pop(e.data.title, e.data.body); refresh(); }
-      if (e.data?.type === 'open') { refresh(); go('updates'); }
+      if (e.data?.type === 'open') { refresh(); const h = String(e.data.url || '').split('#')[1]; go(h && FEED && tabsFor().some(([k]) => k === h) ? h : 'updates'); }
     });
   }
   try { await loadCfg(); } catch (e) { $('#app').innerHTML = `<div class="login"><h1>Print<span>Flow</span></h1><p>${esc(e.message)}</p></div>`; return; }
   if (!S) return loginView();
-  const h = location.hash.slice(1); if (['today', 'events', 'updates', 'me'].includes(h)) tab = h;
+  const h = location.hash.slice(1); if (['today', 'events', 'updates', 'me', 'appr', 'dash', 'activity', 'reports'].includes(h)) tab = h; // render() falls back if this person has no such tab
   await loadSavedThumbs().catch(() => {});
   await loadSavedPhotos().catch(() => {});
   QUEUE = await qAll(); overlayQueue();
