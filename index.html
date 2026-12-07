@@ -101,6 +101,18 @@ nav.tabs button.on{color:var(--blue)}nav.tabs button.on svg{transform:translateY
 .ev.past{cursor:default;background:#fcfcfd}
 .donetag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#475467;letter-spacing:.4px}.donetag svg{width:13px;height:13px;color:#12b76a}
 .pact{display:flex;gap:8px;margin-top:12px}.pact .btn{flex:1}
+.card.ev.past .pact .btn,.btn.fin,.btn.sm.fin{min-height:46px;border-radius:12px;font-size:15px;padding:10px 14px}
+.btn.fin,.btn.sm.fin{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;color:#fff;background:linear-gradient(135deg,#12b76a,#067647);box-shadow:0 4px 12px rgba(6,118,71,.22);margin-top:14px;font-weight:700;letter-spacing:.1px}
+.btn.fin span,.btn.sm.fin span{flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.btn.fin svg{width:18px;height:18px;flex:none}
+.btn.fin[disabled]{background:#f2f4f7;color:#667085;box-shadow:none;border:1px dashed #d0d5dd;opacity:1}
+.btn.fin + .pact{margin-top:8px}.card.ev.past .pact{gap:8px}
+@media (max-width:360px){.card.ev.past .pact .btn,.btn.fin{font-size:14px;padding:10px 10px}}
+nav.tabs.six button{font-size:10.5px;letter-spacing:-.15px}nav.tabs.six button svg{width:21px;height:21px}
+@media (max-width:360px){nav.tabs.six{padding-left:2px;padding-right:2px}nav.tabs.six button{font-size:9.5px;letter-spacing:-.25px;min-width:0}nav.tabs.six button span{max-width:100%;overflow:hidden;text-overflow:clip;white-space:nowrap}}
+.frc{display:flex;gap:12px;align-items:center;cursor:pointer}.frc:active{transform:scale(.99)}
+.frc .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none;background:#ecfdf3;color:#067647}.frc .ic svg{width:22px;height:22px}
+.frc .m{flex:1;min-width:0}.frc .k{font-size:10.5px;font-weight:800;letter-spacing:.6px;color:#067647;white-space:nowrap}.frc .nw{font-size:10px;font-weight:800;color:#fff;background:#f04438;border-radius:8px;padding:2px 6px;margin-left:6px}
+.frc .m b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}.frc .m .s{font-size:12.5px;color:var(--mut);margin-top:2px;line-height:1.4}
 .btn.sm svg{width:16px;height:16px}
 .done-btn{margin-top:18px;background:linear-gradient(135deg,#12b76a,#067647);box-shadow:0 8px 20px rgba(6,118,71,.28)}
 .ev{position:relative;overflow:hidden;cursor:pointer;transition:transform .15s}
@@ -134,7 +146,8 @@ nav.tabs button.on{color:var(--blue)}nav.tabs button.on svg{transform:translateY
 .fin button{border:1px solid currentColor;background:#fff;color:inherit;border-radius:8px;padding:4px 8px;font-weight:700;font-size:12px}
 .rwbox{margin-top:10px;background:#fef3f2;border:1px solid #fecdca;border-radius:10px;padding:8px 10px;font-size:12.5px;color:#b42318}
 .rwbox .btn{margin-top:8px;padding:9px;font-size:13.5px}
-.rvb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.rvb .ok{background:linear-gradient(135deg,#12b76a,#067647)}.rvb .no{background:#fff;color:#b42318;border:1px solid #fda29b;box-shadow:none}
+.rvb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}.rvb .btn{min-width:0;padding-left:8px;padding-right:8px}
+@media (max-width:360px){.rvb .btn{font-size:14px;gap:6px}.rvb .btn svg{width:17px;height:17px}}.rvb .ok{background:linear-gradient(135deg,#12b76a,#067647)}.rvb .no{background:#fff;color:#b42318;border:1px solid #fda29b;box-shadow:none}
 .phs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;margin-top:10px}
 .phs .ph{position:relative;flex-shrink:0;width:72px;height:72px;border-radius:10px;overflow:hidden;background:#f2f4f7;border:1px solid var(--line)}
 .phs .ph img{width:100%;height:100%;object-fit:cover;display:block}
@@ -153,7 +166,14 @@ nav.tabs button.on{color:var(--blue)}nav.tabs button.on svg{transform:translateY
 .cam .shut:active{background:#fff}
 .cam .cb .lb{color:#fff;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:70px}
 .cam .cb .lb svg{width:24px;height:24px}
+.cam .pv img{transition:transform .22s ease}.cam .pv img.turnl{transform:rotate(-90deg) scale(.8)}.cam .pv img.turnr{transform:rotate(90deg) scale(.8)}
+.cam .rot{display:flex;justify-content:center;gap:10px;padding:10px 12px 8px}
+.cam .rot button{display:flex;align-items:center;gap:7px;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:700;white-space:nowrap;min-height:42px}
+.cam .rot button:active{background:rgba(255,255,255,.28)}.cam .rot button[disabled]{opacity:.5}.cam .rot svg{width:20px;height:20px;flex:none}
+@media (max-width:360px){.cam .rot button{padding:9px 12px;font-size:13px}}
 .cam .strip{display:flex;gap:6px;padding:0 12px 6px;overflow-x:auto}.cam .strip img{width:52px;height:52px;object-fit:cover;border-radius:8px;border:2px solid transparent}.cam .strip img.on{border-color:#12b76a}
+.cam .cb.two{justify-content:space-between;padding-left:28px;padding-right:20px}
+.cam .camic{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);color:rgba(255,255,255,.75)}.cam .camic svg{width:40px;height:40px}
 .cam .go{background:#12b76a;color:#fff;border-radius:12px;padding:12px 18px;font-weight:800;font-size:15px}
 .syncbar{position:sticky;top:58px;z-index:9;margin:0 0 8px;font-size:12.5px;font-weight:700;border-radius:10px;padding:7px 12px;display:flex;align-items:center;gap:8px;background:#eff6ff;color:#1d4ed8}
 .syncbar.off{background:#fffaeb;color:#b54708}.syncbar.bad{background:#fef3f2;color:#b42318}.syncbar button{margin-left:auto;border:1px solid currentColor;border-radius:8px;padding:2px 8px;font-weight:700;font-size:12px;background:#fff;color:inherit}
@@ -175,7 +195,8 @@ nav.tabs button.on{color:var(--blue)}nav.tabs button.on svg{transform:translateY
 .phview{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff}
 .phview img{max-width:100%;max-height:82vh}.phview .c{margin-top:10px;font-size:13px;opacity:.85;text-align:center;padding:0 12px}
 /* v8: working dates, file status, file page */
-.evd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.evd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}.evd>div{min-width:0}
+.ev .st>div,.stat3>div,.kpi4>div,.pact>.btn{min-width:0}
 .evd div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff}
 .evd small{display:block;font-size:10px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
 .evd b{font-size:14px}.evd b.on{color:#059669}
@@ -331,6 +352,8 @@ const I = {
   refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4.5V11h-6.5"/></svg>',
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
   chev: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+  rotl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v5h5"/></svg>',
+  rotr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 4v5h-5"/></svg>',
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   upd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4.5V11h-6.5"/></svg>',
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
@@ -346,6 +369,7 @@ const I = {
   img: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m20.5 16-5-5-9 8.5"/></svg>',
   dash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="9" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.8"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.8"/><rect x="3.5" y="15.5" width="7" height="5" rx="1.8"/></svg>',
   appr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 4.5 6.5v5.5c0 4.3 3.1 7.6 7.5 8.5 4.4-.9 7.5-4.2 7.5-8.5V6.5z"/><path d="m8.8 12.2 2.3 2.3 4.3-4.6"/></svg>',
+  reports: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3.5h9l4 4v13h-13z"/><path d="M14.5 3.5v4h4"/><path d="M8.5 17v-3M12 17v-6M15.5 17v-4"/></svg>',
   activity: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12h4l2.5-6 4 12 2.5-6h4"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
@@ -494,39 +518,44 @@ function shell() {
   $('#app').innerHTML = `<header class="top" id="top"><img src="icons/icon-192.png" alt=""><div class="tt"><b id="tt">Today</b><small id="ts"></small></div><button class="icon-btn" id="rf" aria-label="Refresh" onclick="refresh(true)">${I.refresh}</button></header>
     <div class="ptr" id="ptr">${I.refresh}</div>
     <main id="main"></main>
-    <nav class="tabs">${tabsFor().map(([k, l]) => `<button data-t="${k}" onclick="go('${k}')">${I[k]}<span>${l}</span>${k === 'updates' ? '<i class="dotb hidden" id="ub"></i>' : k === 'appr' ? '<i class="dotb hidden" id="ab"></i>' : ''}</button>`).join('')}</nav>`;
-  SHELL_ROLE = FEED?.role || 'coordinator';
+    <nav class="tabs ${tabsFor().length > 5 ? 'six' : ''}">${tabsFor().map(([k, l]) => `<button data-t="${k}" onclick="go('${k}')">${I[k]}<span>${l}</span>${k === 'updates' ? '<i class="dotb hidden" id="ub"></i>' : k === 'appr' ? '<i class="dotb hidden" id="ab"></i>' : k === 'reports' ? '<i class="dotb hidden" id="rb"></i>' : ''}</button>`).join('')}</nav>`;
+  SHELL_ROLE = FEED?.role || 'coordinator'; SHELL_TABS = tabsFor().length;
   window.addEventListener('scroll', () => $('#top')?.classList.toggle('sc', scrollY > 4), { passive: true });
   render();
 }
 function go(t) {
   tab = t; closeSub();
   if (t === 'updates') setTimeout(() => { LS.set('read', Date.now()); badge(); }, 1500);
+  if (t === 'reports') setTimeout(() => { LS.set('finSeen', new Date().toISOString()); $('#rb')?.classList.add('hidden'); }, 2500);
   render(); scrollTo({ top: 0 });
   history_replace(t);
 }
 function history_replace(t) { try { window.history.replaceState(null, '', '#' + t); } catch {} }
 function badge() { const n = unread(), b = $('#ub'); if (!b) return; b.textContent = n > 99 ? '99+' : n; b.classList.toggle('hidden', !n); if (navigator.setAppBadge) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); }
-let SHELL_ROLE = null;
+let SHELL_ROLE = null, SHELL_TABS = 0;
 // Coordinators keep the same 4 tabs. Project Heads get Approvals; CEO / Director get Dashboard and Activity.
 function tabsFor() {
   const r = FEED?.role || 'coordinator';
-  if (r === 'projecthead') return [['today', 'Today'], ['events', 'Events'], ['appr', 'Approvals'], ['updates', 'Updates'], ['me', 'Me']];
-  if (r === 'ceo' || r === 'director') return [['dash', 'Dashboard'], ['events', 'Events'], ['activity', 'Activity'], ['updates', 'Updates'], ['me', 'Me']];
-  return [['today', 'Today'], ['events', 'Events'], ['updates', 'Updates'], ['me', 'Me']];
+  let t;
+  if (r === 'projecthead') t = [['today', 'Today'], ['events', 'Events'], ['appr', 'Approvals'], ['updates', 'Updates'], ['me', 'Me']];
+  else if (r === 'ceo' || r === 'director') t = [['dash', 'Dashboard'], ['events', 'Events'], ['activity', 'Activity'], ['updates', 'Updates'], ['me', 'Me']];
+  else t = [['today', 'Today'], ['events', 'Events'], ['updates', 'Updates'], ['me', 'Me']];
+  if (FEED?.reportsTab) t.splice(t.length - 2, 0, ['reports', 'Reports']); // v2.4: people who get the Final Report
+  return t;
 }
 function render() {
   if (!S) return;
-  if (FEED && SHELL_ROLE !== null && SHELL_ROLE !== (FEED.role || 'coordinator')) { if (!tabsFor().some(([k]) => k === tab)) tab = tabsFor()[0][0]; shell(); return; }
+  if (FEED && SHELL_ROLE !== null && (SHELL_ROLE !== (FEED.role || 'coordinator') || SHELL_TABS !== tabsFor().length)) { if (!tabsFor().some(([k]) => k === tab)) tab = tabsFor()[0][0]; shell(); return; }
   if (FEED && !tabsFor().some(([k]) => k === tab)) tab = tabsFor()[0][0];
   document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === tab));
-  const titles = { today: 'Today', events: 'Live events', updates: 'Updates', me: 'My account', appr: 'Approvals', dash: 'Dashboard', activity: 'Activity' };
+  const titles = { today: 'Today', events: 'Live events', updates: 'Updates', me: 'My account', appr: 'Approvals', dash: 'Dashboard', activity: 'Activity', reports: 'Final Reports' };
   $('#tt').textContent = titles[tab];
   $('#ts').textContent = FEED ? `Updated ${ago(new Date(LS.get('feedAt', Date.now())).toISOString())}` : 'Loading…';
   const ab = $('#ab'); if (ab) { const n = (FEED?.approvals || []).length; ab.textContent = n; ab.classList.toggle('hidden', !n); }
+  const rb = $('#rb'); if (rb && FEED) { const n = newFinals(); rb.textContent = n; rb.classList.toggle('hidden', !n); }
   const m = $('#main');
   if (!FEED) { m.innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; return; }
-  m.innerHTML = `<div class="view">${syncBar()}${({ today: vToday, events: vEvents, updates: vUpdates, me: vMe, appr: vAppr, dash: vDash, activity: vActivity })[tab]()}</div>`;
+  m.innerHTML = `<div class="view">${syncBar()}${({ today: vToday, events: vEvents, updates: vUpdates, me: vMe, appr: vAppr, dash: vDash, activity: vActivity, reports: vReports })[tab]()}</div>`;
   badge();
 }
 
@@ -588,7 +617,11 @@ const pastCard = (e) => `<div class="card ev past"><div class="h"><div class="av
   <div style="flex:1;min-width:0"><b>${esc(e.client)}</b><span class="donetag">${I.check} DONE · ${esc(new Date(e.doneAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }))}${e.doneBy ? ' · ' + esc(nice(e.doneBy)) : ''}</span></div></div>
   ${evDates(e)}
   <div class="st"><div><b>${e.files || 0}</b><span>Files</span></div><div><b>${(e.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft</span></div><div><b>${e.pending || 0}</b><span>Pending</span></div></div>
+  ${finalBtn(e)}
   <div class="pact">${e.pdfId ? `<button class="btn sm ghost" onclick="openPdf('${e.pdfId}','${esc(e.client).replace(/'/g, "\\'")}','${esc(e.doneAt)}')">${I.pdf} Report</button>` : ''}<button class="btn sm ghost" onclick="eventDone('${esc(e.key)}','${esc(e.startDay)}',true)">${I.upd} Reopen</button></div></div>`;
+// v2.4: the Final Report (every file with its print picture and completion photo) opens here, in the app
+const finalBtn = (e) => e.finalId ? `<button class="btn sm fin" onclick="openFinal('${esc(e.key)}','${esc(e.startDay)}')">${I.pdf}<span>Final Report</span></button>` : `<button class="btn sm fin" disabled>${I.clock}<span>Preparing Final Report…</span></button>`;
+function openFinal(key, startDay) { const e = (FEED.past || []).find((x) => x.key === key && x.startDay === startDay); if (e?.finalId) openPdf(e.finalId, `${e.client} – Final Report`, e.finalAt || e.doneAt); }
 async function eventDone(key, startDay, undo = false) {
   if (!undo) {
     const e = FEED.events.find((x) => x.key === key && x.startDay === startDay);
@@ -642,7 +675,7 @@ function vMe() {
       <div class="row">${I.db}<div class="m"><b>Saved on this phone</b><small>${hist} update(s) · kept ${KEEP_DAYS} days, then removed automatically</small></div><button class="btn sm ghost" onclick="clearData()">Clear</button></div>
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.3</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.7</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -869,8 +902,8 @@ async function shrink(src, max, q) { // src: ImageBitmap / video / img
 }
 async function addShot(src) {
   const full = await shrink(src, 1600, 0.82), th = await shrink(src, 360, 0.72);
-  CAM.shots.push({ cid: uid(), data: full.b64, thumb: th.b64, url: th.url, big: full.url, w: full.w, h: full.h });
-  CAM.sel = CAM.shots.length - 1; camReview();
+  CAM.shots = [{ cid: uid(), data: full.b64, thumb: th.b64, url: th.url, big: full.url, w: full.w, h: full.h, orig: full.url, rot: 0 }]; // v2.7: one photo per file
+  CAM.sel = 0; camReview();
 }
 async function openCamera(id) {
   const it = findItem(id); if (!it) return;
@@ -886,33 +919,52 @@ async function camLive() {
   const it = findItem(CAM.id) || {};
   d.innerHTML = `<div class="ct"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${it.no ? 'File ' + esc(it.no) + ' – ' : ''}${esc(it.product || '')}</span><button onclick="window.history.back()">Close</button></div>
     <video id="camv" autoplay playsinline muted></video>
-    ${CAM.shots.length ? `<div class="strip">${CAM.shots.map((x, i) => `<img src="${x.url}" onclick="CAM.sel=${i};camReview()">`).join('')}</div>` : ''}
-    <div class="cb"><label class="lb">${I.img}<span>Gallery</span><input type="file" accept="image/*" multiple hidden onchange="camFiles(this)"></label><button class="shut" aria-label="Take photo" onclick="camShoot()"></button><span class="lb" style="${CAM.shots.length ? '' : 'visibility:hidden'}" onclick="camReview()">${I.check}<span>${CAM.shots.length} taken</span></span></div>`;
+    <input type="file" id="camin" accept="image/*" capture="environment" hidden onchange="camNative(this)">
+    <div class="cb"><button class="shut" aria-label="Take photo" onclick="camShoot()"></button></div>`;
+  if (CAM.native) return camNativeView();
   try {
     if (!CAM.stream) CAM.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false });
     $('#camv').srcObject = CAM.stream;
-  } catch (e) {
-    $('#camv')?.replaceWith(Object.assign(document.createElement('div'), { className: 'pv', innerHTML: `<div style="text-align:center;padding:20px;font-size:14px">Camera is not allowed for PrintFlow.<br>Allow the camera in the phone settings, or pick a photo from the Gallery.</div>` }));
-  }
+  } catch (e) { CAM.native = true; camNativeView(); } // live camera not available here -> the phone's own camera (no warning, no gallery)
+}
+function camNativeView() { $('#camv')?.replaceWith(Object.assign(document.createElement('div'), { className: 'pv', innerHTML: `<div class="camic">${I.cam}</div>` })); }
+async function camNative(inp) { // photo from the phone's own camera (capture = camera only)
+  const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+  try { const bm = await createImageBitmap(f, { imageOrientation: 'from-image' }); await addShot(bm); bm.close?.(); }
+  catch { const img = new Image(); img.src = URL.createObjectURL(f); await img.decode(); await addShot(img); }
 }
 async function camShoot() {
+  if (CAM?.native) { $('#camin')?.click(); return; }
   const v = $('#camv'); if (!v || !v.videoWidth) { toast('Camera is starting…'); return; }
   if (navigator.vibrate) navigator.vibrate(20);
   await addShot(v);
 }
-async function camFiles(inp) {
-  for (const f of [...inp.files].slice(0, 6)) {
-    try { const bm = await createImageBitmap(f, { imageOrientation: 'from-image' }); await addShot(bm); bm.close?.(); }
-    catch { const img = new Image(); img.src = URL.createObjectURL(f); await img.decode(); await addShot(img); }
-  }
-}
 function camReview() {
   const d = $('#cam'); if (!d || !CAM || !CAM.shots.length) return camLive();
   const x = CAM.shots[CAM.sel] || CAM.shots[0];
-  d.innerHTML = `<div class="ct"><span style="flex:1">Photo ${CAM.sel + 1} of ${CAM.shots.length}</span><button onclick="window.history.back()">Close</button></div>
-    <div class="pv"><img src="${x.big}" alt=""></div>
-    <div class="strip">${CAM.shots.map((s, i) => `<img class="${i === CAM.sel ? 'on' : ''}" src="${s.url}" onclick="CAM.sel=${i};camReview()">`).join('')}</div>
-    <div class="cb"><span class="lb" onclick="camRetake()">${I.upd}<span>Retake</span></span><span class="lb" onclick="camLive()">${I.plus}<span>Add another</span></span><button class="go" onclick="camSubmit()">Submit Done</button></div>`;
+  const it = findItem(CAM.id) || {};
+  d.innerHTML = `<div class="ct"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${it.no ? 'File ' + esc(it.no) + ' – ' : ''}${esc(it.product || 'Photo')}</span><button onclick="window.history.back()">Close</button></div>
+    <div class="pv"><img id="camimg" src="${x.big}" alt=""></div>
+    <div class="rot"><button onclick="camRotate(-1)" aria-label="Rotate left">${I.rotl}<span>Rotate left</span></button><button onclick="camRotate(1)" aria-label="Rotate right">${I.rotr}<span>Rotate right</span></button></div>
+    <div class="cb two"><span class="lb" onclick="camRetake()">${I.upd}<span>Retake</span></span><button class="go" onclick="camSubmit()">Submit Done</button></div>`;
+}
+// v2.5: turn the photo before it is saved / uploaded (always from the original, so it stays sharp)
+let camTurning = false;
+async function camRotate(dir) {
+  if (!CAM || camTurning) return; const x = CAM.shots[CAM.sel]; if (!x) return;
+  camTurning = true; document.querySelectorAll('#cam .rot button').forEach((b) => { b.disabled = true; });
+  const im = $('#camimg'); if (im) im.className = dir > 0 ? 'turnr' : 'turnl';
+  try {
+    x.rot = ((x.rot || 0) + (dir > 0 ? 90 : 270)) % 360;
+    const src = new Image(); src.src = x.orig || x.big; await src.decode();
+    const sw = src.naturalWidth, sh = src.naturalHeight, side = x.rot % 180 !== 0;
+    const c = document.createElement('canvas'); c.width = side ? sh : sw; c.height = side ? sw : sh;
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.translate(c.width / 2, c.height / 2); g.rotate((x.rot * Math.PI) / 180); g.drawImage(src, -sw / 2, -sh / 2);
+    const full = await shrink(c, 1600, 0.86), th = await shrink(c, 360, 0.72);
+    Object.assign(x, { data: full.b64, thumb: th.b64, url: th.url, big: full.url, w: full.w, h: full.h });
+    await new Promise((r) => setTimeout(r, 120));
+  } catch { toast('Could not turn this photo'); }
+  finally { camTurning = false; camReview(); }
 }
 function camRetake() { if (!CAM) return; CAM.shots.splice(CAM.sel, 1); CAM.sel = Math.max(0, CAM.sel - 1); camLive(); }
 async function camSubmit() {
@@ -1065,6 +1117,15 @@ function actRow(a) {
   const ic = a.type === 'photo' ? I.cam : a.type === 'review' ? I.appr : a.type === 'photo_replaced' ? I.upd : I.check;
   const what = a.type === 'photo' ? 'uploaded a completion photo' : a.type === 'photo_replaced' ? 'replaced a photo' : a.type === 'review' ? (a.to === 'approved' ? 'approved the work' : 'sent it back for rework') : a.type === 'event_done' ? 'marked the event done' : `changed status${a.from ? ' from ' + stName({ s: a.from }) : ''} to ${stName({ s: a.to })}`;
   return `<div class="act" ${a.fid ? `onclick="openFile('${esc(a.fid)}')"` : ''}><div class="ic">${ic}</div><div class="m"><b>${esc(nice(a.by))}<span class="rolechip">${esc((ROLE_N[a.role] || a.role || '').toUpperCase())}</span></b>${esc(what)}${a.note && a.type !== 'photo' ? ` – “${esc(a.note)}”` : ''}<div class="s">${esc(a.file || '')}${a.client ? ' · ' + esc(a.client) : ''} · ${esc(dmy(a.at))} ${esc(tm(a.at))}</div></div></div>`;
+}
+// ---------------------------------------------------------------- v2.4: Reports tab (Final Reports of finished events)
+const finals = () => (FEED.past || []).filter((e) => e.finalId).sort((a, b) => String(b.finalAt || b.doneAt).localeCompare(String(a.finalAt || a.doneAt)));
+function newFinals() { if (!FEED?.reportsTab) return 0; let seen = LS.get('finSeen', null); if (!seen) { seen = new Date().toISOString(); LS.set('finSeen', seen); } return finals().filter((e) => String(e.finalAt || '') > seen).length; }
+function vReports() {
+  const list = finals(), seen = LS.get('finSeen', ''), wait = (FEED.past || []).filter((e) => !e.finalId).length;
+  return `<div class="small-note" style="text-align:left;margin:2px 2px 12px">Final Report of every finished event – each file with its print picture and the completion photo. Tap to open.</div>`
+    + (list.length ? list.map((e) => `<div class="card frc" onclick="openFinal('${esc(e.key)}','${esc(e.startDay)}')"><div class="ic">${I.pdf}</div><div class="m"><span class="k">FINAL REPORT</span>${seen && String(e.finalAt || '') > seen ? '<span class="nw">NEW</span>' : ''}<b>${esc(e.client)}</b><div class="s">Done by ${esc(nice(e.doneBy || ''))} · ${esc(dmy(e.doneAt))} · ${e.files || 0} file${e.files === 1 ? '' : 's'}${e.pending ? ` · ${e.pending} pending` : ''}</div></div>${I.chev}</div>`).join('') : emptyBox('No final reports yet. They appear here when an event is marked Event Done.'))
+    + (wait ? `<div class="small-note" style="text-align:left">${wait} finished event${wait === 1 ? ' is' : 's are'} waiting for ${wait === 1 ? 'its' : 'their'} Final Report – the Master PC makes it within a minute.</div>` : '');
 }
 function vActivity() {
   const evs = [...new Map([...(FEED.events || []), ...(FEED.past || [])].map((e) => [e.key, e])).values()];
@@ -1241,12 +1302,12 @@ async function installApp() { if (!deferredInstall) return; deferredInstall.prom
     });
     navigator.serviceWorker.addEventListener('message', (e) => {
       if (e.data?.type === 'push') { pop(e.data.title, e.data.body); refresh(); }
-      if (e.data?.type === 'open') { refresh(); go('updates'); }
+      if (e.data?.type === 'open') { refresh(); const h = String(e.data.url || '').split('#')[1]; go(h && FEED && tabsFor().some(([k]) => k === h) ? h : 'updates'); }
     });
   }
   try { await loadCfg(); } catch (e) { $('#app').innerHTML = `<div class="login"><h1>Print<span>Flow</span></h1><p>${esc(e.message)}</p></div>`; return; }
   if (!S) return loginView();
-  const h = location.hash.slice(1); if (['today', 'events', 'updates', 'me'].includes(h)) tab = h;
+  const h = location.hash.slice(1); if (['today', 'events', 'updates', 'me', 'reports', 'appr', 'dash', 'activity'].includes(h)) tab = h; // render() falls back if this person has no such tab
   await loadSavedThumbs().catch(() => {});
   await loadSavedPhotos().catch(() => {});
   QUEUE = await qAll(); overlayQueue();
