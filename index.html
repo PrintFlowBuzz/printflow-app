@@ -408,7 +408,7 @@ async function refresh(manual = false) {
     }
     if (first) LS.set('read', Date.now());
     reRender();
-    prefetchThumbs(); prefetchPhotos(); runQueue();
+    prefetchThumbs(); prefetchPhotos(); runQueue(); setTimeout(prefetchPdfs, 4000);
     if (manual) toast('Up to date');
   } catch (e) { if (manual || !FEED) toast(e.message); }
   finally { busy = false; spinTop(false); }
@@ -642,10 +642,10 @@ function vMe() {
       <div class="row">${I.db}<div class="m"><b>Saved on this phone</b><small>${hist} update(s) · kept ${KEEP_DAYS} days, then removed automatically</small></div><button class="btn sm ghost" onclick="clearData()">Clear</button></div>
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.2</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.3</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
-async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
+async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
 
 // ---------------------------------------------------------------- event page
 function openEventByClient(c) { const e = FEED.events.find((x) => x.client.toLowerCase() === String(c).toLowerCase()); if (e) openEvent(e.key); else toast('This event has finished – it is in your updates only.'); }
@@ -698,22 +698,29 @@ async function saveThumbs(data) {
   LS.set('nopic', NOPIC);
 }
 let prefetching = false;
-async function prefetchThumbs() { // download the pictures of new files in the background
+async function prefetchThumbs() { // download the pictures of new files in the background (v9.2.2: 3 batches at a time)
   if (prefetching || !FEED) return; prefetching = true;
   try {
     const ids = [...new Set([...(FEED.events || []).flatMap((e) => e.items.map((x) => x.id)), ...(FEED.today?.items || []).map((x) => x.id), ...(FEED.live || []), ...(FEED.activity || []).map((a) => a.item?.id).filter(Boolean)])];
-    const want = ids.filter((id) => !THUMB[id] && !(NOPIC[id] && Date.now() - NOPIC[id] < 20 * 60000)).slice(0, 96);
-    for (let i = 0; i < want.length; i += 8) {
-      const part = want.slice(i, i + 8);
-      const r = await call('thumbs', { ids: part }).catch(() => null);
-      if (!r) break;
-      await saveThumbs(r.data);
-      part.forEach((id) => { if (THUMB[id]) document.querySelectorAll(`.item[data-id="${CSS.escape(id)}"] .badge-no`).forEach((b) => { const im = document.createElement('img'); im.className = 'ith'; im.src = THUMB[id]; b.replaceWith(im); }); });
-      if (FSUB && part.includes(FSUB.id)) showPic(FSUB.id);
-    }
+    const want = ids.filter((id) => !THUMB[id] && !(NOPIC[id] && Date.now() - NOPIC[id] < 20 * 60000)).slice(0, 120);
+    await fetchThumbs(want);
     // remove pictures of files that are gone
     if (Array.isArray(FEED.live)) { const keep = new Set(ids), c = await thumbCache(); if (c) for (const req of await c.keys()) { const id = new URL(req.url).pathname.split('/').pop(); if (!keep.has(id)) { await c.delete(req); delete THUMB[id]; } } }
   } finally { prefetching = false; }
+}
+function putThumb(id) { // show a picture on every card / file page that is waiting for it
+  if (!THUMB[id]) return;
+  document.querySelectorAll(`.item[data-id="${CSS.escape(id)}"] .badge-no`).forEach((b) => { const im = document.createElement('img'); im.className = 'ith'; im.src = THUMB[id]; b.replaceWith(im); });
+  if (FSUB && FSUB.id === id) showPic(id);
+}
+const thumbAsk = {};
+async function fetchThumbs(ids) { // 12 pictures per request, 3 requests at the same time
+  ids = ids.filter((id) => !THUMB[id] && !thumbAsk[id]); if (!ids.length) return;
+  ids.forEach((id) => { thumbAsk[id] = 1; });
+  const parts = []; for (let i = 0; i < ids.length; i += 12) parts.push(ids.slice(i, i + 12));
+  let n = 0;
+  const worker = async () => { while (n < parts.length) { const part = parts[n++]; const r = await call('thumbs', { ids: part }).catch(() => null); if (r) { await saveThumbs(r.data); part.forEach(putThumb); } part.forEach((id) => delete thumbAsk[id]); } };
+  await Promise.all([worker(), worker(), worker()]);
 }
 async function getThumb(id) {
   if (THUMB[id]) return THUMB[id];
@@ -723,13 +730,10 @@ async function getThumb(id) {
 }
 function picHtml(id, it) { return THUMB[id] ? `<img src="${THUMB[id]}" alt="${esc(it?.product || '')}">` : `<div class="np"><b>${esc((String(it?.file || '').split('.').pop() || 'FILE').toUpperCase())}</b><span>${NOPIC[id] ? 'No preview for this file' : 'Getting picture…'}</span></div>`; }
 function showPic(id) { const b = $('#fimg'); if (b && FSUB?.id === id) b.innerHTML = picHtml(id, findItem(id)); }
-async function loadThumbs(items) { // small pictures on the cards, one after another
-  for (const it of (items || []).slice(0, 40)) {
-    if (THUMB[it.id]) continue;
-    const src = await getThumb(it.id);
-    if (!src) continue;
-    document.querySelectorAll(`.item[data-id="${CSS.escape(it.id)}"] .badge-no`).forEach((b) => { const im = document.createElement('img'); im.className = 'ith'; im.src = src; b.replaceWith(im); });
-  }
+async function loadThumbs(items) { // pictures on the cards on screen – all at once, not one after another
+  const ids = (items || []).slice(0, 60).map((it) => it.id).filter((id) => !THUMB[id] && !(NOPIC[id] && Date.now() - NOPIC[id] < 20 * 60000));
+  (items || []).forEach((it) => { if (THUMB[it.id]) putThumb(it.id); });
+  await fetchThumbs(ids);
 }
 function findItem(id) {
   let best = null;
@@ -770,6 +774,7 @@ function openFile(id, again = false) {
     </div></main>`;
   if (fresh && !d.isConnected) { document.body.appendChild(d); try { window.history.pushState({ sub: 2 }, ''); } catch {} }
   if (!THUMB[id]) getThumb(id).then(() => showPic(id));
+  const lp = goodPhotos(it.st).slice(-1)[0]; if (lp && !String(lp.pid).startsWith('local:')) fullPhoto(lp.pid).catch(() => {});
 }
 // Done / Pending for one file (Pending needs a reason)
 function walkItems(id, fn) { (FEED.events || []).forEach((e) => e.items.forEach((x) => x.id === id && fn(x))); (FEED.today?.items || []).forEach((x) => x.id === id && fn(x)); }
@@ -952,7 +957,19 @@ async function viewPhoto(pid) {
   v.innerHTML = `<img src="${PHOTO[pid] || ''}" alt=""><div class="c">${esc(nice(p.by || ''))}${p.at ? ' · ' + esc(dmy(p.at)) + ' ' + esc(tm(p.at)) : ''}${p.rej ? ' · Rejected' : p.rep ? ' · Replaced' : ''}<br>Loading full photo…</div>`;
   document.body.appendChild(v);
   if (pid.startsWith('local:')) { v.querySelector('.c').lastChild.textContent = 'Waiting to upload'; return; }
-  try { const r = await call('photo_full', { pid }); if (v.isConnected) { v.querySelector('img').src = 'data:image/jpeg;base64,' + r.data; v.querySelector('.c').lastChild.textContent = 'Full photo – tap to close'; } } catch (e) { v.querySelector('.c').lastChild.textContent = e.message; }
+  try { const src = await fullPhoto(pid); if (v.isConnected) { v.querySelector('img').src = src; v.querySelector('.c').lastChild.textContent = 'Full photo – tap to close'; } } catch (e) { v.querySelector('.c').lastChild.textContent = e.message; }
+}
+// full-size completion photos stay on the phone (last 80), so they open at once the next time
+const PHF = {}, phfWait = {};
+async function fullPhoto(pid) {
+  if (PHF[pid]) return PHF[pid];
+  let c = null; try { c = await caches.open('pf-phf'); const hit = await c.match('/phf/' + pid); if (hit) return (PHF[pid] = URL.createObjectURL(await hit.blob())); } catch {}
+  if (!phfWait[pid]) phfWait[pid] = call('photo_full', { pid }).then(async (r) => {
+    const blob = b64Blob(r.data); PHF[pid] = URL.createObjectURL(blob);
+    try { if (c) { await c.put('/phf/' + pid, new Response(blob, { headers: { 'content-type': 'image/jpeg' } })); const ks = await c.keys(); for (const k of ks.slice(0, Math.max(0, ks.length - 80))) await c.delete(k); } } catch {}
+    return PHF[pid];
+  }).finally(() => delete phfWait[pid]);
+  return phfWait[pid];
 }
 function walkAll(fn) { (FEED.events || []).forEach((e) => e.items.forEach(fn)); (FEED.today?.items || []).forEach(fn); }
 
@@ -1078,13 +1095,32 @@ function openNotice(id) {
 
 // ---------------------------------------------------------------- PDF viewer (inside the app)
 let pdfjs = null, pdfDoc = null, zoom = 1, pdfObs = null;
+async function pdfCache() { try { return await caches.open('pf-pdf'); } catch { return null; } }
+async function pdfSaved(id) { // any copy of this report already on the phone
+  const c = await pdfCache(); if (!c) return null;
+  for (const k of await c.keys()) if (k.url.includes(`pdf/${id}?`)) { const hit = await c.match(k); if (hit) return { bytes: new Uint8Array(await hit.arrayBuffer()), ver: decodeURIComponent(new URL(k.url).searchParams.get('v') || '') }; }
+  return null;
+}
+const pdfWait = {};
 async function pdfBytes(id, ver) {
   const key = `pdf/${id}?v=${encodeURIComponent(ver || '')}`;
-  let cache = null; try { cache = await caches.open('pf-pdf'); const hit = await cache.match(key); if (hit) return new Uint8Array(await hit.arrayBuffer()); } catch {}
-  const { data } = await call('pdf', { id });
-  const bin = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
-  try { if (cache) { for (const k of await cache.keys()) if (k.url.includes(`pdf/${id}?`)) await cache.delete(k); await cache.put(key, new Response(bin, { headers: { 'x-at': String(Date.now()), 'content-type': 'application/pdf' } })); } } catch {}
-  return bin;
+  const cache = await pdfCache();
+  try { const hit = cache && await cache.match(key); if (hit) return new Uint8Array(await hit.arrayBuffer()); } catch {}
+  if (pdfWait[key]) return pdfWait[key];
+  return (pdfWait[key] = (async () => {
+    const { data } = await call('pdf', { id });
+    const bin = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+    try { if (cache) { for (const k of await cache.keys()) if (k.url.includes(`pdf/${id}?`)) await cache.delete(k); await cache.put(key, new Response(bin, { headers: { 'x-at': String(Date.now()), 'content-type': 'application/pdf' } })); } } catch {}
+    return bin;
+  })().finally(() => delete pdfWait[key]));
+}
+let pdfPre = false;
+async function prefetchPdfs() { // today's report and the live event reports are made ready in the background
+  if (pdfPre || !FEED || navigator.connection?.saveData) return; pdfPre = true;
+  try {
+    const list = [[FEED.today?.pdfId, FEED.today?.updatedAt], ...(FEED.events || []).slice(0, 4).map((e) => [e.pdfId, e.updatedAt])].filter(([id]) => id);
+    for (const [id, ver] of list) await pdfBytes(id, ver || '').catch(() => {});
+  } finally { pdfPre = false; }
 }
 async function openPdf(id, title, ver) {
   const v = document.createElement('div'); v.className = 'pdfv';
@@ -1093,9 +1129,14 @@ async function openPdf(id, title, ver) {
   document.body.appendChild(v);
   try { window.history.pushState({ pdf: 1 }, ''); } catch {}
   try {
-    const bytes = await pdfBytes(id, ver);
-    if (!pdfjs) { pdfjs = await import('./vendor/pdf.min.mjs'); pdfjs.GlobalWorkerOptions.workerSrc = './vendor/pdf.worker.min.mjs'; }
-    pdfDoc = await pdfjs.getDocument({ data: bytes.slice() }).promise;
+    const libP = pdfjs ? Promise.resolve() : import('./vendor/pdf.min.mjs').then((m) => { pdfjs = m; pdfjs.GlobalWorkerOptions.workerSrc = './vendor/pdf.worker.min.mjs'; });
+    // a copy already on this phone opens at once; a newer one replaces it when it arrives
+    const saved = await pdfSaved(id), fresh = !saved || saved.ver === (ver || '');
+    let bytes = fresh && saved ? saved.bytes : null;
+    if (saved && !fresh) { await libP; if (!v.isConnected) return; pdfDoc = await pdfjs.getDocument({ data: saved.bytes.slice() }).promise; zoom = 1; await drawPages(); const p = $('#pgi'); if (p) p.textContent = 'Updating…'; }
+    if (!bytes) bytes = await pdfBytes(id, ver);
+    await libP; if (!v.isConnected) return;
+    pdfDoc?.destroy?.(); pdfDoc = await pdfjs.getDocument({ data: bytes.slice() }).promise;
     zoom = 1; await drawPages();
     $('#pdl').onclick = () => {
       const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
@@ -1115,12 +1156,15 @@ async function drawPages() {
   pdfObs?.disconnect();
   pdfObs = new IntersectionObserver((ents) => ents.forEach(async (en) => {
     const c = en.target; if (!en.isIntersecting || c.dataset.done) return; c.dataset.done = 1;
-    const page = await pdfDoc.getPage(+c.dataset.p);
-    const vp0 = page.getViewport({ scale: 1 }), scale = width / vp0.width, vp = page.getViewport({ scale: scale * dpr });
-    c.width = vp.width; c.height = vp.height;
-    await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    const doc = pdfDoc; if (!doc) return;
+    try { // the report can be closed or replaced by a newer copy while a page is still drawing
+      const page = await doc.getPage(+c.dataset.p);
+      const vp0 = page.getViewport({ scale: 1 }), scale = width / vp0.width, vp = page.getViewport({ scale: scale * dpr });
+      c.width = vp.width; c.height = vp.height;
+      await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    } catch { /* closed / replaced */ }
   }), { root: box, rootMargin: '600px' });
-  const first = await pdfDoc.getPage(1); const r = first.getViewport({ scale: 1 }); const h = width * r.height / r.width;
+  const doc0 = pdfDoc; let first; try { first = await doc0.getPage(1); } catch { return; } if (doc0 !== pdfDoc) return; const r = first.getViewport({ scale: 1 }); const h = width * r.height / r.width;
   for (let i = 1; i <= pdfDoc.numPages; i++) { const c = document.createElement('canvas'); c.dataset.p = i; c.style.width = width + 'px'; c.style.height = h + 'px'; box.appendChild(c); pdfObs.observe(c); }
   const pg = $('#pgi'); pg.classList.remove('hidden');
   const upd = () => { const cs = [...box.querySelectorAll('canvas')]; const i = cs.findIndex((c) => c.offsetTop + c.offsetHeight / 2 > box.scrollTop); pg.textContent = `Page ${Math.max(1, i + 1)} of ${pdfDoc.numPages}`; };
