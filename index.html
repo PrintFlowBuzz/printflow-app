@@ -251,7 +251,7 @@ nav.tabs.six button{font-size:10.5px;letter-spacing:-.15px}nav.tabs.six button s
 .pdfv .bar .icon-btn[disabled]{opacity:.35}
 @media (max-width:400px){.pdfv .bar .zb{display:none}}
 #printbox{display:none}
-@media print{@page{size:A4;margin:0}html,body{margin:0!important;padding:0!important;height:auto!important;min-height:0!important;display:block!important;overflow:visible!important;background:#fff!important}#printbox img{max-height:100vh;object-fit:contain}html,body{background:#fff!important;height:auto!important;min-height:0!important}body>*:not(#printbox){display:none!important}#printbox{display:block!important}#printbox img{display:block;width:100%;height:auto;page-break-after:always;break-after:page}#printbox img:last-child{page-break-after:auto;break-after:auto}}
+@media print{@page{size:A4;margin:0}html,body{margin:0!important;padding:0!important;height:auto!important;min-height:0!important;display:block!important;overflow:visible!important;background:#fff!important}body>*:not(#printbox){display:none!important}#printbox{display:block!important}#printbox .psheet{width:210mm;height:296mm;display:flex;align-items:center;justify-content:center;overflow:hidden;page-break-after:always;break-after:page}#printbox .psheet:last-child{page-break-after:auto;break-after:auto}#printbox img{display:block;max-width:100%;max-height:100%;width:auto;height:auto}}
 .pdfv{position:fixed;inset:0;z-index:60;background:#1f2937;display:flex;flex-direction:column;animation:fadeIn .2s}
 .pdfv .bar{display:flex;align-items:center;gap:8px;padding:calc(8px + var(--safe-t)) 10px 8px;background:#111827;color:#fff}
 .pdfv .bar b{flex:1;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -668,7 +668,7 @@ function vMe() {
       <div class="row">${I.db}<div class="m"><b>Saved on this phone</b><small>${hist} update(s) · kept ${KEEP_DAYS} days, then removed automatically</small></div><button class="btn sm ghost" onclick="clearData()">Clear</button></div>
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.5</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.6</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -1202,26 +1202,38 @@ async function openPdfWith(title, load) {
     $('#pprint').onclick = printPdf;
   } catch (e) { const p = $('#pages'); if (p) p.innerHTML = `<div class="ld">Could not open the report.<br><small>${esc(e.message)}</small></div>`; }
 }
-// Print: every page drawn sharp as a picture, A4, then the phone's own print screen (AirPrint / Android printing / Save as PDF)
+// Print: every page drawn as an A4 picture, then the phone's own print screen (AirPrint / Android printing / Save as PDF).
+// The pages stay ready until the report is closed – iPhone builds its print preview after window.print() has returned.
+let PRINT_URLS = [];
+function clearPrintBox() { $('#printbox')?.remove(); PRINT_URLS.forEach((u) => URL.revokeObjectURL(u)); PRINT_URLS = []; }
+async function printPages(doc, boxId) {
+  const box = document.createElement('div'); box.id = boxId;
+  for (let i = 1; i <= doc.numPages; i++) {
+    const page = await doc.getPage(i), vp0 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: 1240 / vp0.width }); // ~150 dpi A4
+    const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    await page.render({ canvasContext: g, viewport: vp }).promise;
+    const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.9)); const u = URL.createObjectURL(blob); PRINT_URLS.push(u);
+    const sh = document.createElement('div'); sh.className = 'psheet'; const im = new Image(); im.src = u; sh.appendChild(im); box.appendChild(sh);
+    c.width = c.height = 0;
+  }
+  document.body.appendChild(box);
+  await Promise.all([...box.querySelectorAll('img')].map((im) => im.decode().catch(() => {})));
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  return box;
+}
 async function printPdf() {
   if (!pdfDoc) return;
-  const b = $('#pprint'); if (b) b.disabled = true; toast('Preparing to print…');
+  const b = $('#pprint'); if (b) b.disabled = true;
   try {
-    $('#printbox')?.remove();
-    const box = document.createElement('div'); box.id = 'printbox';
-    for (let i = 1; i <= pdfDoc.numPages; i++) {
-      const page = await pdfDoc.getPage(i), vp = page.getViewport({ scale: 2 });
-      const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
-      await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
-      const im = new Image(); im.src = c.toDataURL('image/jpeg', 0.92); box.appendChild(im);
-    }
-    document.body.appendChild(box);
-    await Promise.all([...box.querySelectorAll('img')].map((im) => im.decode().catch(() => {})));
-    const done = () => { setTimeout(() => $('#printbox')?.remove(), 1000); window.removeEventListener('afterprint', done); };
-    window.addEventListener('afterprint', done);
+    if (!$('#printbox')) { toast('Preparing to print…'); clearPrintBox(); await printPages(pdfDoc, 'printbox'); }
+    if (typeof window.print !== 'function') throw new Error('no print');
     window.print();
-  } catch (e) { toast('Could not print: ' + e.message); }
-  finally { if (b) b.disabled = false; }
+  } catch (e) { // very old phones: print from the share sheet (it has a Print option)
+    const f = new File([PDF_BYTES], `${PDF_TITLE}.pdf`, { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { toast('Choose "Print" in the share options'); navigator.share({ files: [f], title: PDF_TITLE }).catch(() => {}); }
+    else toast('Printing is not available on this phone – use Download, then print the PDF');
+  } finally { if (b) b.disabled = false; }
 }
 
 // ---------------------------------------------------------------- v9.3.2: Closure Report PDF made on the phone (no Master PC needed)
@@ -1390,7 +1402,7 @@ async function drawPages() {
   box.onscroll = upd; upd();
 }
 function zoomBy(d) { zoom = Math.min(3, Math.max(1, +(zoom + d * 0.5).toFixed(2))); drawPages(); }
-function closePdf() { $('.pdfv')?.remove(); pdfObs?.disconnect(); pdfDoc?.destroy?.(); pdfDoc = null; }
+function closePdf() { clearPrintBox(); $('.pdfv')?.remove(); pdfObs?.disconnect(); pdfDoc?.destroy?.(); pdfDoc = null; }
 
 // ---------------------------------------------------------------- notifications (push)
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
