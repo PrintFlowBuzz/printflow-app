@@ -1,6 +1,6 @@
 // PrintFlow phone app - works offline, shows notifications.
-const VERSION = 'pf-app-v16';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/badge-96.png', './vendor/pdf.min.mjs', './vendor/pdf.worker.min.mjs', './vendor/jspdf.umd.min.js'];
+const VERSION = 'pf-app-v12';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/badge-96.png', './vendor/pdf.min.mjs', './vendor/pdf.worker.min.mjs'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

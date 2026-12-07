@@ -101,19 +101,6 @@ nav.tabs button.on{color:var(--blue)}nav.tabs button.on svg{transform:translateY
 .ev.past{cursor:default;background:#fcfcfd}
 .donetag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#475467;letter-spacing:.4px}.donetag svg{width:13px;height:13px;color:#12b76a}
 .pact{display:flex;gap:8px;margin-top:12px}.pact .btn{flex:1}
-.card.ev.past{cursor:pointer}.card.ev.past:active{transform:scale(.995)}
-.pact2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.pact2 .wide{grid-column:1/-1}.pact2 .btn.sm{width:100%;padding:11px 10px}
-.btn.cl{background:linear-gradient(135deg,#12b76a,#067647);box-shadow:0 6px 16px rgba(6,118,71,.25)}
-nav.tabs.six button{font-size:10.5px;letter-spacing:-.15px}nav.tabs.six button svg{width:21px;height:21px}
-.rep{display:flex;gap:12px;align-items:center;cursor:pointer}.rep:active{transform:scale(.99)}
-.rep .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none}.rep .ic svg{width:22px;height:22px}
-.rep .m{flex:1;min-width:0}.rep .m b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
-.rep .m .s{font-size:12.5px;color:var(--mut);margin-top:2px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.rep .k{font-size:10.5px;font-weight:800;letter-spacing:.6px;white-space:nowrap}
-.rep.pr .ic{background:#eff8ff;color:#175cd3}.rep.pr .k{color:#175cd3}.rep.cp .ic{background:#eef4ff;color:#3538cd}.rep.cp .k{color:#3538cd}.rep.cl .ic{background:#ecfdf3;color:#067647}.rep.cl .k{color:#067647}
-.rep .nw{font-size:10px;font-weight:800;color:#fff;background:#f04438;border-radius:8px;padding:2px 6px;margin-left:6px;letter-spacing:.3px}
-.rep-note{font-size:12.5px;color:var(--mut);margin:-2px 2px 12px;line-height:1.45}
-.seg2.three button{font-size:12.5px}.seg2.three button b{margin-left:3px;padding:0 5px;min-width:18px}
 .btn.sm svg{width:16px;height:16px}
 .done-btn{margin-top:18px;background:linear-gradient(135deg,#12b76a,#067647);box-shadow:0 8px 20px rgba(6,118,71,.28)}
 .ev{position:relative;overflow:hidden;cursor:pointer;transition:transform .15s}
@@ -248,10 +235,6 @@ nav.tabs.six button{font-size:10.5px;letter-spacing:-.15px}nav.tabs.six button s
 .tip{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:14px;padding:12px 14px;font-size:13.5px}
 .tip.blue{background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a}
 /* pdf viewer */
-.pdfv .bar .icon-btn[disabled]{opacity:.35}
-@media (max-width:400px){.pdfv .bar .zb{display:none}}
-#printbox{display:none}
-@media print{@page{size:A4;margin:0}html,body{margin:0!important;padding:0!important;height:auto!important;min-height:0!important;display:block!important;overflow:visible!important;background:#fff!important}body>*:not(#printbox){display:none!important}#printbox{display:block!important}#printbox .psheet{width:210mm;height:296mm;display:flex;align-items:center;justify-content:center;overflow:hidden;page-break-after:always;break-after:page}#printbox .psheet:last-child{page-break-after:auto;break-after:auto}#printbox img{display:block;max-width:100%;max-height:100%;width:auto;height:auto}}
 .pdfv{position:fixed;inset:0;z-index:60;background:#1f2937;display:flex;flex-direction:column;animation:fadeIn .2s}
 .pdfv .bar{display:flex;align-items:center;gap:8px;padding:calc(8px + var(--safe-t)) 10px 8px;background:#111827;color:#fff}
 .pdfv .bar b{flex:1;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -351,7 +334,6 @@ const I = {
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   upd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4.5V11h-6.5"/></svg>',
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
-  print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/></svg>',
   pdf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8.5l4 4v13H6z"/><path d="M14 3.5v4.5h4.5"/></svg>',
   bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5a6 6 0 1 1 12 0c0 6.5 2.5 8 2.5 8h-17S6 15 6 8.5"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>',
   phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18h2"/></svg>',
@@ -364,7 +346,6 @@ const I = {
   img: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m20.5 16-5-5-9 8.5"/></svg>',
   dash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="9" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.8"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.8"/><rect x="3.5" y="15.5" width="7" height="5" rx="1.8"/></svg>',
   appr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 4.5 6.5v5.5c0 4.3 3.1 7.6 7.5 8.5 4.4-.9 7.5-4.2 7.5-8.5V6.5z"/><path d="m8.8 12.2 2.3 2.3 4.3-4.6"/></svg>',
-  reports: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3.5h9l4 4v13h-13z"/><path d="M14.5 3.5v4h4"/><path d="M8.5 17v-3M12 17v-6M15.5 17v-4"/></svg>',
   activity: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12h4l2.5-6 4 12 2.5-6h4"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
@@ -513,7 +494,7 @@ function shell() {
   $('#app').innerHTML = `<header class="top" id="top"><img src="icons/icon-192.png" alt=""><div class="tt"><b id="tt">Today</b><small id="ts"></small></div><button class="icon-btn" id="rf" aria-label="Refresh" onclick="refresh(true)">${I.refresh}</button></header>
     <div class="ptr" id="ptr">${I.refresh}</div>
     <main id="main"></main>
-    <nav class="tabs ${tabsFor().length > 5 ? 'six' : ''}">${tabsFor().map(([k, l]) => `<button data-t="${k}" onclick="go('${k}')">${I[k]}<span>${l}</span>${k === 'updates' ? '<i class="dotb hidden" id="ub"></i>' : k === 'appr' ? '<i class="dotb hidden" id="ab"></i>' : k === 'reports' ? '<i class="dotb hidden" id="rb"></i>' : ''}</button>`).join('')}</nav>`;
+    <nav class="tabs">${tabsFor().map(([k, l]) => `<button data-t="${k}" onclick="go('${k}')">${I[k]}<span>${l}</span>${k === 'updates' ? '<i class="dotb hidden" id="ub"></i>' : k === 'appr' ? '<i class="dotb hidden" id="ab"></i>' : ''}</button>`).join('')}</nav>`;
   SHELL_ROLE = FEED?.role || 'coordinator';
   window.addEventListener('scroll', () => $('#top')?.classList.toggle('sc', scrollY > 4), { passive: true });
   render();
@@ -521,7 +502,6 @@ function shell() {
 function go(t) {
   tab = t; closeSub();
   if (t === 'updates') setTimeout(() => { LS.set('read', Date.now()); badge(); }, 1500);
-  if (t === 'reports') setTimeout(() => { LS.set('repSeen', new Date().toISOString()); const rb = $('#rb'); if (rb) rb.classList.add('hidden'); }, 2500);
   render(); scrollTo({ top: 0 });
   history_replace(t);
 }
@@ -531,8 +511,8 @@ let SHELL_ROLE = null;
 // Coordinators keep the same 4 tabs. Project Heads get Approvals; CEO / Director get Dashboard and Activity.
 function tabsFor() {
   const r = FEED?.role || 'coordinator';
-  if (r === 'projecthead') return [['today', 'Today'], ['events', 'Events'], ['appr', 'Approvals'], ['reports', 'Reports'], ['updates', 'Updates'], ['me', 'Me']];
-  if (r === 'ceo' || r === 'director') return [['dash', 'Dashboard'], ['events', 'Events'], ['reports', 'Reports'], ['activity', 'Activity'], ['updates', 'Updates'], ['me', 'Me']];
+  if (r === 'projecthead') return [['today', 'Today'], ['events', 'Events'], ['appr', 'Approvals'], ['updates', 'Updates'], ['me', 'Me']];
+  if (r === 'ceo' || r === 'director') return [['dash', 'Dashboard'], ['events', 'Events'], ['activity', 'Activity'], ['updates', 'Updates'], ['me', 'Me']];
   return [['today', 'Today'], ['events', 'Events'], ['updates', 'Updates'], ['me', 'Me']];
 }
 function render() {
@@ -540,14 +520,13 @@ function render() {
   if (FEED && SHELL_ROLE !== null && SHELL_ROLE !== (FEED.role || 'coordinator')) { if (!tabsFor().some(([k]) => k === tab)) tab = tabsFor()[0][0]; shell(); return; }
   if (FEED && !tabsFor().some(([k]) => k === tab)) tab = tabsFor()[0][0];
   document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === tab));
-  const titles = { today: 'Today', events: 'Live events', updates: 'Updates', me: 'My account', appr: 'Approvals', dash: 'Dashboard', activity: 'Activity', reports: 'Reports' };
+  const titles = { today: 'Today', events: 'Live events', updates: 'Updates', me: 'My account', appr: 'Approvals', dash: 'Dashboard', activity: 'Activity' };
   $('#tt').textContent = titles[tab];
   $('#ts').textContent = FEED ? `Updated ${ago(new Date(LS.get('feedAt', Date.now())).toISOString())}` : 'Loading…';
   const ab = $('#ab'); if (ab) { const n = (FEED?.approvals || []).length; ab.textContent = n; ab.classList.toggle('hidden', !n); }
-  const rb = $('#rb'); if (rb && FEED) { const n = newReports(); rb.textContent = n; rb.classList.toggle('hidden', !n); }
   const m = $('#main');
   if (!FEED) { m.innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; return; }
-  m.innerHTML = `<div class="view">${syncBar()}${({ today: vToday, events: vEvents, updates: vUpdates, me: vMe, appr: vAppr, dash: vDash, activity: vActivity, reports: vReports })[tab]()}</div>`;
+  m.innerHTML = `<div class="view">${syncBar()}${({ today: vToday, events: vEvents, updates: vUpdates, me: vMe, appr: vAppr, dash: vDash, activity: vActivity })[tab]()}</div>`;
   badge();
 }
 
@@ -605,15 +584,11 @@ function vEvents() {
   if (evTab === 'past') return seg + (past.length ? past.map(pastCard).join('') : emptyBox('No past events yet. When an event is finished, open it and tap "Event Done".'));
   return seg + (FEED.events.length ? FEED.events.map(evCard).join('') : emptyBox('No live events right now. They appear here when files with your name (or your events) are shared.'));
 }
-const pastCard = (e) => `<div class="card ev past" onclick="openPast('${esc(e.key)}','${esc(e.startDay)}')"><div class="h"><div class="av" style="background:#98a2b3">${esc(initials(e.client))}</div>
-  <div style="flex:1;min-width:0"><b>${esc(e.client)}</b><span class="donetag">${I.check} DONE · ${esc(new Date(e.doneAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }))}${e.doneBy ? ' · ' + esc(nice(e.doneBy)) : ''}</span></div>${I.chev}</div>
+const pastCard = (e) => `<div class="card ev past"><div class="h"><div class="av" style="background:#98a2b3">${esc(initials(e.client))}</div>
+  <div style="flex:1;min-width:0"><b>${esc(e.client)}</b><span class="donetag">${I.check} DONE · ${esc(new Date(e.doneAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }))}${e.doneBy ? ' · ' + esc(nice(e.doneBy)) : ''}</span></div></div>
   ${evDates(e)}
   <div class="st"><div><b>${e.files || 0}</b><span>Files</span></div><div><b>${(e.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft</span></div><div><b>${e.pending || 0}</b><span>Pending</span></div></div>
-  <div class="pact2" onclick="event.stopPropagation()">${closureBtn(e, 'wide')}${e.pdfId ? `<button class="btn sm ghost" onclick="openPdf('${e.pdfId}','${jsq(e.client)}','${esc(e.doneAt)}')">${I.pdf} Report</button>` : ''}<button class="btn sm ghost ${e.pdfId ? '' : 'wide'}" onclick="eventDone('${esc(e.key)}','${esc(e.startDay)}',true)">${I.upd} Reopen</button></div></div>`;
-const jsq = (t) => esc(t).replace(/'/g, "\\'");
-// v9.3: Closure Report = final report with the pictures (made by the Master PC after Event Done)
-const closureBtn = (e, cls = '') => `<button class="btn sm cl ${cls}" onclick="event.stopPropagation();openClosurePdf('${esc(e.key)}','${esc(e.startDay)}')">${I.pdf} Closure Report</button>`;
-const completionBtn = (e, cls = '') => e.completionId ? `<button class="btn sm ghost ${cls}" onclick="event.stopPropagation();openPdf('${e.completionId}','${jsq(e.client)} – Project Completion','${esc(e.repAt || e.doneAt)}')">${I.pdf} Completion Report</button>` : '';
+  <div class="pact">${e.pdfId ? `<button class="btn sm ghost" onclick="openPdf('${e.pdfId}','${esc(e.client).replace(/'/g, "\\'")}','${esc(e.doneAt)}')">${I.pdf} Report</button>` : ''}<button class="btn sm ghost" onclick="eventDone('${esc(e.key)}','${esc(e.startDay)}',true)">${I.upd} Reopen</button></div></div>`;
 async function eventDone(key, startDay, undo = false) {
   if (!undo) {
     const e = FEED.events.find((x) => x.key === key && x.startDay === startDay);
@@ -624,8 +599,7 @@ async function eventDone(key, startDay, undo = false) {
       toast(`Finish ${m.left} file${m.left === 1 ? '' : 's'} first – Done with photo, or Pending with a reason`); return;
     }
   }
-  try { await call('event_done', { key, startDay, undo }); toast(undo ? 'Event is live again' : 'Event done – Closure Report is being saved ✓'); closeSub(); evTab = undo ? 'live' : 'past'; go('events'); await refresh();
-    if (!undo) { const pe = (FEED.past || []).find((x) => x.key === key && x.startDay === startDay); if (pe && !pe.closureId) closureBytes(pe).catch(() => {}); } }
+  try { await call('event_done', { key, startDay, undo }); toast(undo ? 'Event is live again' : 'Event done – final report sent to the Admin ✓'); closeSub(); evTab = undo ? 'live' : 'past'; go('events'); await refresh(); }
   catch (e) { toast(e.message); }
 }
 const upIcon = { shared: I.plus, updated: I.upd, cancelled: I.x, event: I.cal };
@@ -668,7 +642,7 @@ function vMe() {
       <div class="row">${I.db}<div class="m"><b>Saved on this phone</b><small>${hist} update(s) · kept ${KEEP_DAYS} days, then removed automatically</small></div><button class="btn sm ghost" onclick="clearData()">Clear</button></div>
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.6</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.2</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -702,33 +676,6 @@ function openEvent(key, again = false) {
   else d.scrollTop = y;
   loadThumbs(e.items);
 }
-// v9.3: a finished event – everything that was done (read-only, for everybody who can see the event)
-function openPast(key, startDay, again = false) {
-  const e = (FEED.past || []).find((x) => x.key === key && x.startDay === startDay); if (!e) { if (again) closeSub(); return; }
-  if (!again) closeSub();
-  SUB = { key, startDay, past: true };
-  const d = again ? $('#sub') : document.createElement('div'); if (!d) return;
-  if (!again) { d.className = 'sub'; d.id = 'sub'; }
-  const y = d.scrollTop, items = e.items || [];
-  d.innerHTML = `<header class="top"><button class="icon-btn" onclick="closeSub()" aria-label="Back">${I.back}</button><div class="tt"><b>${esc(e.client)}</b><small><span class="donetag">${I.check} DONE · ${esc(dmy(e.doneAt))}${e.doneBy ? ' · ' + esc(nice(e.doneBy)) : ''}</span></small></div><button class="icon-btn sub-rf" aria-label="Refresh" onclick="subRefresh(this)">${I.refresh}</button></header>
-    <main style="padding-bottom:40px"><div class="view">
-      ${evDates(e)}
-      <div class="stat3" style="margin-top:8px"><div><b>${e.files || items.length}</b><span>Files</span></div><div><b>${(e.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft</span></div><div><b>${e.pending || 0}</b><span>Pending</span></div></div>
-      ${evProg({ items })}
-      <div class="pact2" style="margin:14px 0">${closureBtn(e, 'wide')}${completionBtn(e, e.pdfId ? '' : 'wide')}${e.pdfId ? `<button class="btn sm ghost ${e.completionId ? '' : 'wide'}" onclick="openPdf('${e.pdfId}','${jsq(e.client)}','${esc(e.doneAt)}')">${I.pdf} Printing Report</button>` : ''}</div>
-      ${(e.coordinators || []).length ? `<div class="sec" style="margin-top:6px"><h3>Team</h3></div><div class="chips">${e.coordinators.map((n) => `<span class="chip"><i style="background:${color(n)}">${esc(initials(n))}</i>${esc(nice(n))}</span>`).join('')}</div>` : ''}
-      ${(e.heads || []).length ? `<div class="small-note" style="margin:8px 0 0;text-align:left">Project Head: <b>${e.heads.map((n) => esc(nice(n))).join(', ')}</b></div>` : ''}
-      ${FEED.role && FEED.role !== 'coordinator' ? (() => { const m = {}; items.forEach((it) => { (m[it.coord || 'Not assigned'] = m[it.coord || 'Not assigned'] || []).push({ it }); }); const acts = (FEED.audit || []).filter((a) => a.key === e.key && (!a.day || a.day === e.startDay)).slice(0, 12);
-        return Object.keys(m).length ? `<div class="sec"><h3>Coordinator-wise work</h3></div><div class="pbars">${Object.entries(m).map(([k, l]) => pbar(esc(nice(k)), { ...cnt(l), late: 0 })).join('')}</div>${acts.length ? `<div class="sec"><h3>Activity</h3></div>${acts.map(actRow).join('')}` : ''}` : ''; })() : ''}
-      <div class="sec"><h3>Work done</h3><span style="color:var(--mut);font-size:13px">${esc((e.vendors || []).join(', '))}</span></div>
-      ${items.length ? items.map((it) => itemCard(it, false)).join('') : emptyBox('The files of this event are no longer kept on the phone list. Open the Closure Report to see the work.')}
-      <div class="small-note">Event marked done by ${esc(nice(e.doneBy || ''))} on ${esc(dmy(e.doneAt))} ${esc(tm(e.doneAt))}. Open the Closure Report for every file with its completion photo.</div>
-    </div></main>`;
-  if (!again) { document.body.appendChild(d); try { window.history.pushState({ sub: 1 }, ''); } catch {} }
-  else d.scrollTop = y;
-  loadThumbs(items);
-}
-function pastOf(id) { return (FEED.past || []).find((e) => (e.items || []).some((x) => x.id === id)); }
 function closeSub() { const s = $('#sub'); if (s) s.remove(); SUB = null; closeFile(); }
 function closeFile() { const s = $('#sub2'); if (s) s.remove(); FSUB = null; }
 window.addEventListener('popstate', () => { if ($('.phview')) { $('.phview').remove(); return; } if ($('#cam')) { closeCamera(); return; } if ($('.sheet-bg')) { $('.sheet-bg').remove(); return; } if ($('.pdfv')) { closePdf(); return; } if ($('#sub2')) { closeFile(); return; } if ($('#sub')) { closeSub(); } });
@@ -765,7 +712,7 @@ async function prefetchThumbs() { // download the pictures of new files in the b
       if (FSUB && part.includes(FSUB.id)) showPic(FSUB.id);
     }
     // remove pictures of files that are gone
-    if (Array.isArray(FEED.live)) { const keep = new Set([...ids, ...(FEED.past || []).flatMap((e) => (e.items || []).map((x) => x.id))]), c = await thumbCache(); if (c) for (const req of await c.keys()) { const id = new URL(req.url).pathname.split('/').pop(); if (!keep.has(id)) { await c.delete(req); delete THUMB[id]; } } }
+    if (Array.isArray(FEED.live)) { const keep = new Set(ids), c = await thumbCache(); if (c) for (const req of await c.keys()) { const id = new URL(req.url).pathname.split('/').pop(); if (!keep.has(id)) { await c.delete(req); delete THUMB[id]; } } }
   } finally { prefetching = false; }
 }
 async function getThumb(id) {
@@ -788,7 +735,6 @@ function findItem(id) {
   let best = null;
   const see = (x) => { if (x && x.id === id && (!best || (x.st && !best.st))) best = x; };
   (FEED.events || []).forEach((e) => e.items.forEach(see)); (FEED.today?.items || []).forEach(see);
-  if (!best) (FEED.past || []).forEach((e) => (e.items || []).forEach(see));
   if (!best) for (const a of history()) if (a.item?.id === id) { best = a.item; break; }
   return best;
 }
@@ -820,14 +766,14 @@ function openFile(id, again = false) {
       ${(it.st?.photos || []).length ? `<div class="sec"><h3>Completion photos</h3><span style="color:var(--mut);font-size:12.5px">tap to open</span></div>${photoStrip(it.st)}` : ''}
       ${live ? stBtns(it) : ''}
       ${(it.st?.hist || []).length ? `<div class="sec"><h3>History</h3></div><div class="hist">${[...it.st.hist].reverse().map((h) => `<div><span>${stTag(h)}</span><span><b>${esc(nice(h.by))}</b>${h.note ? ' – ' + esc(h.note) : ''}<small>${esc(dmy(h.at))} ${esc(tm(h.at))}</small></span></div>`).join('')}</div>` : ''}
-      ${ev ? `<button class="btn ghost" style="margin-top:14px" onclick="closeFile();openEvent('${esc(ev.key)}')">${I.events} Open event – ${esc(ev.client)}</button>` : (() => { const pe = pastOf(id); return pe && !(SUB && SUB.past && SUB.key === pe.key) ? `<button class="btn ghost" style="margin-top:14px" onclick="closeFile();openPast('${esc(pe.key)}','${esc(pe.startDay)}')">${I.events} Open finished event – ${esc(pe.client)}</button>` : ''; })()}
+      ${ev ? `<button class="btn ghost" style="margin-top:14px" onclick="closeFile();openEvent('${esc(ev.key)}')">${I.events} Open event – ${esc(ev.client)}</button>` : ''}
     </div></main>`;
   if (fresh && !d.isConnected) { document.body.appendChild(d); try { window.history.pushState({ sub: 2 }, ''); } catch {} }
   if (!THUMB[id]) getThumb(id).then(() => showPic(id));
 }
 // Done / Pending for one file (Pending needs a reason)
 function walkItems(id, fn) { (FEED.events || []).forEach((e) => e.items.forEach((x) => x.id === id && fn(x))); (FEED.today?.items || []).forEach((x) => x.id === id && fn(x)); }
-function reRender() { render(); if (SUB && SUB.key && $('#sub')) { if (SUB.past) openPast(SUB.key, SUB.startDay, true); else openEvent(SUB.key, true); } if (FSUB && $('#sub2')) openFile(FSUB.id, true); }
+function reRender() { render(); if (SUB && SUB.key && $('#sub')) openEvent(SUB.key, true); if (FSUB && $('#sub2')) openFile(FSUB.id, true); }
 async function setStatus(id, s, note = '') {
   await enqueue({ kind: 'status', id, s, note });
   toast(s === 'progress' ? 'Marked In Progress' : s === 'pending' ? 'Marked Pending' : 'Saved');
@@ -991,7 +937,6 @@ async function prefetchPhotos() {
       for (const [pid, b] of Object.entries(r.data || {})) await savePhotoThumb(pid, b);
       document.querySelectorAll('.ph[data-pid]').forEach((el) => { const p = el.dataset.pid; if (PHOTO[p] && !el.querySelector('img')) el.insertAdjacentHTML('afterbegin', `<img src="${PHOTO[p]}" alt="">`); });
     }
-    (FEED.past || []).forEach((e) => (e.items || []).forEach((it) => ((it.st && it.st.photos) || []).forEach((p) => all.push(p.pid))));
     const keep = new Set(all), c = await phCache(); // photos of finished / deleted files are removed from the phone
     if (c) for (const req of await c.keys()) { const id = new URL(req.url).pathname.split('/').pop(); if (!keep.has(id)) { await c.delete(req); delete PHOTO[id]; } }
   } finally { phBusy = false; }
@@ -1009,7 +954,7 @@ async function viewPhoto(pid) {
   if (pid.startsWith('local:')) { v.querySelector('.c').lastChild.textContent = 'Waiting to upload'; return; }
   try { const r = await call('photo_full', { pid }); if (v.isConnected) { v.querySelector('img').src = 'data:image/jpeg;base64,' + r.data; v.querySelector('.c').lastChild.textContent = 'Full photo – tap to close'; } } catch (e) { v.querySelector('.c').lastChild.textContent = e.message; }
 }
-function walkAll(fn) { (FEED.events || []).forEach((e) => e.items.forEach(fn)); (FEED.today?.items || []).forEach(fn); (FEED.past || []).forEach((e) => (e.items || []).forEach(fn)); }
+function walkAll(fn) { (FEED.events || []).forEach((e) => e.items.forEach(fn)); (FEED.today?.items || []).forEach(fn); }
 
 // ---------------------------------------------------------------- v9: approvals (Project Head)
 async function review(id, ok, note = '') { await enqueue({ kind: 'review', id, ok, note }); walkItems(id, (x) => { if (x.st) { x.st = { ...x.st, s: ok ? 'approved' : 'rework', rv: { by: FEED.name, at: new Date().toISOString(), ok, note } }; } }); FEED.approvals = (FEED.approvals || []).filter((a) => a.id !== id); reRender(); toast(ok ? 'Approved' : 'Sent back for rework'); }
@@ -1104,37 +1049,6 @@ function actRow(a) {
   const what = a.type === 'photo' ? 'uploaded a completion photo' : a.type === 'photo_replaced' ? 'replaced a photo' : a.type === 'review' ? (a.to === 'approved' ? 'approved the work' : 'sent it back for rework') : a.type === 'event_done' ? 'marked the event done' : `changed status${a.from ? ' from ' + stName({ s: a.from }) : ''} to ${stName({ s: a.to })}`;
   return `<div class="act" ${a.fid ? `onclick="openFile('${esc(a.fid)}')"` : ''}><div class="ic">${ic}</div><div class="m"><b>${esc(nice(a.by))}<span class="rolechip">${esc((ROLE_N[a.role] || a.role || '').toUpperCase())}</span></b>${esc(what)}${a.note && a.type !== 'photo' ? ` – “${esc(a.note)}”` : ''}<div class="s">${esc(a.file || '')}${a.client ? ' · ' + esc(a.client) : ''} · ${esc(dmy(a.at))} ${esc(tm(a.at))}</div></div></div>`;
 }
-// ---------------------------------------------------------------- v9.3: Reports (Project Head, CEO, Director)
-// Printing department (live / printing reports of every event), Project Completion (status table), Closure (final report with pictures)
-let repTab = 'closure';
-function reportLists() {
-  const out = { printing: [], completion: [], closure: [] }, past = FEED.past || [];
-  (FEED.events || []).forEach((e) => { if (e.pdfId) out.printing.push({ id: e.pdfId, client: e.client, title: e.client, sub: `Live · updated ${ago(e.updatedAt)} · ${e.files} file${e.files === 1 ? '' : 's'}`, at: e.updatedAt || '', ver: e.updatedAt || '', k: 'LIVE PRINTING REPORT' }); });
-  past.forEach((e) => {
-    const dd = `${dmy(e.startDay)}${e.endDay && e.endDay !== e.startDay ? ' – ' + dmy(e.endDay) : ''}`;
-    if (e.pdfId) out.printing.push({ id: e.pdfId, client: e.client, title: e.client, sub: `${dd} · ${e.files || 0} file${e.files === 1 ? '' : 's'}`, at: e.doneAt, ver: e.doneAt, k: 'PRINTING REPORT' });
-    const by = `Done by ${nice(e.doneBy || '')} · ${dmy(e.doneAt)}`;
-    if (e.completionId) out.completion.push({ id: e.completionId, client: e.client, title: e.client + ' – Project Completion', sub: `${by}${e.pending ? ` · ${e.pending} pending` : ''}`, at: e.repAt || e.doneAt, ver: e.repAt || e.doneAt, k: 'PROJECT COMPLETION' });
-    out.closure.push({ id: e.closureId || '', key: e.key, startDay: e.startDay, client: e.client, title: e.client + ' – Closure Report', sub: `${by} · with pictures`, at: e.doneAt, ver: e.repAt || e.doneAt, k: 'CLOSURE REPORT' });
-  });
-  Object.values(out).forEach((l) => l.sort((a, b) => String(b.at).localeCompare(String(a.at))));
-  out.waiting = past.filter((e) => !e.completionId).length;
-  return out;
-}
-function newReports() {
-  if (!tabsFor().some(([k]) => k === 'reports')) return 0;
-  let seen = LS.get('repSeen', null); if (!seen) { seen = new Date().toISOString(); LS.set('repSeen', seen); }
-  const l = reportLists(); return [...l.completion, ...l.closure].filter((r) => String(r.at) > seen).length;
-}
-function vReports() {
-  const l = reportLists(), seen = LS.get('repSeen', '');
-  const seg = `<div class="seg2 three">${[['closure', 'Closure'], ['completion', 'Completion'], ['printing', 'Printing']].map(([k, t]) => `<button class="${repTab === k ? 'on' : ''}" onclick="repTab='${k}';render()">${t} <b>${l[k].length}</b></button>`).join('')}</div>`;
-  const note = { printing: 'Reports from the Printing department – every file shared for print, per event (live while the event runs).', completion: 'Project Completion reports – status of every file when the event was marked done (who did it, approvals, pending reasons).', closure: 'Closure reports – the final report with the print file and the completion photo of every file.' }[repTab];
-  const cls = { printing: 'pr', completion: 'cp', closure: 'cl' }[repTab];
-  const card = (r) => `<div class="card rep ${cls}" onclick="${repTab === 'closure' ? `openClosurePdf('${esc(r.key)}','${esc(r.startDay)}')` : `openPdf('${r.id}','${jsq(r.title)}','${esc(r.ver)}')`}"><div class="ic">${repTab === 'printing' ? I.pdf : I.reports}</div><div class="m"><span class="k">${r.k}</span>${repTab !== 'printing' && seen && String(r.at) > seen ? '<span class="nw">NEW</span>' : ''}<b>${esc(r.client)}</b><div class="s">${esc(r.sub)}</div></div>${I.chev}</div>`;
-  const wait = repTab === 'completion' && l.waiting ? `<div class="small-note" style="text-align:left;margin-top:4px">${l.waiting} finished event${l.waiting === 1 ? ' is' : 's are'} waiting for ${l.waiting === 1 ? 'its' : 'their'} reports – the Master PC makes them within a few minutes.</div>` : '';
-  return seg + `<div class="rep-note">${note}</div>` + (l[repTab].length ? l[repTab].map(card).join('') : emptyBox(repTab === 'printing' ? 'No printing reports yet.' : 'No reports yet. They appear here when an event is marked Event Done.')) + wait;
-}
 function vActivity() {
   const evs = [...new Map([...(FEED.events || []), ...(FEED.past || [])].map((e) => [e.key, e])).values()];
   const list = (FEED.audit || []).filter((a) => !AF.ev || a.key === AF.ev);
@@ -1172,24 +1086,17 @@ async function pdfBytes(id, ver) {
   try { if (cache) { for (const k of await cache.keys()) if (k.url.includes(`pdf/${id}?`)) await cache.delete(k); await cache.put(key, new Response(bin, { headers: { 'x-at': String(Date.now()), 'content-type': 'application/pdf' } })); } } catch {}
   return bin;
 }
-function openPdf(id, title, ver) { return openPdfWith(title, () => pdfBytes(id, ver)); }
-// one viewer for every report: loads the bytes (Drive, cache or made on this phone), then Download / Share / Print
-let PDF_BYTES = null, PDF_TITLE = '';
-async function openPdfWith(title, load) {
-  closePdf();
+async function openPdf(id, title, ver) {
   const v = document.createElement('div'); v.className = 'pdfv';
-  v.innerHTML = `<div class="bar"><button class="icon-btn" onclick="closePdf()" aria-label="Close">${I.back}</button><b>${esc(title)}</b><button class="icon-btn zb" onclick="zoomBy(-1)" aria-label="Zoom out">${I.zout}</button><button class="icon-btn zb" onclick="zoomBy(1)" aria-label="Zoom in">${I.zin}</button><button class="icon-btn" id="pprint" aria-label="Print" disabled>${I.print}</button><button class="icon-btn" id="pdl" aria-label="Download" disabled>${I.dl}</button><button class="icon-btn" id="pshare" aria-label="Share" disabled>${I.share}</button></div>
-    <div class="pages" id="pages"><div class="ld"><span id="pld">Loading report…</span><div class="bar-prog"><i></i></div></div></div><div class="pg hidden" id="pgi"></div>`;
+  v.innerHTML = `<div class="bar"><button class="icon-btn" onclick="closePdf()" aria-label="Close">${I.back}</button><b>${esc(title)}</b><button class="icon-btn" onclick="zoomBy(-1)" aria-label="Zoom out">${I.zout}</button><button class="icon-btn" onclick="zoomBy(1)" aria-label="Zoom in">${I.zin}</button><button class="icon-btn" id="pdl" aria-label="Download">${I.dl}</button><button class="icon-btn" id="pshare" aria-label="Share">${I.share}</button></div>
+    <div class="pages" id="pages"><div class="ld">Loading report…<div class="bar-prog"><i></i></div></div></div><div class="pg hidden" id="pgi"></div>`;
   document.body.appendChild(v);
   try { window.history.pushState({ pdf: 1 }, ''); } catch {}
   try {
-    const bytes = await load((t) => { const l = $('#pld'); if (l) l.textContent = t; });
-    if (!v.isConnected) return;
-    PDF_BYTES = bytes; PDF_TITLE = title;
+    const bytes = await pdfBytes(id, ver);
     if (!pdfjs) { pdfjs = await import('./vendor/pdf.min.mjs'); pdfjs.GlobalWorkerOptions.workerSrc = './vendor/pdf.worker.min.mjs'; }
     pdfDoc = await pdfjs.getDocument({ data: bytes.slice() }).promise;
     zoom = 1; await drawPages();
-    ['pprint', 'pdl', 'pshare'].forEach((x) => { const b = $('#' + x); if (b) b.disabled = false; });
     $('#pdl').onclick = () => {
       const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
       const a = document.createElement('a'); a.href = url; a.download = `${title}.pdf`; document.body.appendChild(a); a.click(); a.remove();
@@ -1199,189 +1106,7 @@ async function openPdfWith(title, load) {
       const f = new File([bytes], `${title}.pdf`, { type: 'application/pdf' });
       if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title }).catch(() => {}); else toast('Sharing is not available on this phone');
     };
-    $('#pprint').onclick = printPdf;
   } catch (e) { const p = $('#pages'); if (p) p.innerHTML = `<div class="ld">Could not open the report.<br><small>${esc(e.message)}</small></div>`; }
-}
-// Print: every page drawn as an A4 picture, then the phone's own print screen (AirPrint / Android printing / Save as PDF).
-// The pages stay ready until the report is closed – iPhone builds its print preview after window.print() has returned.
-let PRINT_URLS = [];
-function clearPrintBox() { $('#printbox')?.remove(); PRINT_URLS.forEach((u) => URL.revokeObjectURL(u)); PRINT_URLS = []; }
-async function printPages(doc, boxId) {
-  const box = document.createElement('div'); box.id = boxId;
-  for (let i = 1; i <= doc.numPages; i++) {
-    const page = await doc.getPage(i), vp0 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: 1240 / vp0.width }); // ~150 dpi A4
-    const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
-    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
-    await page.render({ canvasContext: g, viewport: vp }).promise;
-    const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.9)); const u = URL.createObjectURL(blob); PRINT_URLS.push(u);
-    const sh = document.createElement('div'); sh.className = 'psheet'; const im = new Image(); im.src = u; sh.appendChild(im); box.appendChild(sh);
-    c.width = c.height = 0;
-  }
-  document.body.appendChild(box);
-  await Promise.all([...box.querySelectorAll('img')].map((im) => im.decode().catch(() => {})));
-  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-  return box;
-}
-async function printPdf() {
-  if (!pdfDoc) return;
-  const b = $('#pprint'); if (b) b.disabled = true;
-  try {
-    if (!$('#printbox')) { toast('Preparing to print…'); clearPrintBox(); await printPages(pdfDoc, 'printbox'); }
-    if (typeof window.print !== 'function') throw new Error('no print');
-    window.print();
-  } catch (e) { // very old phones: print from the share sheet (it has a Print option)
-    const f = new File([PDF_BYTES], `${PDF_TITLE}.pdf`, { type: 'application/pdf' });
-    if (navigator.canShare && navigator.canShare({ files: [f] })) { toast('Choose "Print" in the share options'); navigator.share({ files: [f], title: PDF_TITLE }).catch(() => {}); }
-    else toast('Printing is not available on this phone – use Download, then print the PDF');
-  } finally { if (b) b.disabled = false; }
-}
-
-// ---------------------------------------------------------------- v9.3.2: Closure Report PDF made on the phone (no Master PC needed)
-// Same design as the Master's final report: client header, FINAL REPORT pill, then every file in a card –
-// print file and completion photo side by side (same size, big), details in three columns, two files per page.
-// Saved in Google Drive › PrintFlow › Final Reports › <Event> › Final Reports; the Master later replaces it with its own copy (same file).
-const CLOSURE_MEM = {};
-function openClosurePdf(key, startDay) {
-  const e = (FEED.past || []).find((x) => x.key === key && x.startDay === startDay); if (!e) { toast('This event is not in your finished events.'); return; }
-  return openPdfWith(`${e.client} – Closure Report`, (prog) => closureBytes(e, prog));
-}
-async function closureBytes(e, prog = () => {}) {
-  if (e.closureId) { try { return await pdfBytes(e.closureId, e.repAt || e.doneAt); } catch { /* not readable yet -> make it here */ } }
-  const k = e.key + '|' + e.startDay;
-  if (!CLOSURE_MEM[k]) CLOSURE_MEM[k] = buildClosurePdf(e, prog).then((b) => { saveClosure(e, b); return b; }).catch((x) => { delete CLOSURE_MEM[k]; throw x; });
-  return CLOSURE_MEM[k];
-}
-async function saveClosure(e, bytes) { // into the event's Drive folder (only the first copy is kept)
-  try {
-    let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-    const r = await call('closure_upload', { key: e.key, startDay: e.startDay, data: btoa(bin) });
-    if (r.id) { e.closureId = r.id; e.repAt = r.at || e.repAt; if (!r.existed) toast('Closure Report saved in Google Drive ✓'); }
-  } catch { /* the next phone (or the Master) saves it */ }
-}
-let JSPDF = null;
-async function loadJsPdf() {
-  if (JSPDF) return JSPDF;
-  if (!window.jspdf) await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = './vendor/jspdf.umd.min.js'; sc.onload = res; sc.onerror = () => rej(new Error('Report maker could not load – check the internet')); document.head.appendChild(sc); });
-  JSPDF = window.jspdf.jsPDF; return JSPDF;
-}
-const ptx = (t) => String(t ?? '').replace(/[–—]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/…/g, '...').replace(/₹/g, 'Rs.').replace(/[^\x00-\xff]/g, '');
-function jpegOf(src, max = 1000, bg = '#fff') { // any picture -> {data (JPEG), w, h}, at most max px
-  return new Promise((res) => {
-    if (!src) return res(null);
-    const im = new Image(); im.crossOrigin = 'anonymous';
-    im.onload = () => { const sc = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)); const w = Math.max(1, Math.round(im.naturalWidth * sc)), h = Math.max(1, Math.round(im.naturalHeight * sc)); const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, w, h); g.drawImage(im, 0, 0, w, h); try { res({ data: c.toDataURL('image/jpeg', 0.82), w, h }); } catch { res(null); } };
-    im.onerror = () => res(null); im.src = src;
-  });
-}
-async function buildClosurePdf(e, prog) {
-  const JsPDF = await loadJsPdf();
-  const items = (e.items || []).filter((x) => x.status !== 'deleted').slice().sort((a, b) => String(a.at).localeCompare(String(b.at)));
-  // pictures: print file (from the file list) + the clicked photo (full size from Drive, made lighter here)
-  const pics = {}, photos = {};
-  let n = 0;
-  for (const it of items) {
-    n++; prog(`Preparing Closure Report… file ${n} of ${items.length}`);
-    pics[it.id] = await jpegOf(await getThumb(it.id), 1000);
-    const p = goodPhotos(it.st).slice(-1)[0];
-    if (p) { let src = null; try { const r = await call('photo_full', { pid: p.pid }); src = 'data:image/jpeg;base64,' + r.data; } catch { src = PHOTO[p.pid] || null; } photos[it.id] = { ...(await jpegOf(src, 1000) || {}), by: p.by, at: p.at }; }
-  }
-  prog('Making the PDF…');
-  let logo = null; try { logo = await jpegOf(logoSrc(), 500, '#e9eef5'); } catch {}
-  const doc = new JsPDF({ unit: 'pt', format: 'a4', compress: true });
-  const PW = 595.28, PHT = 841.89, L = 24, W = PW - 48, TOP = 26, BOTTOM = PHT - 40;
-  const NAVY = '#15233b', TEAL = '#0f7f8a', GREY = '#5f6b7a', DARK = '#3b4656', LINE = '#d5dde6', BG = '#f4f6fa', PANEL = '#e9eef5', IMGBG = '#eef2f5';
-  const fill = (c) => doc.setFillColor(c), col = (c) => doc.setTextColor(c);
-  const font = (b, z) => { doc.setFont('helvetica', b ? 'bold' : 'normal'); doc.setFontSize(z); };
-  // text with its TOP at y (like the Master's PDF); returns the y under it
-  const T = (t, x, y, o = {}) => {
-    font(o.b, o.z || 9); col(o.c || DARK); if (o.cs) doc.setCharSpace(o.cs);
-    let lines = o.w ? doc.splitTextToSize(ptx(t), o.w) : [ptx(t)];
-    if (o.one && lines.length > 1) { let l = lines[0]; while (l.length > 1 && doc.getTextWidth(l + '...') > o.w) l = l.slice(0, -1); lines = [l + '...']; }
-    const lh = (o.z || 9) * 1.18;
-    lines.forEach((l, i) => doc.text(l, o.align === 'center' ? x + (o.w || 0) / 2 : o.align === 'right' ? x + (o.w || 0) : x, y + (o.z || 9) * 0.8 + i * lh, { align: o.align || 'left' }));
-    if (o.cs) doc.setCharSpace(0);
-    return y + lines.length * lh;
-  };
-  const H = (t, w, z, b) => { font(b, z); return doc.splitTextToSize(ptx(t), w).length * z * 1.18; };
-  const page = (continued) => {
-    if (doc.getNumberOfPages() > 1 || page.used) doc.addPage(); page.used = true;
-    fill(BG); doc.rect(0, 0, PW, PHT, 'F'); fill('#ffffff'); doc.roundedRect(14, 14, PW - 28, PHT - 50, 10, 10, 'F');
-    if (continued) { T('FILE SHARED FOR PRINT / CONTINUED', L + 4, TOP + 2, { b: 1, z: 11, c: NAVY, cs: 0.3 }); return TOP + 22; }
-    return TOP;
-  };
-  const when = (iso) => { if (!iso) return ''; const d = new Date(iso); return `${d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })} · ${d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}`; };
-  const shortWhen = (iso) => iso ? new Date(iso).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true }) : '';
-  // ---- header
-  let y = page(false);
-  const vendors = [...new Set(items.map((x) => x.vendor).filter(Boolean))].map((v) => v.toUpperCase()).join(', ');
-  const team = (e.coordinators || []).join(', ') || [...new Set(items.map((x) => x.coord).filter(Boolean))].join(', ');
-  const RIGHT_W = 185, leftW = W - RIGHT_W - 40, hx = L + 26, LBLW = 118;
-  const teamH = H(team, leftW - LBLW, 10) > 13 ? 13 : 0, hh = 112 + teamH;
-  fill(PANEL); doc.roundedRect(L + 2, TOP - 4, W - 4, hh, 9, 9, 'F'); fill(TEAL); doc.rect(L + 2, TOP - 4, 5, hh, 'F');
-  T('CLIENT', hx, TOP + 12, { b: 1, z: 8.5, c: TEAL, cs: 1 });
-  const cname = String(e.client || '').toUpperCase(), cfs = cname.length > 30 ? 17 : cname.length > 22 ? 21 : 25;
-  T(cname, hx, TOP + 24, { b: 1, z: cfs, c: NAVY, w: leftW, one: 1 });
-  let iy = TOP + hh - 12 - 2 * 17 - teamH;
-  T('Printing at', hx, iy, { b: 1, z: 10, c: NAVY }); T(vendors || '-', hx + LBLW, iy, { z: 10, c: DARK, w: leftW - LBLW, one: 1 }); iy += 17;
-  T('Event Handling By', hx, iy, { b: 1, z: 10, c: NAVY }); T(team || '-', hx + LBLW, iy, { z: 10, c: DARK, w: leftW - LBLW });
-  const rx = PW - L - RIGHT_W - 8;
-  if (logo) { const sc = Math.min((RIGHT_W - 20) / logo.w, 58 / logo.h); const lw = logo.w * sc, lh = logo.h * sc; doc.addImage(logo.data, 'JPEG', rx + 10 + (RIGHT_W - 20 - lw) / 2, TOP + 6 + (58 - lh) / 2, lw, lh); }
-  const period = `${dmy(e.startDay)}${e.endDay && e.endDay !== e.startDay ? ' – ' + dmy(e.endDay) : ''}`.toUpperCase();
-  T(period, rx, TOP + 68, { b: 1, z: 10, c: NAVY, w: RIGHT_W, align: 'center' });
-  fill('#067647'); doc.roundedRect(rx + (RIGHT_W - 84) / 2, TOP + 82, 84, 14, 7, 7, 'F');
-  T('FINAL REPORT', rx + (RIGHT_W - 84) / 2, TOP + 85.5, { b: 1, z: 7.2, c: '#ffffff', w: 84, align: 'center', cs: 0.6 });
-  T(`Done by ${e.doneBy || ''} · ${shortWhen(e.doneAt)}`, rx - 10, TOP + 99, { z: 7.6, c: GREY, w: RIGHT_W + 20, align: 'center', one: 1 });
-  y = TOP + hh + 8;
-  // ---- KPI boxes
-  const sq = items.reduce((a, x) => a + (x.sqft || 0), 0), two = (v) => String(v).padStart(2, '0');
-  const kp = [[two(items.length), 'FILES SHARED'], ['01', 'CLIENT'], [sq.toLocaleString('en-IN'), 'TOTAL SQ. FT. (AS REPORTED)']];
-  const kw = (W - 4 - 12) / 3;
-  kp.forEach(([a, b], i) => { const kx = L + 2 + i * (kw + 6); fill('#f5f9fc'); doc.setDrawColor(LINE); doc.setLineWidth(0.7); doc.rect(kx, y, kw, 54, 'FD'); fill(TEAL); doc.rect(kx, y, kw, 2, 'F'); T(a, kx, y + 9, { b: 1, z: 21, c: TEAL, w: kw, align: 'center' }); T(b, kx, y + 35, { b: 1, z: 7.8, c: GREY, w: kw, align: 'center', cs: 0.4 }); });
-  y += 64;
-  T('FILE SHARED FOR PRINT', L + 4, y, { b: 1, z: 11, c: NAVY, cs: 0.3 }); y += 18;
-  // ---- one card per file
-  const STC = { done: ['DONE', '#067647', '#ecfdf3'], approved: ['APPROVED', '#067647', '#ecfdf3'], submitted: ['SUBMITTED FOR APPROVAL', '#6941c6', '#f4ebff'], pending: ['PENDING', '#b54708', '#fffaeb'], progress: ['IN PROGRESS', '#175cd3', '#eff8ff'], rework: ['REWORK REQUIRED', '#b42318', '#fef3f2'] };
-  const PAD = 10, GAP = 10, pw = (W - PAD * 2 - GAP) / 2, LBW = 64, FZ = 8.4, CG = 12, colW = (W - PAD * 2 - CG * 2) / 3;
-  const slot = (BOTTOM - (TOP + 22) - 8) / 2 - 8;
-  const kvH = (list) => list.reduce((a, [, v]) => a + Math.max(FZ + 2, H(v, colW - LBW, FZ, 1)) + 3.8, 0);
-  items.forEach((it, idx) => {
-    const st = it.st, ph = photos[it.id], pic = pics[it.id];
-    const specs = [it.material ? ['Material', it.material] : null, it.size ? ['Size', it.size] : null, it.qty ? ['Quantity', String(it.qty)] : null, it.sqft ? ['Sq. ft.', String(it.sqft)] : null, ['Printing at', String(it.vendor || '').toUpperCase()], ['Shared', when(it.at)], it.by ? ['Shared by', it.by] : null,
-      st?.by ? ['Marked by', `${st.by}${st.at ? ' · ' + shortWhen(st.at) : ''}`] : null, st?.s === 'pending' && st.note ? ['Reason', st.note] : null, st?.s === 'rework' && st.rv?.note ? ['Remark', st.rv.note] : null, st?.rv?.ok && st.rv.by ? ['Approved by', st.rv.by] : null].filter(Boolean);
-    const per = Math.ceil(specs.length / 3), cols = [0, 1, 2].map((i) => specs.slice(i * per, (i + 1) * per));
-    const nameH = H(it.file || '', W - PAD * 2, 8.2, 1);
-    const textH = 22 + nameH + 10 + 12 + 14 + 14 + Math.max(...cols.map(kvH)) + 4 + PAD;
-    const PH = Math.max(168, Math.min(240, Math.floor(slot - textH))), cardH = textH + PH;
-    if (y + cardH > BOTTOM) y = page(true);
-    const top = y, x0 = L + PAD;
-    doc.setDrawColor(LINE); doc.setLineWidth(0.7); doc.roundedRect(L, top, W, cardH, 6, 6, 'S');
-    const [sl, sc, sb] = st ? (STC[st.s] || [String(st.s).toUpperCase(), GREY, '#f2f4f7']) : ['NOT MARKED', GREY, '#f2f4f7'];
-    font(1, 7.4); doc.setCharSpace(0.4); const sw = doc.getTextWidth(sl) + 16; doc.setCharSpace(0);
-    fill(sb); doc.roundedRect(L + W - PAD - sw, top + 9, sw, 15, 7.5, 7.5, 'F');
-    T(sl, L + W - PAD - sw, top + 13, { b: 1, z: 7.4, c: sc, w: sw, align: 'center', cs: 0.4 });
-    T(`FILE ${two(it.no || idx + 1)} · ${String(it.product || '').toUpperCase()}`, x0, top + 10, { b: 1, z: 11.5, c: NAVY, w: W - PAD * 2 - sw - 10, one: 1 });
-    T(it.file || '', x0, top + 26, { b: 1, z: 8.2, c: DARK, w: W - PAD * 2 });
-    const py = top + 22 + nameH + 10;
-    T('PRINT FILE', x0, py, { b: 1, z: 7.4, c: GREY, cs: 0.8 });
-    T(`COMPLETION PHOTO${ph?.by ? '  ·  ' + String(ph.by).toUpperCase() : ''}`, x0 + pw + GAP, py, { b: 1, z: 7.4, c: GREY, cs: 0.8, w: pw, one: 1 });
-    const panel = (x, im, empty) => {
-      fill(IMGBG); doc.roundedRect(x, py + 12, pw, PH, 5, 5, 'F');
-      if (im && im.data) { const k2 = Math.min((pw - 12) / im.w, (PH - 12) / im.h), iw = im.w * k2, ih = im.h * k2; doc.addImage(im.data, 'JPEG', x + (pw - iw) / 2, py + 12 + (PH - ih) / 2, iw, ih); }
-      else T(empty, x, py + 12 + PH / 2 - 5, { b: 1, z: 9, c: '#98a2b3', w: pw, align: 'center' });
-    };
-    panel(x0, pic, `${(String(it.file || '').split('.').pop() || 'file').toUpperCase()} - no preview`);
-    panel(x0 + pw + GAP, ph, st?.s === 'pending' ? 'Pending - no photo yet' : 'No completion photo');
-    if (ph?.at) T(shortWhen(ph.at), x0 + pw + GAP, py + 12 + PH + 3, { z: 7, c: GREY, w: pw, align: 'right' });
-    const sy = py + 12 + PH + 14;
-    T('SPECIFICATIONS', x0, sy, { b: 1, z: 7.8, c: GREY, cs: 0.8 });
-    cols.forEach((c, i) => { let yy = sy + 14; const cx = x0 + i * (colW + CG); c.forEach(([k, v]) => { T(k, cx, yy, { z: FZ, c: GREY, w: LBW - 4, one: 1 }); const ny = T(v, cx + LBW, yy, { b: 1, z: FZ, c: DARK, w: colW - LBW }); yy = Math.max(ny, yy + FZ + 2) + 3.8; }); });
-    y = top + cardH + 8;
-  });
-  // ---- footer on every page
-  const pages = doc.getNumberOfPages();
-  for (let i = 1; i <= pages; i++) { doc.setPage(i); T(`PRINTFLOW · ${String(FEED.company || '').toUpperCase()}`, L + 2, PHT - 29, { b: 1, z: 7.8, c: NAVY, cs: 0.3 }); T(`PAGE ${i}`, PW - L - 62, PHT - 29, { b: 1, z: 7.8, c: NAVY, w: 60, align: 'right', cs: 0.3 }); }
-  doc.setProperties({ title: `${e.client} - Closure Report`, author: FEED.company || 'PrintFlow' });
-  return new Uint8Array(doc.output('arraybuffer'));
 }
 async function drawPages() {
   const box = $('#pages'); if (!box || !pdfDoc) return;
@@ -1402,7 +1127,7 @@ async function drawPages() {
   box.onscroll = upd; upd();
 }
 function zoomBy(d) { zoom = Math.min(3, Math.max(1, +(zoom + d * 0.5).toFixed(2))); drawPages(); }
-function closePdf() { clearPrintBox(); $('.pdfv')?.remove(); pdfObs?.disconnect(); pdfDoc?.destroy?.(); pdfDoc = null; }
+function closePdf() { $('.pdfv')?.remove(); pdfObs?.disconnect(); pdfDoc?.destroy?.(); pdfDoc = null; }
 
 // ---------------------------------------------------------------- notifications (push)
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -1472,12 +1197,12 @@ async function installApp() { if (!deferredInstall) return; deferredInstall.prom
     });
     navigator.serviceWorker.addEventListener('message', (e) => {
       if (e.data?.type === 'push') { pop(e.data.title, e.data.body); refresh(); }
-      if (e.data?.type === 'open') { refresh(); const h = String(e.data.url || '').split('#')[1]; go(h && FEED && tabsFor().some(([k]) => k === h) ? h : 'updates'); }
+      if (e.data?.type === 'open') { refresh(); go('updates'); }
     });
   }
   try { await loadCfg(); } catch (e) { $('#app').innerHTML = `<div class="login"><h1>Print<span>Flow</span></h1><p>${esc(e.message)}</p></div>`; return; }
   if (!S) return loginView();
-  const h = location.hash.slice(1); if (['today', 'events', 'updates', 'me', 'appr', 'dash', 'activity', 'reports'].includes(h)) tab = h; // render() falls back if this person has no such tab
+  const h = location.hash.slice(1); if (['today', 'events', 'updates', 'me'].includes(h)) tab = h;
   await loadSavedThumbs().catch(() => {});
   await loadSavedPhotos().catch(() => {});
   QUEUE = await qAll(); overlayQueue();
