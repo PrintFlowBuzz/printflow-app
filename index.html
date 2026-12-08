@@ -269,8 +269,10 @@ nav.tabs.six button{font-size:10.5px;letter-spacing:-.15px}nav.tabs.six button s
 .pdfv .ld{color:#cbd5e1;text-align:center;margin-top:30vh}
 .bar-prog{height:3px;background:#374151;border-radius:2px;width:160px;margin:12px auto;overflow:hidden}.bar-prog i{display:block;height:100%;width:40%;background:#38bdf8;animation:prog 1.1s ease-in-out infinite}
 /* popup banner */
-.pop{position:fixed;top:calc(10px + var(--safe-t));left:50%;transform:translate(-50%,-140%);width:calc(100% - 24px);max-width:536px;z-index:80;background:#0f172a;color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 14px 36px rgba(0,0,0,.35);transition:transform .35s cubic-bezier(.2,1.2,.4,1)}
-.pop.show{transform:translate(-50%,0)}
+.pop{position:fixed;top:calc(10px + var(--safe-t));left:50%;transform:translate(-50%,calc(-100% - 40px - var(--safe-t)));visibility:hidden;opacity:0;touch-action:none;width:calc(100% - 24px);max-width:536px;z-index:80;background:#0f172a;color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 14px 36px rgba(0,0,0,.35);transition:transform .35s cubic-bezier(.2,1.2,.4,1),opacity .25s,visibility 0s linear .35s}
+.pop.show{transform:translate(-50%,0);visibility:visible;opacity:1;transition:transform .35s cubic-bezier(.2,1.2,.4,1),opacity .2s,visibility 0s}
+.pop.drag{transition:none}
+.pop .pop-x{margin-left:auto;flex:none;width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#cbd5e1;font-size:16px;line-height:28px;padding:0}
 .pop img{width:36px;height:36px;border-radius:10px;background:#fff}
 .pop b{display:block;font-size:14px}.pop small{color:#cbd5e1;font-size:12.5px;display:block;white-space:pre-line;max-height:52px;overflow:hidden}
 .toast{position:fixed;bottom:calc(90px + var(--safe-b));left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;border-radius:12px;padding:10px 16px;font-size:13.5px;z-index:90;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%}
@@ -344,7 +346,7 @@ nav.tabs{bottom:0;top:auto}
 </head>
 <body>
 <div id="app"></div>
-<div class="pop" id="pop" onclick="hidePop();go('updates')"><img src="icons/icon-192.png" alt=""><div style="min-width:0"><b id="pop-t"></b><small id="pop-b"></small></div></div>
+<div class="pop" id="pop" role="status"><img src="icons/icon-192.png" alt=""><div style="min-width:0"><b id="pop-t"></b><small id="pop-b"></small></div><button class="pop-x" aria-label="Close" onclick="event.stopPropagation();hidePop()">&times;</button></div>
 <div class="toast" id="toast"></div>
 <script>
 // ---------------------------------------------------------------- basics
@@ -394,7 +396,22 @@ const I = {
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); }
 let popT = null;
 function pop(title, body) { $('#pop-t').textContent = title; $('#pop-b').textContent = body || ''; $('#pop').classList.add('show'); clearTimeout(popT); popT = setTimeout(hidePop, 5200); if (navigator.vibrate) navigator.vibrate(30); }
-function hidePop() { $('#pop').classList.remove('show'); }
+function hidePop() { const p = $('#pop'); clearTimeout(popT); p.classList.remove('show', 'drag'); p.style.transform = ''; p.style.opacity = ''; }
+// swipe the banner up or sideways to close it (like a normal phone notification); a tap opens Updates
+(function popSwipe() {
+  const p = document.getElementById('pop'); if (!p) return;
+  let x0 = 0, y0 = 0, dx = 0, dy = 0, on = false;
+  p.addEventListener('touchstart', (e) => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = dy = 0; on = true; clearTimeout(popT); p.classList.add('drag'); }, { passive: true });
+  p.addEventListener('touchmove', (e) => { if (!on) return; const t = e.touches[0]; dx = t.clientX - x0; dy = Math.min(0, t.clientY - y0); const side = Math.abs(dx) > Math.abs(dy); p.style.transform = side ? `translate(calc(-50% + ${dx}px),0)` : `translate(-50%,${dy}px)`; p.style.opacity = String(Math.max(0.2, 1 - (side ? Math.abs(dx) / 260 : -dy / 120))); }, { passive: true });
+  p.addEventListener('touchend', () => {
+    if (!on) return; on = false; p.classList.remove('drag');
+    if (Math.abs(dx) > 70 || dy < -30) return hidePop();
+    p.style.transform = ''; p.style.opacity = '';
+    if (Math.abs(dx) < 8 && dy > -8) { hidePop(); go('updates'); return; }
+    popT = setTimeout(hidePop, 5200);
+  });
+  p.addEventListener('click', (e) => { if (e.target.closest('.pop-x')) return; if (!('ontouchstart' in window)) { hidePop(); go('updates'); } });
+})();
 
 // ---------------------------------------------------------------- API (Google connector of the Master)
 let CFG = null, S = LS.get('session', null), FEED = LS.get('feed', null), tab = 'today', busy = false;
@@ -690,7 +707,7 @@ function vMe() {
       <div class="row">${I.db}<div class="m"><b>Saved on this phone</b><small>${hist} update(s) · kept ${KEEP_DAYS} days, then removed automatically</small></div><button class="btn sm ghost" onclick="clearData()">Clear</button></div>
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.11</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.12</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -879,7 +896,7 @@ async function runQueue() {
       try {
         let r;
         if (op.kind === 'photo') {
-          r = await call('photo_upload', { id: op.id, cid: op.cid, data: op.data, thumb: op.thumb, w: op.w, h: op.h });
+          r = await call('photo_upload', { id: op.id, cid: op.cid, data: op.data, thumb: op.thumb, w: op.w, h: op.h, ...(op.done ? { done: 1 } : {}) });
           if (r.pid && op.thumbUrl !== undefined) await savePhotoThumb(r.pid, op.thumb);
         } else if (op.kind === 'status') r = await call('file_status', { id: op.id, s: op.s, note: op.note || '' });
         else if (op.kind === 'review') r = await call('review', { id: op.id, ok: op.ok, note: op.note || '' });
@@ -889,6 +906,7 @@ async function runQueue() {
         await qDel(op.qid); qFail = 0;
       } catch (e) {
         if (/internet|busy|Failed to fetch|NetworkError/i.test(e.message)) { qFail++; break; } // offline -> try again later
+        if (op.kind === 'status' && /photo first/i.test(e.message) && QUEUE.some((q) => q.kind === 'photo' && q.id === op.id && q.qid !== op.qid)) break; // its photo is still uploading -> try again after it
         await qDel(op.qid); // refused by the server (e.g. needs a photo) -> show why
         pop(op.kind === 'photo' ? 'Photo upload failed' : 'Could not save', e.message);
       }
@@ -1009,9 +1027,9 @@ async function camSubmit() {
   if (CAM.shots.length < CAM.need) { toast(`Take all ${CAM.need} photos first (${CAM.shots.length} done)`); return; }
   const { id, shots } = CAM;
   closeCamera(true);
-  for (const x of shots) { PHOTO['local:' + x.cid] = x.url; await enqueue({ kind: 'photo', id, cid: x.cid, data: x.data, thumb: x.thumb, w: x.w, h: x.h, thumbUrl: null }); }
-  const st = findItem(id)?.st;
-  if (!st || !FIN[st.s]) await enqueue({ kind: 'status', id, s: 'done' });
+  const st = findItem(id)?.st, wantDone = !st || !FIN[st.s];
+  for (let i = 0; i < shots.length; i++) { const x = shots[i]; PHOTO['local:' + x.cid] = x.url; await enqueue({ kind: 'photo', id, cid: x.cid, data: x.data, thumb: x.thumb, w: x.w, h: x.h, thumbUrl: null, done: wantDone && i === shots.length - 1 }); }
+  if (wantDone) await enqueue({ kind: 'status', id, s: 'done' }); // (connector v19 already marks it done with the last photo; this is for older connectors)
   toast(navigator.onLine ? `Done – ${shots.length > 1 ? shots.length + ' photos are' : 'photo is'} uploading` : 'Saved – will upload when online');
 }
 function closeCamera(silent) { if (CAM?.stream) CAM.stream.getTracks().forEach((t) => t.stop()); CAM = null; $('#cam')?.remove(); }
