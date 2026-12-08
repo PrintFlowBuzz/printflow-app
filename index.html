@@ -707,7 +707,7 @@ function vMe() {
       <div class="row">${I.db}<div class="m"><b>Saved on this phone</b><small>${hist} update(s) · kept ${KEEP_DAYS} days, then removed automatically</small></div><button class="btn sm ghost" onclick="clearData()">Clear</button></div>
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.12</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.13</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }

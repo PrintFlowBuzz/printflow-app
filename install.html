@@ -44,10 +44,18 @@ h1{margin:14px 0 4px;font-size:24px}h1 span{color:#0ea5e9}
   var go = document.getElementById('go');
   if (!id) { go.disabled = true; go.style.opacity = .5; document.querySelector('.co').innerHTML += '<br><span class="bad">This install link is not complete – ask the Admin for a new one.</span>'; return; }
   if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) document.getElementById('ph').style.display = 'block';
-  var url = 'https://drive.google.com/uc?export=download&id=' + id;
-  var line = 'powershell -NoProfile -ExecutionPolicy Bypass -Command "irm \'' + url + '\' | iex"';
+  var url = 'https://drive.usercontent.google.com/download?id=' + id + '&export=download';
+  // (same as the Master's WhatsApp text) downloads the setup to TEMP and runs it; any problem stays on screen
+  var line = 'powershell -ep Bypass -c "[Net.ServicePointManager]::SecurityProtocol=3072;$f=$env:TEMP+\'\\pf.ps1\';try{iwr -useb \'' + url + '\' -OutFile $f;& $f}catch{echo $_;pause}"';
   go.onclick = function () {
-    var cmd = '@echo off\r\ntitle PrintFlow Setup\r\necho Installing PrintFlow - please wait...\r\n' + line + '\r\n';
+    var cmd = ['@echo off', 'title PrintFlow Setup', 'echo.', 'echo   Getting PrintFlow setup - please wait...', 'echo.',
+      'powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol=3072; try { Invoke-WebRequest -UseBasicParsing \'' + url + '\' -OutFile ($env:TEMP + \'\\pf-setup.ps1\') } catch { Write-Host (\'  Download failed: \' + $_.Exception.Message) -ForegroundColor Red; exit 1 }"',
+      'if errorlevel 1 goto fail',
+      'findstr /b /c:"$ErrorActionPreference" "%TEMP%\\pf-setup.ps1" >nul || goto expired',
+      'powershell -NoProfile -ExecutionPolicy Bypass -File "%TEMP%\\pf-setup.ps1"',
+      'exit /b 0',
+      ':expired', 'echo   This install link has expired or was removed. Ask the Admin to send a new one.',
+      ':fail', 'echo.', 'echo   Setup could not finish. Take a photo of this window and send it to the Admin.', 'pause', ''].join('\r\n');
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([cmd], { type: 'application/octet-stream' }));
     a.download = 'Install PrintFlow.cmd';
