@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1f3a">
+<meta name="theme-color" content="#f3f6fb">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
 <title>PrintFlow</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -60,7 +60,7 @@ input{font:inherit}
 .small-note{color:#94a3b8;font-size:12.5px;text-align:center;margin-top:18px}
 .pill-on{font-size:12px;font-weight:800;color:#047857;background:#ecfdf5;border-radius:8px;padding:4px 10px}
 /* ---------- app shell ---------- */
-.top{position:sticky;top:0;z-index:20;background:rgba(243,246,251,.88);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);padding:calc(10px + var(--safe-t)) 18px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid transparent;transition:border-color .2s}
+.top{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(10px + var(--safe-t)) 18px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid transparent;transition:border-color .2s}
 .top.sc{border-bottom-color:var(--line)}
 .top img{width:30px;height:30px;border-radius:8px}
 .top .tt{flex:1;min-width:0}.top .tt b{display:block;font-size:17px;letter-spacing:-.2px}.top .tt small{color:var(--mut);font-size:12px}
@@ -112,6 +112,8 @@ nav.tabs.six button{font-size:10.5px;letter-spacing:-.15px}nav.tabs.six button s
 .frc{display:flex;gap:12px;align-items:center;cursor:pointer}.frc:active{transform:scale(.99)}
 .frc .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none;background:#ecfdf3;color:#067647}.frc .ic svg{width:22px;height:22px}
 .frc .m{flex:1;min-width:0}.frc .k{font-size:10.5px;font-weight:800;letter-spacing:.6px;color:#067647;white-space:nowrap}.frc .nw{font-size:10px;font-weight:800;color:#fff;background:#f04438;border-radius:8px;padding:2px 6px;margin-left:6px}
+.frd{display:flex;align-items:center;gap:8px;margin:16px 4px 8px;font-size:12.5px;font-weight:800;letter-spacing:.3px;color:var(--mut);text-transform:uppercase}.frd span{font-size:11px;font-weight:800;color:#475467;background:#e9eef5;border-radius:10px;min-width:20px;height:20px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}.frd:first-of-type{margin-top:4px}
+.frc .m .s span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .frc .m b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}.frc .m .s{font-size:12.5px;color:var(--mut);margin-top:2px;line-height:1.4}
 .btn.sm svg{width:16px;height:16px}
 .done-btn{margin-top:18px;background:linear-gradient(135deg,#12b76a,#067647);box-shadow:0 8px 20px rgba(6,118,71,.28)}
@@ -159,7 +161,7 @@ nav.tabs.six button{font-size:10.5px;letter-spacing:-.15px}nav.tabs.six button s
 .cam{position:fixed;inset:0;z-index:80;background:#000;display:flex;flex-direction:column;color:#fff}
 .cam video,.cam .pv{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
 .cam .pv{display:flex;align-items:center;justify-content:center}.cam .pv img{max-width:100%;max-height:100%}
-.cam .ct{display:flex;align-items:center;gap:10px;padding:12px 16px;font-weight:700}
+.cam .ct{display:flex;align-items:center;gap:10px;padding:calc(12px + var(--safe-t)) 16px 12px;font-weight:700}
 .cam .ct button{color:#fff;background:rgba(255,255,255,.14);border-radius:10px;padding:7px 12px;font-weight:700}
 .cam .cb{display:flex;align-items:center;justify-content:space-around;padding:16px 12px calc(18px + env(safe-area-inset-bottom))}
 .cam .shut{width:70px;height:70px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.25)}
@@ -325,6 +327,19 @@ html,body{height:auto;min-height:100%}
 #app{min-height:100vh;min-height:100dvh}
 main{min-height:calc(100vh - 60px);min-height:calc(100dvh - 60px);box-sizing:border-box}
 nav.tabs{bottom:0;top:auto}
+.cam .ct .cn{flex:none;font-size:12.5px;font-weight:800;background:#12b76a;color:#fff;border-radius:999px;padding:5px 10px;white-space:nowrap}
+.cam .hint{text-align:center;font-size:13px;font-weight:600;color:rgba(255,255,255,.85);padding:10px 12px 0}
+.cam .cb.three{justify-content:space-between;padding-left:24px;padding-right:24px}.cam .cb.three .lb{width:70px;min-width:70px}
+.cam .lt{width:46px;height:46px;border-radius:10px;object-fit:cover;border:2px solid #fff}
+.cam .strip{display:flex;gap:8px;padding:10px 12px 2px;overflow-x:auto;justify-content:safe center;scrollbar-width:none}
+.cam .strip .sl{position:relative;flex:none;width:54px;height:54px;border-radius:10px;padding:0;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);overflow:hidden}
+.cam .strip .sl img{width:100%;height:100%;object-fit:cover;display:block;border:0;border-radius:0}
+.cam .strip .sl.on{border-color:#12b76a;box-shadow:0 0 0 2px rgba(18,183,106,.35)}
+.cam .strip .sl.em{border-style:dashed}
+.cam .strip .sl i{position:absolute;left:3px;bottom:3px;font-style:normal;font-size:10.5px;font-weight:800;color:#fff;background:rgba(0,0,0,.55);border-radius:999px;min-width:17px;height:17px;display:grid;place-items:center;padding:0 4px;box-sizing:border-box}
+.cam .strip .sl.em i{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);background:none;font-size:15px;color:rgba(255,255,255,.7)}
+.cam .go small{display:block;font-size:11.5px;font-weight:700;opacity:.85;margin-top:1px}.cam .go.nx{background:#1d4ed8}
+.stb3 .d em{font-style:normal;font-size:11px;font-weight:800;background:rgba(255,255,255,.25);border-radius:999px;min-width:18px;height:18px;padding:0 5px;display:inline-grid;place-items:center;margin-left:5px;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -573,9 +588,9 @@ function stBtns(it) {
   const st = it.st, id = esc(it.id), ev = eventOf(it.id), who = (x) => esc(nice(x || ''));
   let h = '';
   if (st && st.s === 'approved') h = `<div class="fin">${I.check}<span>Approved by ${who(st.rv?.by || st.by)} · ${tm(st.rv?.at || st.at)}</span></div>`;
-  else if (st && FIN[st.s]) h = `<div class="fin ${st.s === 'submitted' ? 'sb' : ''}">${I.check}<span>${st.s === 'submitted' ? 'Submitted' : 'Done'} by ${who(st.by)} · ${tm(st.at)}</span>${st.s === 'submitted' && !isHead(ev) ? `<span class="r"><button onclick="event.stopPropagation();openCamera('${id}')">Add photo</button></span>` : ''}</div>`;
-  else if (st && st.s === 'rework') h = `<div class="rwbox" onclick="event.stopPropagation()"><b>Rework required</b> – ${who(st.rv?.by || st.by)}: ${esc(st.rv?.note || st.note)}<button class="btn" onclick="openCamera('${id}')">${I.cam} Retake photo &amp; submit again</button></div>`;
-  else h = `<div class="stb3" onclick="event.stopPropagation()"><button class="pr ${st?.s === 'progress' ? 'on' : ''}" onclick="setStatus('${id}','progress')">${I.upd} In Progress</button><button class="d" onclick="openCamera('${id}')">${I.cam} Done</button><button class="p ${st?.s === 'pending' ? 'on' : ''}" onclick="askPending('${id}')">${I.clock} Pending</button></div>${st?.s === 'pending' && st.note ? `<div class="pnote"><b>Reason:</b> ${esc(st.note)}</div>` : ''}`;
+  else if (st && FIN[st.s]) h = `<div class="fin ${st.s === 'submitted' ? 'sb' : ''}">${I.check}<span>${st.s === 'submitted' ? 'Submitted' : 'Done'} by ${who(st.by)} · ${tm(st.at)}</span>${st.s === 'submitted' && !isHead(ev) ? `<span class="r"><button onclick="event.stopPropagation();openCamera('${id}',1)">Add photo</button></span>` : ''}</div>`;
+  else if (st && st.s === 'rework') h = `<div class="rwbox" onclick="event.stopPropagation()"><b>Rework required</b> – ${who(st.rv?.by || st.by)}: ${esc(st.rv?.note || st.note)}<button class="btn" onclick="openCamera('${id}')">${I.cam} ${photosNeeded(it) > 1 ? `Retake ${photosNeeded(it)} photos` : 'Retake photo'} &amp; submit again</button></div>`;
+  else h = `<div class="stb3" onclick="event.stopPropagation()"><button class="pr ${st?.s === 'progress' ? 'on' : ''}" onclick="setStatus('${id}','progress')">${I.upd} In Progress</button><button class="d" onclick="openCamera('${id}')">${I.cam} Done${photosNeeded(it) > 1 ? `<em>${photosNeeded(it)}</em>` : ''}</button><button class="p ${st?.s === 'pending' ? 'on' : ''}" onclick="askPending('${id}')">${I.clock} Pending</button></div>${st?.s === 'pending' && st.note ? `<div class="pnote"><b>Reason:</b> ${esc(st.note)}</div>` : ''}`;
   if (st && st.s === 'submitted' && isHead(ev)) h += `<div class="rvb" onclick="event.stopPropagation()"><button class="btn ok" onclick="review('${id}',true)">${I.check} Approve</button><button class="btn no" onclick="askRework('${id}')">${I.upd} Send Back</button></div>`;
   return h;
 }
@@ -675,7 +690,7 @@ function vMe() {
       <div class="row">${I.db}<div class="m"><b>Saved on this phone</b><small>${hist} update(s) · kept ${KEEP_DAYS} days, then removed automatically</small></div><button class="btn sm ghost" onclick="clearData()">Clear</button></div>
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.7</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.11</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -900,15 +915,32 @@ async function shrink(src, max, q) { // src: ImageBitmap / video / img
   const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, w, h);
   const url = c.toDataURL('image/jpeg', q); return { b64: url.split(',')[1], url, w, h };
 }
+// v2.10: one photo for each piece – a file with Qty 3 needs 3 photos before it can be marked Done
+const qtyOf = (it) => Math.max(1, parseInt(String(it?.qty ?? '1').replace(/[^\d]/g, ''), 10) || 1);
+// v2.11: Qty up to 10 = a photo of every piece; above 10 = 70% of the Qty (rounded up), never fewer than 10
+const photosNeeded = (it) => { const q = qtyOf(it); return q <= 10 ? q : Math.max(10, Math.ceil(q * 0.7)); };
 async function addShot(src) {
   const full = await shrink(src, 1600, 0.82), th = await shrink(src, 360, 0.72);
-  CAM.shots = [{ cid: uid(), data: full.b64, thumb: th.b64, url: th.url, big: full.url, w: full.w, h: full.h, orig: full.url, rot: 0 }]; // v2.7: one photo per file
-  CAM.sel = 0; camReview();
+  const x = { cid: uid(), data: full.b64, thumb: th.b64, url: th.url, big: full.url, w: full.w, h: full.h, orig: full.url, rot: 0 };
+  if (CAM.retake != null && CAM.shots[CAM.retake]) { CAM.shots[CAM.retake] = x; CAM.sel = CAM.retake; }
+  else { CAM.shots.push(x); CAM.sel = CAM.shots.length - 1; }
+  CAM.retake = null; camReview();
 }
-async function openCamera(id) {
+function camNo() { return CAM.retake != null ? CAM.retake + 1 : Math.min(CAM.need, CAM.shots.length + 1); }
+function camHead(it, live) {
+  const n = CAM.need, k = live ? camNo() : CAM.sel + 1;
+  return `<div class="ct"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${it.no ? 'File ' + esc(it.no) + ' – ' : ''}${esc(it.product || 'Photo')}</span>${n > 1 ? `<span class="cn">Photo ${k} of ${n}</span>` : ''}<button onclick="window.history.back()">Close</button></div>`;
+}
+function camStrip() {
+  if (CAM.need < 2) return '';
+  const cells = []; for (let i = 0; i < CAM.need; i++) { const x = CAM.shots[i]; cells.push(x ? `<button class="sl ${i === CAM.sel ? 'on' : ''}" onclick="CAM.sel=${i};camReview()" aria-label="Photo ${i + 1}"><img src="${x.url}" alt=""><i>${i + 1}</i></button>` : `<button class="sl em" onclick="camNext()" aria-label="Take photo ${i + 1}"><i>${i + 1}</i></button>`); }
+  return `<div class="strip">${cells.join('')}</div>`;
+}
+function camNext() { if (!CAM) return; CAM.retake = null; if (CAM.shots.length >= CAM.need) return camReview(); camLive(); }
+async function openCamera(id, add) {
   const it = findItem(id); if (!it) return;
   closeCamera();
-  CAM = { id, shots: [], stream: null, sel: 0 };
+  CAM = { id, shots: [], stream: null, sel: 0, retake: null, need: add ? 1 : photosNeeded(it), qty: qtyOf(it) };
   const d = document.createElement('div'); d.className = 'cam'; d.id = 'cam';
   document.body.appendChild(d);
   try { window.history.pushState({ cam: 1 }, ''); } catch {}
@@ -917,10 +949,12 @@ async function openCamera(id) {
 async function camLive() {
   const d = $('#cam'); if (!d || !CAM) return;
   const it = findItem(CAM.id) || {};
-  d.innerHTML = `<div class="ct"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${it.no ? 'File ' + esc(it.no) + ' – ' : ''}${esc(it.product || '')}</span><button onclick="window.history.back()">Close</button></div>
+  const back = CAM.shots.length ? `<span class="lb" onclick="CAM.retake=null;camReview()"><img class="lt" src="${CAM.shots[CAM.shots.length - 1].url}" alt=""><span>${CAM.need > 1 ? CAM.shots.length + ' of ' + CAM.need : 'Back'}</span></span>` : '<span class="lb"></span>';
+  d.innerHTML = `${camHead(it, true)}
     <video id="camv" autoplay playsinline muted></video>
     <input type="file" id="camin" accept="image/*" capture="environment" hidden onchange="camNative(this)">
-    <div class="cb"><button class="shut" aria-label="Take photo" onclick="camShoot()"></button></div>`;
+    ${CAM.need > 1 ? `<div class="hint">${CAM.retake != null ? `Take photo ${CAM.retake + 1} again` : (CAM.qty > CAM.need ? `Qty ${CAM.qty} – take ${CAM.need} photos (70%)` : `Qty ${CAM.need} – take one photo of each piece`)}</div>` : ''}
+    <div class="cb three">${back}<button class="shut" aria-label="Take photo" onclick="camShoot()"></button><span class="lb"></span></div>`;
   if (CAM.native) return camNativeView();
   try {
     if (!CAM.stream) CAM.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false });
@@ -943,10 +977,13 @@ function camReview() {
   const d = $('#cam'); if (!d || !CAM || !CAM.shots.length) return camLive();
   const x = CAM.shots[CAM.sel] || CAM.shots[0];
   const it = findItem(CAM.id) || {};
-  d.innerHTML = `<div class="ct"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${it.no ? 'File ' + esc(it.no) + ' – ' : ''}${esc(it.product || 'Photo')}</span><button onclick="window.history.back()">Close</button></div>
+  const left = CAM.need - CAM.shots.length;
+  d.innerHTML = `${camHead(it, false)}
     <div class="pv"><img id="camimg" src="${x.big}" alt=""></div>
+    ${camStrip()}
     <div class="rot"><button onclick="camRotate(-1)" aria-label="Rotate left">${I.rotl}<span>Rotate left</span></button><button onclick="camRotate(1)" aria-label="Rotate right">${I.rotr}<span>Rotate right</span></button></div>
-    <div class="cb two"><span class="lb" onclick="camRetake()">${I.upd}<span>Retake</span></span><button class="go" onclick="camSubmit()">Submit Done</button></div>`;
+    <div class="cb two"><span class="lb" onclick="camRetake()">${I.upd}<span>Retake</span></span>${left > 0 ? `<button class="go nx" onclick="camNext()">Next photo <small>${CAM.shots.length + 1} of ${CAM.need}</small></button>` : `<button class="go" onclick="camSubmit()">Submit Done${CAM.need > 1 ? ` <small>${CAM.need} photos</small>` : ''}</button>`}</div>`;
+  if (CAM.need > 5) requestAnimationFrame(() => { const on = d.querySelector('.strip .sl.on'), st = d.querySelector('.strip'); if (on && st) st.scrollLeft = on.offsetLeft - st.clientWidth / 2 + on.clientWidth / 2; });
 }
 // v2.5: turn the photo before it is saved / uploaded (always from the original, so it stays sharp)
 let camTurning = false;
@@ -966,15 +1003,16 @@ async function camRotate(dir) {
   } catch { toast('Could not turn this photo'); }
   finally { camTurning = false; camReview(); }
 }
-function camRetake() { if (!CAM) return; CAM.shots.splice(CAM.sel, 1); CAM.sel = Math.max(0, CAM.sel - 1); camLive(); }
+function camRetake() { if (!CAM) return; CAM.retake = CAM.sel; camLive(); }
 async function camSubmit() {
   if (!CAM || !CAM.shots.length) return;
+  if (CAM.shots.length < CAM.need) { toast(`Take all ${CAM.need} photos first (${CAM.shots.length} done)`); return; }
   const { id, shots } = CAM;
   closeCamera(true);
   for (const x of shots) { PHOTO['local:' + x.cid] = x.url; await enqueue({ kind: 'photo', id, cid: x.cid, data: x.data, thumb: x.thumb, w: x.w, h: x.h, thumbUrl: null }); }
   const st = findItem(id)?.st;
   if (!st || !FIN[st.s]) await enqueue({ kind: 'status', id, s: 'done' });
-  toast(navigator.onLine ? 'Done – photo is uploading' : 'Saved – will upload when online');
+  toast(navigator.onLine ? `Done – ${shots.length > 1 ? shots.length + ' photos are' : 'photo is'} uploading` : 'Saved – will upload when online');
 }
 function closeCamera(silent) { if (CAM?.stream) CAM.stream.getTracks().forEach((t) => t.stop()); CAM = null; $('#cam')?.remove(); }
 
@@ -1119,12 +1157,22 @@ function actRow(a) {
   return `<div class="act" ${a.fid ? `onclick="openFile('${esc(a.fid)}')"` : ''}><div class="ic">${ic}</div><div class="m"><b>${esc(nice(a.by))}<span class="rolechip">${esc((ROLE_N[a.role] || a.role || '').toUpperCase())}</span></b>${esc(what)}${a.note && a.type !== 'photo' ? ` – “${esc(a.note)}”` : ''}<div class="s">${esc(a.file || '')}${a.client ? ' · ' + esc(a.client) : ''} · ${esc(dmy(a.at))} ${esc(tm(a.at))}</div></div></div>`;
 }
 // ---------------------------------------------------------------- v2.4: Reports tab (Final Reports of finished events)
-const finals = () => (FEED.past || []).filter((e) => e.finalId).sort((a, b) => String(b.finalAt || b.doneAt).localeCompare(String(a.finalAt || a.doneAt)));
+const finals = () => (FEED.past || []).filter((e) => e.finalId).sort((a, b) => String(b.doneAt || b.finalAt || '').localeCompare(String(a.doneAt || a.finalAt || '')) || String(a.client || '').localeCompare(String(b.client || ''))); // v2.10: by the day the event was done, newest first
 function newFinals() { if (!FEED?.reportsTab) return 0; let seen = LS.get('finSeen', null); if (!seen) { seen = new Date().toISOString(); LS.set('finSeen', seen); } return finals().filter((e) => String(e.finalAt || '') > seen).length; }
+function frGroups(list) { // Today / Yesterday / Fri, 05 Dec 2026
+  const key = (iso) => { const d = new Date(iso || 0); return isNaN(d) ? '' : d.toDateString(); };
+  const t = new Date(), y = new Date(Date.now() - 864e5), out = new Map();
+  for (const e of list) {
+    const k = key(e.doneAt || e.finalAt), d = new Date(e.doneAt || e.finalAt || 0);
+    const label = k === t.toDateString() ? 'Today' : k === y.toDateString() ? 'Yesterday' : isNaN(d) ? 'Earlier' : `${d.toLocaleDateString('en-IN', { weekday: 'short' })}, ${String(d.getDate()).padStart(2, '0')} ${d.toLocaleDateString('en-IN', { month: 'short' })} ${d.getFullYear()}`;
+    if (!out.has(label)) out.set(label, []); out.get(label).push(e);
+  }
+  return [...out.entries()];
+}
 function vReports() {
   const list = finals(), seen = LS.get('finSeen', ''), wait = (FEED.past || []).filter((e) => !e.finalId).length;
   return `<div class="small-note" style="text-align:left;margin:2px 2px 12px">Final Report of every finished event – each file with its print picture and the completion photo. Tap to open.</div>`
-    + (list.length ? list.map((e) => `<div class="card frc" onclick="openFinal('${esc(e.key)}','${esc(e.startDay)}')"><div class="ic">${I.pdf}</div><div class="m"><span class="k">FINAL REPORT</span>${seen && String(e.finalAt || '') > seen ? '<span class="nw">NEW</span>' : ''}<b>${esc(e.client)}</b><div class="s">Done by ${esc(nice(e.doneBy || ''))} · ${esc(dmy(e.doneAt))} · ${e.files || 0} file${e.files === 1 ? '' : 's'}${e.pending ? ` · ${e.pending} pending` : ''}</div></div>${I.chev}</div>`).join('') : emptyBox('No final reports yet. They appear here when an event is marked Event Done.'))
+    + (list.length ? frGroups(list).map(([day, rows]) => `<div class="frd">${esc(day)}<span>${rows.length}</span></div>` + rows.map((e) => `<div class="card frc" onclick="openFinal('${esc(e.key)}','${esc(e.startDay)}')"><div class="ic">${I.pdf}</div><div class="m"><span class="k">FINAL REPORT</span>${seen && String(e.finalAt || '') > seen ? '<span class="nw">NEW</span>' : ''}<b>${esc(e.client)}</b><div class="s"><span class="by">Done by ${esc(nice(e.doneBy || ''))}</span><span class="dt">${esc(dmy(e.doneAt))} · ${e.files || 0} file${e.files === 1 ? '' : 's'}${e.pending ? ` · ${e.pending} pending` : ''}</span></div></div>${I.chev}</div>`).join('')).join('') : emptyBox('No final reports yet. They appear here when an event is marked Event Done.'))
     + (wait ? `<div class="small-note" style="text-align:left">${wait} finished event${wait === 1 ? ' is' : 's are'} waiting for ${wait === 1 ? 'its' : 'their'} Final Report – the Master PC makes it within a minute.</div>` : '');
 }
 function vActivity() {
@@ -1250,12 +1298,20 @@ async function ensurePush() {
   if (Notification.permission === 'granted') { closeGate(); return subscribe().catch(() => {}); }
   gate(Notification.permission === 'denied' ? 'denied' : 'ask');
 }
+let vapidChecked = false;
 async function subscribe() {
   const reg = await navigator.serviceWorker.ready;
-  let vapid = LS.get('vapid', null); if (!vapid) { vapid = (await call('config')).vapid; LS.set('vapid', vapid); }
-  const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(vapid) });
+  // v2.8: the Master's notification key can change (new install) – then the old sign-up is refused (403). Check it once per app start.
+  let vapid = LS.get('vapid', null);
+  if (!vapid || !vapidChecked) { try { const cur = (await call('config')).vapid; if (cur) { vapid = cur; LS.set('vapid', cur); } vapidChecked = true; } catch {} }
+  let sub = await reg.pushManager.getSubscription();
+  if (sub && vapid) {
+    const key = sub.options?.applicationServerKey ? new Uint8Array(sub.options.applicationServerKey) : null, want = b64u(vapid);
+    if (key && (key.length !== want.length || key.some((x, i) => x !== want[i]))) { await sub.unsubscribe().catch(() => {}); sub = null; LS.del('subEp'); }
+  }
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(vapid) });
   const j = sub.toJSON();
-  if (LS.get('subEp', '') !== j.endpoint || Date.now() - LS.get('subAt', 0) > 7 * 864e5) { await call('subscribe', { sub: j }); LS.set('subEp', j.endpoint); LS.set('subAt', Date.now()); }
+  if (LS.get('subEp', '') !== j.endpoint || Date.now() - LS.get('subAt', 0) > 864e5) { await call('subscribe', { sub: j }); LS.set('subEp', j.endpoint); LS.set('subAt', Date.now()); }
 }
 function gate(kind) {
   closeGate();
