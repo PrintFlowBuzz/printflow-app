@@ -184,6 +184,21 @@ nav.tabs.six button{font-size:10.5px;letter-spacing:-.15px}nav.tabs.six button s
 .kpi4 .g b{color:#067647}.kpi4 .o b{color:#b54708}.kpi4 .b b{color:#1d4ed8}.kpi4 .r b{color:#b42318}.kpi4 .v b{color:#6941c6}
 .flt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}
 .flt select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:13.5px;color:#101828}
+.vst{margin-top:8px;padding:8px 10px;border-radius:10px;font-size:12.5px;line-height:1.4}.vst.rw{background:#fef3f2;color:#912018}.vst.p{background:#fffaeb;color:#93370d}
+.deptpill{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:20px;background:#eef4ff;color:#3538cd;font-size:11.5px;font-weight:700;white-space:nowrap}
+.segx{display:flex;gap:6px;overflow-x:auto;margin:4px 0 12px;padding-bottom:2px;scrollbar-width:none}.segx::-webkit-scrollbar{display:none}
+.segx button{flex:none;padding:7px 12px;border-radius:20px;background:#fff;border:1px solid var(--line);font-weight:700;font-size:12.5px;color:#475467;white-space:nowrap}
+.segx button b{margin-left:4px;color:#98a2b3}.segx button.on{background:var(--blue);border-color:var(--blue);color:#fff}.segx button.on b{color:#dbe5ff}
+.acts2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:4px 0 6px}.acts2 .btn{white-space:nowrap;font-size:13px;padding-left:8px;padding-right:8px}
+.mats{display:flex;flex-direction:column;gap:8px}
+.mat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px 10px}
+.mat .mh{display:flex;align-items:center;gap:10px;cursor:pointer}.mat .mh svg{width:16px;height:16px;color:#98a2b3;transition:transform .2s;flex:none}.mat.open .mh svg{transform:rotate(90deg)}
+.mat .mt{flex:1;min-width:0}.mat .mt b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mat .mt span{font-size:12px;color:var(--mut)}
+.mat .mv{text-align:right}.mat .mv b{display:block;font-size:17px}.mat .mv span{font-size:11px;color:var(--mut)}
+.mat .bar{height:6px;border-radius:4px;background:#eef2f6;margin-top:9px;overflow:hidden}.mat .bar i{display:block;height:100%;background:linear-gradient(90deg,#2e90fa,#1849a9);border-radius:4px}
+.mat .ml{margin-top:10px;border-top:1px solid var(--line)}
+.mat .mi{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #f2f4f7;font-size:12.5px;cursor:pointer}.mat .mi:last-child{border-bottom:0}
+.mat .mi div{min-width:0}.mat .mi b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mat .mi small{color:var(--mut)}.mat .mi>span{color:#475467;white-space:nowrap;flex:none;text-align:right}
 .pbars{background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px 14px}
 .pbars>div{padding:9px 0;border-top:1px solid var(--line)}.pbars>div:first-child{border-top:0}
 .pbars .t{display:flex;justify-content:space-between;font-size:13.5px;font-weight:600;margin-bottom:6px}.pbars .t span{color:var(--mut);font-weight:600;font-size:12.5px}
@@ -344,12 +359,24 @@ nav.tabs{bottom:0;top:auto}
 /* v2.15 photos one at a time */
 .cam .cb.three .go{flex:1;min-width:0;margin-left:8px;padding-left:10px;padding-right:10px}.cam .go.sv{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3)}
 .phprog{position:relative;margin-top:8px;height:24px;border-radius:999px;background:#eef2f6;overflow:hidden}.phprog i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#a6f4c5,#6ce9a6)}.phprog span{position:relative;display:block;text-align:center;font-size:11.5px;font-weight:700;line-height:24px;color:#05603a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+.shp-hd{display:flex;align-items:flex-start;gap:10px;margin-bottom:6px}.shp-hd h3{margin:0}.shp-hd p{margin:2px 0 0;color:var(--mut);font-size:13px}
+.shp-x{margin-left:auto;border:0;background:#eef2f6;width:34px;height:34px;border-radius:50%;font-size:20px;line-height:1;color:var(--mut);flex:none}
+.shp-mode{display:grid;grid-template-columns:1fr 1fr;background:#eef2f6;border-radius:12px;padding:4px;margin:10px 0 8px}
+.shp-mode button{border:0;background:none;padding:9px 6px;border-radius:9px;font-weight:700;font-size:14px;color:var(--mut);display:flex;align-items:center;justify-content:center;gap:6px}.shp-mode button svg{width:16px;height:16px}
+.shp-mode button.on{background:#fff;color:var(--ink,#101828);box-shadow:0 1px 3px rgba(16,24,40,.12)}
+.shp-hint{font-size:12.5px;color:var(--mut);margin:0 0 8px;line-height:1.45}
 .shp-bar{display:flex;gap:8px;align-items:center;margin:4px 0 10px}.shp-bar .btn{width:auto;padding:7px 12px;font-size:13px}.shp-bar span{margin-left:auto;font-size:13px;color:var(--mut);font-weight:600}
-.shp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;max-height:46vh;overflow:auto;margin-bottom:12px}
-.shp-i{position:relative;padding:0;border:2px solid transparent;border-radius:12px;overflow:hidden;background:#eef2f6;aspect-ratio:1;display:block}.shp-i img,.shp-i .ph0{width:100%;height:100%;object-fit:cover;display:block}
-.shp-i i{position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.85);border:1.5px solid #98a2b3;display:grid;place-items:center;color:transparent}.shp-i i svg{width:14px;height:14px}
-.shp-i.on{border-color:#12b76a}.shp-i.on i{background:#12b76a;border-color:#12b76a;color:#fff}
-.shp-i small{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;font-size:10.5px;font-weight:700;padding:10px 5px 4px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shp-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;max-height:44vh;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-bottom:14px;padding:2px}
+.shp-i{min-width:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.shp-ph{position:relative;width:100%;height:0;padding-top:100%;border-radius:12px;overflow:hidden;background:#eef2f6;box-shadow:inset 0 0 0 2px transparent}
+.shp-ph img,.shp-ph .ph0{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.shp-ph i{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.92);border:1.5px solid #98a2b3;display:grid;place-items:center;color:transparent}.shp-ph i svg{width:14px;height:14px}
+.shp-i.on .shp-ph{box-shadow:inset 0 0 0 3px #12b76a}.shp-i.on .shp-ph i{background:#12b76a;border-color:#12b76a;color:#fff}
+.shp-i:not(.on) .shp-ph img{opacity:.55}
+.shp-i small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:5px;font-size:11px;line-height:1.3;color:var(--ink,#101828);font-weight:600;word-break:break-word}
+.shp-i small b{color:var(--mut);font-weight:700}
+.btn.wa{background:#25d366;box-shadow:0 6px 16px rgba(37,211,102,.28)}.btn.wa svg{width:18px;height:18px}
+.addph{width:100%!important;margin-top:8px;border-color:#fda29b!important;color:#b42318!important}
 .phmore{margin-top:8px;text-align:center}.phmore button{background:none;border:0;color:#1d4ed8;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;padding:4px 6px}.phmore button svg{width:14px;height:14px}
 .stb3 .d em{font-style:normal;font-size:11px;font-weight:800;background:rgba(255,255,255,.25);border-radius:999px;min-width:18px;height:18px;padding:0 5px;display:inline-grid;place-items:center;margin-left:5px;box-sizing:border-box}
 </style>
@@ -372,6 +399,9 @@ const tm = (iso) => new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit',
 const dayLabel = (iso) => { const d = new Date(iso), t = new Date(); const y = new Date(); y.setDate(t.getDate() - 1); return d.toDateString() === t.toDateString() ? 'Today' : d.toDateString() === y.toDateString() ? 'Yesterday' : d.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short' }); };
 const nice = (n) => { n = String(n || ''); return n.length > 3 && n === n.toUpperCase() && /[A-Z]/.test(n) ? n.toLowerCase().replace(/(^|[\s.\-'])\p{L}/gu, (m) => m.toUpperCase()) : n; };
 const I = {
+  mine: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5"/><circle cx="12" cy="13.5" r="2"/><path d="M8.5 18.5a3.5 3.5 0 0 1 7 0"/></svg>',
+  stock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>',
+  prod: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20.5h18"/><path d="M5 20.5v-8l4 2.5v-2.5l4 2.5v-2.5l4 2.5V6.5h2v14"/></svg>',
   today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M8 3v3M16 3v3"/><path d="m9 15 2 2 4-4"/></svg>',
   events: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8.5l4 4v13H6z"/><path d="M14 3.5v4.5h4.5"/><path d="M9 12h6.5M9 15.5h6.5"/></svg>',
   updates: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5a6 6 0 1 1 12 0c0 6.5 2.5 8 2.5 8h-17S6 15 6 8.5"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>',
@@ -581,6 +611,9 @@ function tabsFor() {
   let t;
   if (r === 'projecthead') t = [['today', 'Today'], ['events', 'Events'], ['appr', 'Approvals'], ['updates', 'Updates'], ['me', 'Me']];
   else if (r === 'ceo' || r === 'director') t = [['dash', 'Dashboard'], ['events', 'Events'], ['activity', 'Activity'], ['updates', 'Updates'], ['me', 'Me']];
+  else if (r === 'designer') t = [['mine', 'My Files'], ['events', 'Events'], ['updates', 'Updates'], ['me', 'Me']]; // v2.19: departments (view, share, download)
+  else if (r === 'inventory') t = [['stock', 'Materials'], ['events', 'Events'], ['updates', 'Updates'], ['me', 'Me']];
+  else if (r === 'production') t = [['prod', 'Production'], ['events', 'Events'], ['activity', 'Activity'], ['updates', 'Updates'], ['me', 'Me']];
   else t = [['today', 'Today'], ['events', 'Events'], ['updates', 'Updates'], ['me', 'Me']];
   if (FEED?.reportsTab) t.splice(t.length - 2, 0, ['reports', 'Reports']); // v2.4: people who get the Final Report
   return t;
@@ -590,14 +623,14 @@ function render() {
   if (FEED && SHELL_ROLE !== null && (SHELL_ROLE !== (FEED.role || 'coordinator') || SHELL_TABS !== tabsFor().length)) { if (!tabsFor().some(([k]) => k === tab)) tab = tabsFor()[0][0]; shell(); return; }
   if (FEED && !tabsFor().some(([k]) => k === tab)) tab = tabsFor()[0][0];
   document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === tab));
-  const titles = { today: 'Today', events: 'Live events', updates: 'Updates', me: 'My account', appr: 'Approvals', dash: 'Dashboard', activity: 'Activity', reports: 'Final Reports' };
+  const titles = { today: 'Today', events: 'Live events', updates: 'Updates', me: 'My account', appr: 'Approvals', dash: 'Dashboard', activity: 'Activity', reports: 'Final Reports', mine: 'My Files', stock: 'Materials', prod: 'Production' };
   $('#tt').textContent = titles[tab];
   $('#ts').textContent = FEED ? `Updated ${ago(new Date(LS.get('feedAt', Date.now())).toISOString())}` : 'Loading…';
   const ab = $('#ab'); if (ab) { const n = (FEED?.approvals || []).length; ab.textContent = n; ab.classList.toggle('hidden', !n); }
   const rb = $('#rb'); if (rb && FEED) { const n = newFinals(); rb.textContent = n; rb.classList.toggle('hidden', !n); }
   const m = $('#main');
   if (!FEED) { m.innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; return; }
-  m.innerHTML = `<div class="view">${syncBar()}${({ today: vToday, events: vEvents, updates: vUpdates, me: vMe, appr: vAppr, dash: vDash, activity: vActivity, reports: vReports })[tab]()}</div>`;
+  m.innerHTML = `<div class="view">${syncBar()}${({ today: vToday, events: vEvents, updates: vUpdates, me: vMe, appr: vAppr, dash: vDash, activity: vActivity, reports: vReports, mine: vMine, stock: vStock, prod: vProd })[tab]()}</div>`;
   badge();
 }
 
@@ -612,15 +645,17 @@ const isHead = (e) => FEED.role === 'projecthead' && e && (e.heads || []).includ
 const goodPhotos = (st) => ((st && st.photos) || []).filter((p) => !p.rej && !p.rep);
 function stBtns(it) {
   if (it.status === 'deleted') return '';
+  if (isView()) return viewSt(it); // v2.19: departments only view
   const st = it.st, id = esc(it.id), ev = eventOf(it.id), who = (x) => esc(nice(x || ''));
   let h = '';
   const boss = FEED.role === 'ceo' || FEED.role === 'director', need = photosNeeded(it), have = photosHave(it);
-  if (st && st.s === 'approved') h = `<div class="fin">${I.check}<span>Approved by ${who(st.rv?.by || st.by)}${st.rv?.nophoto ? ' (no photo)' : ''} · ${tm(st.rv?.at || st.at)}</span></div>`;
+  const addBtn = `<span class="r"><button onclick="event.stopPropagation();openCamera('${id}',1)">Add photo${need > 1 ? ` (${Math.min(have, need)} of ${need})` : ''}</button></span>`; // v2.17
+  if (st && st.s === 'approved') h = `<div class="fin">${I.check}<span>Approved by ${who(st.rv?.by || st.by)}${st.rv?.nophoto ? ' (no photo)' : ''} · ${tm(st.rv?.at || st.at)}</span>${have < need ? addBtn : ''}</div>`;
   else if (st && st.s === 'submitted' && st.np) { // v2.15: done without photo – a CEO or Director decides
     h = `<div class="fin sb">${I.clock}<span>No photo – ${who(st.np.by)} asked · waiting for CEO / Director</span></div>${st.np.note ? `<div class="pnote"><b>Reason:</b> ${esc(st.np.note)}</div>` : ''}`;
     if (boss) h += `<div class="rvb" onclick="event.stopPropagation()"><button class="btn ok" onclick="npReview('${id}',true)">${I.check} Approve</button><button class="btn no" onclick="npAsk('${id}')">${I.cam} Ask for photo</button></div>`;
   }
-  else if (st && FIN[st.s]) h = `<div class="fin ${st.s === 'submitted' ? 'sb' : ''}">${I.check}<span>${st.s === 'submitted' ? 'Submitted' : 'Done'} by ${who(st.by)} · ${tm(st.at)}</span>${st.s === 'submitted' && !isHead(ev) ? `<span class="r"><button onclick="event.stopPropagation();openCamera('${id}',1)">Add photo</button></span>` : ''}</div>`;
+  else if (st && FIN[st.s]) h = `<div class="fin ${st.s === 'submitted' ? 'sb' : ''}">${I.check}<span>${st.s === 'submitted' ? 'Submitted' : 'Done'} by ${who(st.by)} · ${tm(st.at)}</span>${have < need || (st.s === 'submitted' && !isHead(ev)) ? addBtn : ''}</div>`;
   else if (st && st.s === 'rework') h = `<div class="rwbox" onclick="event.stopPropagation()"><b>Rework required</b> – ${who(st.rv?.by || st.by)}: ${esc(st.rv?.note || st.note)}<button class="btn" onclick="openCamera('${id}')">${I.cam} ${photosNeeded(it) > 1 ? `Retake ${photosNeeded(it)} photos` : 'Retake photo'} &amp; submit again</button></div>`;
   else h = `<div class="stb3" onclick="event.stopPropagation()"><button class="pr ${st?.s === 'progress' ? 'on' : ''}" onclick="setStatus('${id}','progress')">${I.upd} In Progress</button>${have >= need && have > 0 ? `<button class="d go" onclick="markDone('${id}')">${I.check} Done</button>` : `<button class="d" onclick="openCamera('${id}')">${I.cam} Done</button>`}<button class="p ${st?.s === 'pending' ? 'on' : ''}" onclick="askPending('${id}')">${I.clock} Pending</button></div>${st?.s === 'pending' && st.note ? `<div class="pnote"><b>Reason:</b> ${esc(st.note)}</div>` : ''}${need > 1 && have < need ? `<div class="phprog"><i style="width:${Math.round((have / need) * 100)}%"></i><span>${have ? `${have} of ${need} photos saved – take the rest any time` : `Qty ${qtyOf(it)} – ${need} photos needed (one at a time is fine)`}</span></div>` : ''}${have >= need && have < qtyOf(it) && have > 0 ? `<div class="phmore"><button onclick="event.stopPropagation();openCamera('${id}',1)">${I.cam} Add more photos (optional)</button></div>` : ''}${isHead(ev) ? `<div class="phmore"><button onclick="event.stopPropagation();askNoPhoto('${id}')">Done without photo</button></div>` : ''}`;
   if (st && st.s === 'submitted' && isHead(ev) && !st.np) h += `<div class="rvb" onclick="event.stopPropagation()"><button class="btn ok" onclick="review('${id}',true)">${I.check} Approve</button><button class="btn no" onclick="askRework('${id}')">${I.upd} Send Back</button></div>`;
@@ -629,7 +664,7 @@ function stBtns(it) {
 const itemCard = (it, act = true) => `<div class="card item" data-id="${esc(it.id)}" onclick="openFile('${esc(it.id)}')">
   ${THUMB[it.id] ? `<img class="ith" src="${THUMB[it.id]}" alt="">` : `<div class="badge-no"><small>FILE</small>${esc(it.no || '–')}</div>`}
   <div class="m"><b>${esc(it.product)}</b><div class="s">${esc(it.client)}${it.contact ? ' · ' + esc(nice(it.contact)) : ''}</div>
-    <div class="tags">${it.material ? `<span class="tag">${esc(it.material)}</span>` : ''}${it.size ? `<span class="tag">${esc(it.size)}</span>` : ''}${it.qty ? `<span class="tag">Qty ${esc(it.qty)}</span>` : ''}${it.sqft ? `<span class="tag">${it.sqft} sq ft</span>` : ''}<span class="tag ${it.status === 'deleted' ? 'bad' : 'ok'}">${esc(it.vendor)}</span>${goodPhotos(it.st).length ? `<span class="tag upd">${goodPhotos(it.st).length} photo${goodPhotos(it.st).length === 1 ? '' : 's'}</span>` : ''}</div>
+    <div class="tags">${it.material ? `<span class="tag">${esc(it.material)}</span>` : ''}${it.size ? `<span class="tag">${esc(printSize(it).card)}</span>` : ''}${it.qty ? `<span class="tag">Qty ${esc(it.qty)}</span>` : ''}${it.vendor ? `<span class="tag ${it.status === 'deleted' ? 'bad' : 'ok'}">${esc(it.vendor)}</span>` : ''}${goodPhotos(it.st).length ? `<span class="tag upd">${goodPhotos(it.st).length} photo${goodPhotos(it.st).length === 1 ? '' : 's'}</span>` : ''}</div>
     <div class="s" style="margin-top:6px;font-size:11.5px;display:flex;justify-content:space-between;gap:8px;align-items:center"><span>${tm(it.at)}${it.by ? ' · by ' + esc(nice(it.by)) : ''}</span>${stTag(it.st)}</div>${photoStrip(it.st)}${act ? stBtns(it) : ''}</div></div>`;
 function vToday() {
   const t = FEED.today, h = new Date().getHours();
@@ -637,7 +672,7 @@ function vToday() {
   const notif = '';
   return `<div class="hero"><h2>${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'}, ${esc(name)}</h2><div class="d">${new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
       <div class="kpis"><div><b>${t.files}</b><span>Files today</span></div><div><b>${(t.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft today</span></div></div>
-      ${t.pdfId ? `<button class="btn" onclick="openPdf('${t.pdfId}','Today\\'s work','${esc(t.updatedAt || '')}')">${I.pdf} Today's work report</button>` : '<div class="d" style="position:relative;z-index:1">Your live report appears with the first file today.</div>'}</div>
+      ${t.pdfId ? `<button class="btn" onclick="openPdf('${t.pdfId}','Today\\'s work','${esc(t.updatedAt || '')}')">${I.pdf} Today's work report</button>` : (isView() ? '' : '<div class="d" style="position:relative;z-index:1">Your live report appears with the first file today.</div>')}</div>
     ${notif}
     ${FEED.events.length ? `<div class="sec"><h3>Live events</h3><button onclick="go('events')">See all</button></div>${FEED.events.slice(0, 2).map(evCard).join('')}` : ''}
     ${(FEED.notices || []).length ? `<div class="sec"><h3>Upcoming events</h3></div>${FEED.notices.slice(0, 6).map((n) => { const t = n.date ? new Date(n.date + 'T00:00:00') : null; return `<div class="card nt" onclick="openNotice('${esc(n.id)}')"><div class="nt-d">${t && !isNaN(t) ? `<small>${t.toLocaleDateString('en-IN', { month: 'short' }).toUpperCase()}</small>${t.getDate()}` : '—'}</div><div class="m"><b>${esc(n.client || 'Event')}</b><div class="s">${[t && !isNaN(t) ? t.toLocaleDateString('en-IN', { weekday: 'long' }) : '', n.venue].filter(Boolean).map(esc).join(' · ')}</div>${(n.coordinators || []).length ? `<div class="s" style="margin-top:3px">${n.coordinators.map(esc).join(', ')}</div>` : ''}</div></div>`; }).join('')}` : ''}
@@ -651,7 +686,7 @@ const doneBtn = (e) => { const m = marks(e); if (FEED.role && FEED.role !== 'coo
 const evCard = (e) => `<div class="card ev" onclick="openEvent('${esc(e.key)}')"><div class="h"><div class="av" style="background:${color(e.client)}">${esc(initials(e.client))}</div>
   <div style="flex:1;min-width:0"><b>${esc(e.client)}</b><span class="live"><i></i>LIVE · updated ${esc(ago(e.updatedAt))}</span></div>${I.chev}</div>
   ${evDates(e)}
-  <div class="st"><div><b>${e.files}</b><span>Files</span></div><div><b>${(e.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft</span></div><div><b>${e.vendors.length}</b><span>Vendor${e.vendors.length === 1 ? '' : 's'}</span></div></div>
+  <div class="st"><div><b>${e.files}</b><span>Files</span></div><div><b>${(e.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft</span></div>${stat3(e)}</div>
   ${evProg(e)}${doneBtn(e)}</div>`;
 let evTab = 'live';
 function vEvents() {
@@ -665,6 +700,7 @@ const pastCard = (e) => `<div class="card ev past"><div class="h"><div class="av
   ${evDates(e)}
   <div class="st"><div><b>${e.files || 0}</b><span>Files</span></div><div><b>${(e.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft</span></div><div><b>${e.pending || 0}</b><span>Pending</span></div></div>
   ${finalBtn(e)}
+  ${(e.open || []).length ? `<button class="btn sm ghost addph" onclick="openPastPhotos('${esc(e.key)}','${esc(e.startDay)}')">${I.cam} Add missing photos · ${e.open.length} file${e.open.length === 1 ? '' : 's'}</button>` : ''}
   <div class="pact">${e.pdfId ? `<button class="btn sm ghost" onclick="openPdf('${e.pdfId}','${esc(e.client).replace(/'/g, "\\'")}','${esc(e.doneAt)}')">${I.pdf} Report</button>` : ''}<button class="btn sm ghost" onclick="eventDone('${esc(e.key)}','${esc(e.startDay)}',true)">${I.upd} Reopen</button></div></div>`;
 // v2.4: the Final Report (every file with its print picture and completion photo) opens here, in the app
 const finalBtn = (e) => e.finalId ? `<button class="btn sm fin" onclick="openFinal('${esc(e.key)}','${esc(e.startDay)}')">${I.pdf}<span>Final Report</span></button>` : `<button class="btn sm fin" disabled>${I.clock}<span>Preparing Final Report…</span></button>`;
@@ -707,7 +743,7 @@ function upRow(a, lr) {
     }
     out += `<div class="up ${Date.parse(a.at) > lr ? 'unread' : ''}" onclick="openFile('${esc(it.id || '')}')"><div class="ic ${a.type}">${upIcon[a.type]}</div>
       <div class="m"><b>${upTitle[a.type]} · ${it.no ? 'File ' + esc(it.no) + ' – ' : ''}${esc(it.product)}</b>
-      <div class="s">${esc(a.client)} · ${esc(a.vendor)}${it.size ? ' · ' + esc(it.size) : ''}${it.qty ? ' · Qty ' + esc(it.qty) : ''}</div>
+      <div class="s">${esc(a.client)}${a.vendor ? ' · ' + esc(a.vendor) : ''}${it.size ? ' · ' + esc(it.size) : ''}${it.qty ? ' · Qty ' + esc(it.qty) : ''}</div>
       ${a.old ? `<div class="old">${esc(a.old)}</div>` : ''}<div class="t">${tm(a.at)}${it.by ? ' · ' + esc(nice(it.by)) : ''}</div></div></div>`;
   }
   return out;
@@ -715,14 +751,14 @@ function upRow(a, lr) {
 function vMe() {
   const n = nice(FEED.name || S.name);
   const hist = Object.keys(LS.get('hist', {})).length;
-  return `<div class="card"><div class="me"><div class="big" style="background:${color(n)}">${esc(initials(n))}</div><div><b style="font-size:18px">${esc(n)}</b><div style="color:var(--mut)">${esc(fmtPh(S.phone))}</div><div style="color:var(--mut);font-size:12.5px">${esc(FEED.company)}</div></div></div></div>
+  return `<div class="card"><div class="me"><div class="big" style="background:${color(n)}">${esc(initials(n))}</div><div><b style="font-size:18px">${esc(n)}</b><div style="color:var(--mut)">${esc(fmtPh(S.phone))}</div><div style="color:var(--mut);font-size:12.5px">${esc(FEED.company)}</div>${VIEW_R[FEED.role] ? `<div class="deptpill">${esc(VIEW_R[FEED.role])} · view, share &amp; download</div>` : ''}</div></div></div>
     <div class="card">
       <div class="row">${I.bell}<div class="m"><b>Notifications</b><small>Always on – a pop-up for every new, updated or cancelled file</small></div><span class="pill-on">ON</span></div>
       <div class="row">${I.phone}<div class="m"><b>Install app</b><small>${standalone() ? 'Installed ✓' : isIOS() ? 'Share › Add to Home Screen' : 'Add PrintFlow to your Home Screen'}</small></div>${!standalone() && deferredInstall ? '<button class="btn sm" onclick="installApp()">Install</button>' : ''}</div>
       <div class="row">${I.db}<div class="m"><b>Saved on this phone</b><small>${hist} update(s) · kept ${KEEP_DAYS} days, then removed automatically</small></div><button class="btn sm ghost" onclick="clearData()">Clear</button></div>
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.16</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.19</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -730,6 +766,22 @@ async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf')
 // ---------------------------------------------------------------- event page
 function openEventByClient(c) { const e = FEED.events.find((x) => x.client.toLowerCase() === String(c).toLowerCase()); if (e) openEvent(e.key); else toast('This event has finished – it is in your updates only.'); }
 let SUB = null, FSUB = null;
+/** v2.17: an event already marked Done – the files that still need completion photos (camera or From phone); the event stays done */
+function openPastPhotos(key, startDay, again = false) {
+  const e = (FEED.past || []).find((x) => x.key === key && x.startDay === startDay); if (!e) { if (again) closeSub(); return; }
+  if (!again) closeSub();
+  SUB = { past: [key, startDay] };
+  const d = again ? $('#sub') : document.createElement('div'); if (!d) return;
+  if (!again) { d.className = 'sub'; d.id = 'sub'; }
+  const y = d.scrollTop, open = e.open || [];
+  d.innerHTML = `<header class="top"><button class="icon-btn" onclick="closeSub()" aria-label="Back">${I.back}</button><div class="tt"><b>${esc(e.client)}</b><small>Event done · add missing photos</small></div></header>
+    <main style="padding-bottom:40px"><div class="view">${syncBar()}${evDates(e)}
+      <div class="small-note" style="text-align:left;margin:12px 0">These files have no (or not all) completion photos. Add them any time with the camera or <b>From phone</b> – the event stays done.</div>
+      ${open.length ? open.map((it) => itemCard(it)).join('') : emptyBox('Every file has its photos now.')}
+    </div></main>`;
+  if (!again) { document.body.appendChild(d); try { window.history.pushState({ sub: 1 }, ''); } catch {} } else d.scrollTop = y;
+  loadThumbs(open);
+}
 function openEvent(key, again = false) {
   const e = FEED.events.find((x) => x.key === key); if (!e) { if (again) closeSub(); return; }
   if (!again) closeSub();
@@ -740,18 +792,19 @@ function openEvent(key, again = false) {
   d.innerHTML = `<header class="top"><button class="icon-btn" onclick="closeSub()" aria-label="Back">${I.back}</button><div class="tt"><b>${esc(e.client)}</b><small><span class="live"><i></i>LIVE</span> · updated ${esc(ago(e.updatedAt))}</small></div><button class="icon-btn sub-rf" aria-label="Refresh" onclick="subRefresh(this)">${I.refresh}</button></header>
     <main style="padding-bottom:40px"><div class="view">${syncBar()}
       ${evDates(e)}
-      <div class="stat3" style="margin-top:8px"><div><b>${e.files}</b><span>Files</span></div><div><b>${(e.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft</span></div><div><b>${e.vendors.length}</b><span>Vendor${e.vendors.length === 1 ? '' : 's'}</span></div></div>
+      <div class="stat3" style="margin-top:8px"><div><b>${e.files}</b><span>Files</span></div><div><b>${(e.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft</span></div>${stat3(e)}</div>
       ${evProg(e)}
-      <button class="btn ghost" style="margin:14px 0" ${e.pdfId ? '' : 'disabled'} onclick="openPdf('${e.pdfId}','${esc(e.client).replace(/'/g, '\\\'')}','${esc(e.updatedAt || '')}')">${I.pdf} Open live event report</button>
-      ${evPhotos(e).length ? `<button class="btn ghost" style="margin:0 0 14px" onclick="sharePhotos('${esc(e.key)}')">${I.share} Share photos on WhatsApp <small style="opacity:.7">&nbsp;(${evPhotos(e).length})</small></button>` : ''}
+      ${isView() ? `<button class="btn ghost" style="margin:14px 0 ${e.pdfId ? '0' : '14px'}" onclick="filesPdf('${esc(e.key)}')">${I.dl} Download files list (PDF)</button>` : ''}
+      <button class="btn ghost" style="margin:14px 0;${!e.pdfId && isView() ? 'display:none' : ''}" ${e.pdfId ? '' : 'disabled'} onclick="openPdf('${e.pdfId}','${esc(e.client).replace(/'/g, '\\\'')}','${esc(e.updatedAt || '')}')">${I.pdf} Open live event report</button>
+      ${evPhotos(e).length ? `<button class="btn ghost" style="margin:0 0 14px" onclick="sharePhotos('${esc(e.key)}')">${I.share} Share on WhatsApp <small style="opacity:.7">&nbsp;· photos or PDF</small></button>` : ''}
       ${e.coordinators.length ? `<div class="sec" style="margin-top:6px"><h3>Team</h3></div><div class="chips">${e.coordinators.map((n) => `<span class="chip"><i style="background:${color(n)}">${esc(initials(n))}</i>${esc(nice(n))}</span>`).join('')}</div>` : ''}
       ${(e.heads || []).length ? `<div class="small-note" style="margin:8px 0 0;text-align:left">Project Head: <b>${e.heads.map((n) => esc(nice(n))).join(', ')}</b> – Done files go to them for approval.</div>` : ''}
       ${FEED.role && FEED.role !== 'coordinator' ? (() => { const m = {}; e.items.forEach((it) => { if (it.status !== 'deleted') (m[it.coord || 'Not assigned'] = m[it.coord || 'Not assigned'] || []).push({ it }); }); const acts = (FEED.audit || []).filter((a) => a.key === e.key).slice(0, 12);
         return `<div class="sec"><h3>Coordinator-wise progress</h3></div><div class="pbars">${Object.entries(m).map(([k, l]) => pbar(esc(nice(k)), cnt(l))).join('')}</div>${acts.length ? `<div class="sec"><h3>Recent activity</h3></div>${acts.map(actRow).join('')}` : ''}`; })() : ''}
-      <div class="sec"><h3>Files</h3><span style="color:var(--mut);font-size:13px">${e.vendors.map(esc).join(', ')}</span></div>
+      <div class="sec"><h3>Files</h3><span style="color:var(--mut);font-size:13px">${(e.vendors || []).map(esc).join(', ')}</span></div>
       ${e.items.length ? e.items.map((it) => itemCard(it)).join('') : emptyBox('No files yet.')}
       ${doneBtn(e)}
-      <div class="small-note">Mark every file Done with a photo (or Pending with a reason), then tap Event Done. The final report goes to the Admin on WhatsApp and the event moves to Past Events.</div>
+      ${isView() ? '' : '<div class="small-note">Mark every file Done with a photo (or Pending with a reason), then tap Event Done. The final report goes to the Admin on WhatsApp and the event moves to Past Events.</div>'}
     </div></main>`;
   if (!again) { document.body.appendChild(d); try { window.history.pushState({ sub: 1 }, ''); } catch {} }
   else d.scrollTop = y;
@@ -760,40 +813,166 @@ function openEvent(key, again = false) {
 // ---------------------------------------------------------------- v2.16: share completion photos of an event (all or chosen ones)
 const evPhotos = (e) => { const out = []; (e?.items || []).forEach((it) => goodPhotos(it.st).forEach((p) => { if (!String(p.pid).startsWith('local:')) out.push({ pid: p.pid, it }); })); return out; };
 let SHP = null;
+// v2.17: "Share on WhatsApp" – the event's completion photos as photos, or as one professional PDF (photos + file names)
+const shpName = (it) => String(it.file || it.product || 'File').replace(/\.[a-z0-9]{2,4}$/i, '');
+const shpProd = (it) => { // v2.18: only the product name in the photo PDF ("... - Taper Stand (Client - Coord)" -> "Taper Stand")
+  let p = String(it.product || '').trim(); const f = String(it.file || '').replace(/\.[a-z0-9]{2,4}$/i, '');
+  if (!p || p === f || p === it.file || /^\d+_\d/.test(p)) { const base = (p || f).replace(/\.[a-z0-9]{2,4}$/i, '').replace(/\s*\([^()]*\)\s*$/, '').trim(); const k = base.lastIndexOf(' - '); p = k >= 0 ? base.slice(k + 3).trim() : base; }
+  return p || shpName(it);
+};
 function sharePhotos(key) {
   const e = FEED.events.find((x) => x.key === key) || (FEED.past || []).find((x) => x.key === key); if (!e) return;
   const list = evPhotos(e); if (!list.length) return toast('No photos yet');
-  SHP = { key, list, sel: new Set(list.map((x, i) => i)), files: null };
+  SHP = { key, list, sel: new Set(list.map((x, i) => i)), mode: 'photos', ready: null };
   $('.sheet-bg')?.remove();
   const b = document.createElement('div'); b.className = 'sheet-bg';
-  b.innerHTML = `<div class="sheet shp" onclick="event.stopPropagation()"><h3>Share photos – ${esc(e.client)}</h3><p>Tick the photos to send, then tap <b>Prepare</b> and <b>Share</b> – choose WhatsApp.</p>
+  b.innerHTML = `<div class="sheet shp" onclick="event.stopPropagation()">
+    <div class="shp-hd"><div><h3>Share on WhatsApp</h3><p>${esc(e.client)} · ${list.length} completion photo${list.length === 1 ? '' : 's'}</p></div><button class="shp-x" aria-label="Close" onclick="this.closest('.sheet-bg').remove()">×</button></div>
+    <div class="shp-mode"><button data-m="photos" class="on" onclick="shpMode('photos')">${I.img} Photos</button><button data-m="pdf" onclick="shpMode('pdf')">${I.pdf} PDF Report</button></div>
+    <p class="shp-hint" id="shp-hint"></p>
     <div class="shp-bar"><button class="btn ghost sm" onclick="shpAll(true)">Select all</button><button class="btn ghost sm" onclick="shpAll(false)">Clear</button><span id="shp-n"></span></div>
-    <div class="shp-g">${list.map((x, idx) => `<button class="shp-i on" data-i="${idx}" onclick="shpTog(this)">${PHOTO[x.pid] ? `<img src="${PHOTO[x.pid]}" alt="">` : '<span class="ph0"></span>'}<i>${I.check}</i><small>${esc(x.it.no ? 'File ' + x.it.no : x.it.product)}</small></button>`).join('')}</div>
-    <div class="row2"><button class="btn ghost" onclick="this.closest('.sheet-bg').remove()">Close</button><button class="btn" id="shp-go" onclick="shpGo()">Prepare</button></div></div>`;
+    <div class="shp-g">${list.map((x, idx) => `<div class="shp-i on" data-i="${idx}" onclick="shpTog(this)"><div class="shp-ph">${PHOTO[x.pid] ? `<img src="${PHOTO[x.pid]}" alt="" loading="lazy">` : '<span class="ph0"></span>'}<i>${I.check}</i></div><small>${x.it.no ? `<b>${esc(x.it.no)}</b> · ` : ''}${esc(x.it.product || shpName(x.it))}</small></div>`).join('')}</div>
+    <div class="row2"><button class="btn ghost" onclick="this.closest('.sheet-bg').remove()">Close</button><button class="btn wa" id="shp-go" onclick="shpGo()">Prepare</button></div></div>`;
   b.onclick = () => b.remove(); document.body.appendChild(b); shpCount();
 }
-function shpCount() { const n = SHP.sel.size; $('#shp-n').textContent = `${n} selected`; const g = $('#shp-go'); g.disabled = !n; g.textContent = 'Prepare'; SHP.files = null; }
+function shpMode(m) { SHP.mode = m; document.querySelectorAll('.shp-mode button').forEach((x) => x.classList.toggle('on', x.dataset.m === m)); shpCount(); }
+function shpCount() {
+  const n = SHP.sel.size, pdf = SHP.mode === 'pdf';
+  $('#shp-n').textContent = `${n} selected`;
+  $('#shp-hint').textContent = pdf ? 'One A4 PDF in the report style – each photo with its file name (up to 60 photos).' : 'The photos themselves, sent to the chat you choose (up to 30 at a time).';
+  const g = $('#shp-go'); g.disabled = !n; g.textContent = 'Prepare'; SHP.ready = null;
+}
 function shpTog(el) { const p = +el.dataset.i; if (SHP.sel.has(p)) SHP.sel.delete(p); else SHP.sel.add(p); el.classList.toggle('on', SHP.sel.has(p)); shpCount(); }
 function shpAll(on) { document.querySelectorAll('.shp-i').forEach((el) => { el.classList.toggle('on', on); if (on) SHP.sel.add(+el.dataset.i); else SHP.sel.delete(+el.dataset.i); }); shpCount(); }
 async function shpGo() {
-  const g = $('#shp-go');
-  if (SHP.files) { // second tap: share (must be right after the tap on iPhone)
-    const e = FEED.events.find((x) => x.key === SHP.key) || (FEED.past || []).find((x) => x.key === SHP.key);
-    try { await navigator.share({ files: SHP.files, title: e?.client || 'Photos', text: `${e?.client || ''} – completion photos` }); $('.sheet-bg')?.remove(); }
-    catch (er) { if (er?.name !== 'AbortError') toast('Sharing is not possible here – open a photo and save it, then send it on WhatsApp'); }
+  const g = $('#shp-go'), pdf = SHP.mode === 'pdf';
+  const e = FEED.events.find((x) => x.key === SHP.key) || (FEED.past || []).find((x) => x.key === SHP.key);
+  if (SHP.ready) { // second tap: share (must come straight from the tap on iPhone)
+    const files = SHP.ready;
+    try { await navigator.share({ files, title: e?.client || 'Photos', text: `${e?.client || ''} – completion ${pdf ? 'photo report' : 'photos'}` }); $('.sheet-bg')?.remove(); }
+    catch (er) { if (er?.name !== 'AbortError') { if (pdf) shpSave(files[0]); else toast('Sharing is not possible here – open a photo and save it, then send it on WhatsApp'); } }
     return;
   }
-  const pids = [...SHP.sel].sort((a, b) => a - b).slice(0, 30).map((i) => SHP.list[i].pid); g.disabled = true;
-  const files = [];
-  for (let i = 0; i < pids.length; i++) {
-    g.textContent = `Preparing ${i + 1} of ${pids.length}…`;
-    try { const url = await fullPhoto(pids[i]); const blob = await (await fetch(url)).blob(); files.push(new File([blob], `photo-${i + 1}.jpg`, { type: 'image/jpeg' })); } catch { /* skipped */ }
+  const max = pdf ? 60 : 30, idx = [...SHP.sel].sort((a, b) => a - b).slice(0, max);
+  g.disabled = true;
+  const got = [];
+  for (let i = 0; i < idx.length; i++) {
+    g.textContent = `Loading photo ${i + 1} of ${idx.length}…`;
+    const x = SHP.list[idx[i]];
+    try { const url = await fullPhoto(x.pid); const blob = await (await fetch(url)).blob(); got.push({ blob, it: x.it, at: x.at }); } catch { /* skipped */ }
   }
+  if (!got.length) { g.disabled = false; g.textContent = 'Prepare'; return toast('Could not load the photos – check the internet'); }
+  let files;
+  if (pdf) {
+    g.textContent = 'Making the PDF…';
+    try { const bytes = await photoPdf(e, got, (k) => { g.textContent = `Making the PDF… ${k} of ${got.length}`; }); files = [new File([bytes], `${safeFile(e?.client || 'Event')} - Completion Photos.pdf`, { type: 'application/pdf' })]; }
+    catch (er) { g.disabled = false; g.textContent = 'Prepare'; return toast('Could not make the PDF: ' + er.message); }
+  } else files = got.map((x, i) => new File([x.blob], `${safeFile(shpName(x.it))}${got.filter((y) => y.it === x.it).length > 1 ? ' (' + (i + 1) + ')' : ''}.jpg`, { type: 'image/jpeg' }));
   g.disabled = false;
-  if (!files.length) { g.textContent = 'Prepare'; return toast('Could not load the photos – check the internet'); }
-  if (!(navigator.canShare && navigator.canShare({ files }))) { g.textContent = 'Prepare'; return toast('This phone cannot share photos from the app – open a photo and save it instead'); }
-  SHP.files = files; g.textContent = `Share ${files.length} photo${files.length === 1 ? '' : 's'}`;
-  if (SHP.sel.size > 30) toast('The first 30 photos are ready – share the rest in a second round');
+  if (!(navigator.canShare && navigator.canShare({ files }))) {
+    g.textContent = 'Prepare';
+    if (pdf) return shpSave(files[0]);
+    return toast('This phone cannot share photos from the app – open a photo and save it instead');
+  }
+  SHP.ready = files;
+  g.innerHTML = `${I.share} ${pdf ? 'Share PDF on WhatsApp' : `Share ${files.length} photo${files.length === 1 ? '' : 's'}`}`;
+  if (SHP.sel.size > max) toast(`The first ${max} photos are ready – share the rest in a second round`);
+}
+const safeFile = (s) => String(s || '').replace(/[\\/:*?"<>|#%]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90) || 'Photos';
+function shpSave(file) { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); toast('PDF saved – send it on WhatsApp from your files'); }
+
+// ---- a small PDF writer (A4, Helvetica, JPEG photos) – the report look of PrintFlow
+async function pdfJpeg(src, max, bg) { // any picture -> JPEG bytes (white background), at most max px
+  const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('picture')); i.src = typeof src === 'string' ? src : URL.createObjectURL(src); });
+  const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = bg || '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
+  const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.82));
+  return { w, h, bytes: new Uint8Array(await blob.arrayBuffer()) };
+}
+const PDF_MAP = { '×': 'x', '–': '-', '—': '-', '‘': "'", '’': "'", '“': '"', '”': '"', '…': '...', '₹': 'Rs ' };
+const latin = (s) => [...String(s || '')].map((ch) => PDF_MAP[ch] ?? (ch.charCodeAt(0) < 256 ? ch : '?')).join('');
+const pdfStr = (s) => '(' + latin(s).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)') + ')';
+const toBytes = (s) => { const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i) & 255; return b; };
+let _mctx = null;
+function textW(s, size, bold) { _mctx ||= document.createElement('canvas').getContext('2d'); _mctx.font = `${bold ? 'bold ' : ''}${size}px Helvetica, Arial, sans-serif`; return _mctx.measureText(latin(s)).width; }
+function wrap(s, size, bold, maxW, lines) {
+  const words = latin(s).split(/\s+/).filter(Boolean), out = []; let cur = '';
+  for (const w of words) { const t = cur ? cur + ' ' + w : w; if (textW(t, size, bold) <= maxW) cur = t; else { if (cur) out.push(cur); cur = w; while (textW(cur, size, bold) > maxW && cur.length > 1) { let k = cur.length - 1; while (k > 1 && textW(cur.slice(0, k), size, bold) > maxW) k--; out.push(cur.slice(0, k)); cur = cur.slice(k); } } }
+  if (cur) out.push(cur);
+  if (out.length > lines) { out.length = lines; let l = out[lines - 1]; while (l.length > 1 && textW(l + '...', size, bold) > maxW) l = l.slice(0, -1); out[lines - 1] = l + '...'; }
+  return out;
+}
+async function photoPdf(e, rows, step) {
+  const W = 595.28, H = 841.89, M = 34, company = FEED.company || CFG?.company || 'PrintFlow';
+  const imgs = [];
+  for (let i = 0; i < rows.length; i++) { step?.(i + 1); imgs.push({ ...(await pdfJpeg(rows[i].blob, 1300)), it: rows[i].it }); }
+  let logo = null; try { logo = await pdfJpeg(logoSrc(), 360, '#ffffff'); } catch { logo = null; }
+  const dates = [e?.startDay ? dmy(e.startDay) : '', e?.endDay && e.endDay !== e.startDay ? dmy(e.endDay) : ''].filter(Boolean).join(' – ');
+  const today = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  // layout: 2 columns, cells with the photo (fitted) and the file name under it
+  const gap = 14, cw = (W - 2 * M - gap) / 2, boxH = 188, capH = 30, ch = boxH + capH + 14;
+  const pages = []; let cur = null, y = 0;
+  const newPage = () => { cur = { cells: [] }; pages.push(cur); y = pages.length === 1 ? 168 : 74; };
+  newPage();
+  imgs.forEach((im, i) => {
+    const col = cur.cells.length % 2;
+    if (col === 0 && cur.cells.length) { if (y + 2 * ch + 12 > H - 50) newPage(); else y += ch + 12; } // next row, or a new page when it would reach the footer
+    cur.cells.push({ im, n: i, x: M + col * (cw + gap), y });
+  });
+  // objects
+  const objs = []; const add = (parts) => { objs.push(parts); return objs.length; };
+  add(null); add(null); // 1 catalog, 2 pages (filled later)
+  const F1 = add([toBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>')]);
+  const F2 = add([toBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>')]);
+  const imgObj = (j) => add([toBytes(`<< /Type /XObject /Subtype /Image /Width ${j.w} /Height ${j.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.bytes.length} >>\nstream\n`), j.bytes, toBytes('\nendstream')]);
+  imgs.forEach((im) => { im.ref = imgObj(im); });
+  const logoRef = logo ? imgObj(logo) : 0;
+  const f = (n) => (Math.round(n * 100) / 100).toString();
+  const T = (x, yy, size, bold, s, rgb = '0.06 0.09 0.16') => `BT /${bold ? 'F2' : 'F1'} ${size} Tf ${rgb} rg ${f(x)} ${f(H - yy)} Td ${pdfStr(s)} Tj ET\n`;
+  const R = (x, yy, w, h, rgb) => `${rgb} rg ${f(x)} ${f(H - yy - h)} ${f(w)} ${f(h)} re f\n`;
+  const S = (x, yy, w, h, rgb, lw = 0.6) => `${rgb} RG ${lw} w ${f(x)} ${f(H - yy - h)} ${f(w)} ${f(h)} re S\n`;
+  const IMG = (name, x, yy, w, h) => `q ${f(w)} 0 0 ${f(h)} ${f(x)} ${f(H - yy - h)} cm /${name} Do Q\n`;
+  const pageRefs = [];
+  pages.forEach((pg, pi) => {
+    let c = '', xo = {};
+    if (pi === 0) { // first page: navy band with the logo, company, title, event and dates
+      c += R(0, 0, W, 112, '0.043 0.122 0.227');
+      let tx = M;
+      if (logoRef) { const lh = 52, lw = Math.min(150, logo.w * lh / logo.h); c += R(M - 6, 26, lw + 12, lh + 12, '1 1 1'); c += IMG('Lg', M, 32, lw, lh); xo.Lg = logoRef; tx = M + lw + 22; }
+      c += T(tx, 50, 17, true, company, '1 1 1');
+      c += T(tx, 70, 10.5, false, 'COMPLETION PHOTOS', '0.56 0.79 0.98');
+      c += T(tx, 90, 9, false, `Generated ${today} · PrintFlow`, '0.75 0.8 0.88');
+      c += T(M, 140, 14, true, e?.client || 'Event');
+      const sub = [dates ? `Working dates: ${dates}` : '', `${imgs.length} photo${imgs.length === 1 ? '' : 's'}`].filter(Boolean).join('   ·   ');
+      c += T(M, 157, 9.5, false, sub, '0.4 0.44 0.52');
+    } else { // other pages: a slim header
+      c += T(M, 40, 9.5, true, company, '0.06 0.09 0.16');
+      const rt = `${latin(e?.client || '')} · Completion Photos`; c += T(W - M - textW(rt, 9, false), 40, 9, false, rt, '0.4 0.44 0.52');
+      c += R(M, 50, W - 2 * M, 1.2, '0.11 0.31 0.85');
+    }
+    pg.cells.forEach((cl) => {
+      const { im } = cl; xo['P' + cl.n] = im.ref;
+      c += R(cl.x, cl.y, cw, boxH, '0.965 0.973 0.984'); c += S(cl.x, cl.y, cw, boxH, '0.86 0.88 0.91');
+      const pad = 6, bw = cw - 2 * pad, bh = boxH - 2 * pad, k = Math.min(bw / im.w, bh / im.h), iw = im.w * k, ih = im.h * k;
+      c += IMG('P' + cl.n, cl.x + pad + (bw - iw) / 2, cl.y + pad + (bh - ih) / 2, iw, ih);
+      wrap(shpProd(im.it), 8.6, true, cw - 4, 2).forEach((ln, li) => { c += T(cl.x + 2, cl.y + boxH + 13 + li * 11, 8.6, true, ln); });
+    });
+    // footer
+    c += R(M, H - 40, W - 2 * M, 0.6, '0.86 0.88 0.91');
+    c += T(M, H - 26, 8, false, `${company} · ${latin(e?.client || '')} · Completion Photos`, '0.4 0.44 0.52');
+    const pn = `Page ${pi + 1} of ${pages.length}`; c += T(W - M - textW(pn, 8, false), H - 26, 8, false, pn, '0.4 0.44 0.52');
+    const body = toBytes(c);
+    const cont = add([toBytes(`<< /Length ${body.length} >>\nstream\n`), body, toBytes('\nendstream')]);
+    const xs = Object.entries(xo).map(([k, r]) => `/${k} ${r} 0 R`).join(' ');
+    pageRefs.push(add([toBytes(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${F1} 0 R /F2 ${F2} 0 R >> /XObject << ${xs} >> >> /Contents ${cont} 0 R >>`)]));
+  });
+  objs[0] = [toBytes('<< /Type /Catalog /Pages 2 0 R >>')];
+  objs[1] = [toBytes(`<< /Type /Pages /Kids [${pageRefs.map((r) => r + ' 0 R').join(' ')}] /Count ${pageRefs.length} >>`)];
+  const out = [toBytes('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n')]; let off = out[0].length; const xref = [];
+  objs.forEach((parts, i) => { xref.push(off); const head = toBytes(`${i + 1} 0 obj\n`), tail = toBytes('\nendobj\n'); out.push(head, ...parts, tail); off += head.length + tail.length + parts.reduce((a, p) => a + p.length, 0); });
+  const xr = `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${xref.map((o) => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${off}\n%%EOF\n`;
+  out.push(toBytes(xr));
+  return new Blob(out, { type: 'application/pdf' });
 }
 function closeSub() { const s = $('#sub'); if (s) s.remove(); SUB = null; closeFile(); }
 function closeFile() { const s = $('#sub2'); if (s) s.remove(); FSUB = null; }
@@ -857,11 +1036,11 @@ async function loadThumbs(items) { // pictures on the cards on screen – all at
 function findItem(id) {
   let best = null;
   const see = (x) => { if (x && x.id === id && (!best || (x.st && !best.st))) best = x; };
-  (FEED.events || []).forEach((e) => e.items.forEach(see)); (FEED.today?.items || []).forEach(see);
+  (FEED.events || []).forEach((e) => e.items.forEach(see)); (FEED.today?.items || []).forEach(see); (FEED.past || []).forEach((e) => (e.open || []).forEach(see)); // v2.17
   if (!best) for (const a of history()) if (a.item?.id === id) { best = a.item; break; }
   return best;
 }
-function eventOf(id) { return (FEED.events || []).find((e) => e.items.some((x) => x.id === id)); }
+function eventOf(id) { return (FEED.events || []).find((e) => e.items.some((x) => x.id === id)) || (FEED.past || []).find((e) => (e.open || []).some((x) => x.id === id)); }
 function openFile(id, again = false) {
   if (!id) return;
   const it = findItem(id); if (!it) { toast('This file is no longer available.'); return; }
@@ -876,7 +1055,7 @@ function openFile(id, again = false) {
       <div class="fimg" id="fimg">${picHtml(id, it)}</div>
       <div class="kv">
         ${row('Event', it.client)}${row('Item', it.product)}${row('File No.', it.no)}${row('File Name', it.file)}
-        ${row('Size & Quantity', [it.size, it.qty ? 'Qty ' + it.qty : ''].filter(Boolean).join(' · '))}${row('Sq Ft', it.sqft || '')}
+        ${row('Size & Quantity', [printSize(it).full, it.qty ? 'Qty ' + it.qty : ''].filter(Boolean).join(' · '))}${row('Sq Ft', it.sqft || '')}
         ${row('Material', it.material)}${row('Shared By', it.by ? nice(it.by) : '')}${row('Vendor', it.vendor)}${row('Shared', tm(it.at))}
         ${row('Contact', it.contact ? nice(it.contact) : '')}
         ${row('Coordinator', it.coord ? nice(it.coord) : '')}
@@ -897,7 +1076,7 @@ function openFile(id, again = false) {
 }
 // Done / Pending for one file (Pending needs a reason)
 function walkItems(id, fn) { (FEED.events || []).forEach((e) => e.items.forEach((x) => x.id === id && fn(x))); (FEED.today?.items || []).forEach((x) => x.id === id && fn(x)); }
-function reRender() { render(); if (SUB && SUB.key && $('#sub')) openEvent(SUB.key, true); if (FSUB && $('#sub2')) openFile(FSUB.id, true); }
+function reRender() { render(); if (SUB && SUB.key && $('#sub')) openEvent(SUB.key, true); if (SUB && SUB.past && $('#sub')) openPastPhotos(SUB.past[0], SUB.past[1], true); if (FSUB && $('#sub2')) openFile(FSUB.id, true); }
 async function setStatus(id, s, note = '') {
   await enqueue({ kind: 'status', id, s, note });
   toast(s === 'progress' ? 'Marked In Progress' : s === 'pending' ? 'Marked Pending' : 'Saved');
@@ -996,6 +1175,19 @@ const qtyOf = (it) => Math.max(1, parseInt(String(it?.qty ?? '1').replace(/[^\d]
 // v2.15: a photo of every piece, at most 15 needed (more can be added, up to the Qty). Photos can be taken one at a time –
 // each one is saved at once, and "Done" opens when all needed photos of the card are there.
 const photosNeeded = (it) => Math.min(15, qtyOf(it));
+// v2.17: the print size the printing way – Flex (Normal, Blackout, Matte, Star …, never Vinyl) in feet: a bleed of up to 2 in on each side is
+// taken off (width and height on their own), whole feet first, then half feet; anything else stays in inches. 50×98 / 52×98 / 48×96 in = 4 × 8 ft.
+const isFlex = (m) => /flex|blackout|star|matte|normal|backlit/i.test(m || '') && !/vinyl|sticker|sunboard|canvas|fabric|one\s*way/i.test(m || '');
+function ftOf(inch) { if (!(inch > 0)) return null; for (const step of [12, 6]) for (const b of [0, 1, 2]) { const x = inch - 2 * b; if (x >= 12 && Math.abs(x / step - Math.round(x / step)) < 1e-6) return { ft: x / 12, bleed: b }; } return null; } // under 1 ft stays in inches
+function printSize(it) {
+  const raw = String(it?.size || ''), m = raw.match(/([\d.]+)\s*[×x]\s*([\d.]+)/);
+  if (!m || !isFlex(it.material)) return { card: raw, full: raw };
+  const w = +m[1], h = +m[2], a = ftOf(w), b = ftOf(h);
+  if (!a || !b) return { card: raw, full: raw };
+  const f = (n) => String(Math.round(n * 10) / 10), card = `${f(a.ft)} × ${f(b.ft)} ft`;
+  const bl = !a.bleed && !b.bleed ? 'no bleed' : a.bleed === b.bleed ? `${a.bleed} in bleed each side` : `bleed ${a.bleed} in left & right, ${b.bleed} in top & bottom`;
+  return { card, full: `${card} (${w} × ${h} in, ${bl})` };
+}
 const photosHave = (it) => goodPhotos(it?.st).length;
 async function addShot(src) {
   const full = await shrink(src, 1600, 0.82), th = await shrink(src, 360, 0.72);
@@ -1167,7 +1359,7 @@ async function fullPhoto(pid) {
   }).finally(() => delete phfWait[pid]);
   return phfWait[pid];
 }
-function walkAll(fn) { (FEED.events || []).forEach((e) => e.items.forEach(fn)); (FEED.today?.items || []).forEach(fn); }
+function walkAll(fn) { (FEED.events || []).forEach((e) => e.items.forEach(fn)); (FEED.today?.items || []).forEach(fn); (FEED.past || []).forEach((e) => (e.open || []).forEach(fn)); }
 
 // ---------------------------------------------------------------- v9: approvals (Project Head)
 /** v2.15: all photos of the card are saved -> Done (no camera) */
@@ -1254,6 +1446,171 @@ function vDash() {
     <div class="sec"><h3>Coordinator-wise progress</h3></div><div class="pbars">${by((r) => r.it.coord || 'Not assigned').map(([k, l]) => pbar(esc(nice(k)), cnt(l), `dashList('all',{coord:'${esc(k)}'})`)).join('') || '<div style="padding:10px 0;color:var(--mut)">No files</div>'}</div>
     <div class="sec"><h3>Delayed activities</h3><span style="color:var(--mut);font-size:12.5px">over ${FEED.delayHours || 48} h</span></div>
     ${late.length ? late.map((r) => `<div class="act" onclick="openFile('${esc(r.it.id)}')"><div class="ic" style="background:#fef3f2;color:#b42318">${I.clock}</div><div class="m"><b>${r.it.no ? 'File ' + esc(r.it.no) + ' – ' : ''}${esc(r.it.product)}</b><div class="s">${esc(r.e.client)} · ${esc(nice(r.it.coord || ''))} · ${esc(stName(r.it.st))} · shared ${esc(ago(r.it.at))}</div></div></div>`).join('') : emptyBox('Nothing delayed.')}`;
+}
+
+// ---------------------------------------------------------------- v2.19: department views (Accounts, Designer, Inventory, Production, Print)
+// They only view, share and download. Vendors are not sent to Inventory, Production and Print (removed by the connector).
+const VIEW_R = { accounts: 'Accounts', designer: 'Designer', inventory: 'Inventory', production: 'Production', print: 'Print' };
+const isView = () => !!VIEW_R[FEED?.role];
+const noVen = () => ['inventory', 'production', 'print'].includes(FEED?.role);
+const stat3 = (e) => (e.vendors || []).length ? `<div><b>${e.vendors.length}</b><span>Vendor${e.vendors.length === 1 ? '' : 's'}</span></div>` : (() => { const m = marks(e); return `<div><b>${m.ap}/${m.n}</b><span>Done</span></div>`; })();
+function viewSt(it) { // status line without buttons
+  const st = it.st, who = (x) => esc(nice(x || ''));
+  if (!st || !ST[st.s]) return '';
+  if (st.s === 'rework') return `<div class="vst rw"><b>Rework required</b> – ${who(st.rv?.by || st.by)}: ${esc(st.rv?.note || st.note || '')}</div>`;
+  if (st.s === 'approved') return `<div class="fin">${I.check}<span>Approved by ${who(st.rv?.by || st.by)}${st.rv?.nophoto ? ' (no photo)' : ''} · ${tm(st.rv?.at || st.at)}</span></div>`;
+  if (st.s === 'submitted') return `<div class="fin sb">${I.clock}<span>Done by ${who(st.by)} · waiting for approval</span></div>`;
+  if (st.s === 'done') return `<div class="fin">${I.check}<span>Done by ${who(st.by)} · ${tm(st.at)}</span></div>`;
+  if (st.s === 'pending' && st.note) return `<div class="vst p"><b>Pending</b> – ${who(st.by)}: ${esc(st.note)}</div>`;
+  return '';
+}
+const liveItems = (key) => { const out = []; (FEED.events || []).forEach((e) => { if (key && e.key !== key) return; e.items.forEach((it) => { if (it.status !== 'deleted') out.push({ it, e }); }); }); return out; };
+const kpiTiles = (list) => `<div class="kpi4">${list.map(([v, l, cl, on]) => `<button type="button" class="kp ${cl || ''}" ${on ? `onclick="${on}"` : 'style="cursor:default"'}><b>${v}</b><span>${esc(l)}</span>${on ? I.chev : ''}</button>`).join('')}</div>`;
+const sqfOf = (it) => Number(it.sqft) || 0;
+const n0 = (x) => Number(x || 0).toLocaleString('en-IN');
+
+// ---- Designer: the files this person shared (last 30 days) with status, approvals and rework remarks
+const MF = { f: 'all' };
+function myFiles() {
+  const m = new Map(), put = (it) => { if (it && it.id && it.status !== 'deleted' && !m.has(it.id)) m.set(it.id, it); };
+  (FEED.events || []).forEach((e) => e.items.forEach(put)); (FEED.today?.items || []).forEach(put);
+  (FEED.activity || []).forEach((a) => { if (a.item && a.item.id) { const live = findItem(a.item.id); put(live || a.item); } });
+  return [...m.values()].sort((a, b) => String(b.at).localeCompare(String(a.at)));
+}
+const mfKind = (it) => { const s = it.st?.s; return s === 'rework' ? 'rework' : s === 'submitted' ? 'wait' : s === 'approved' || s === 'done' ? 'done' : 'work'; };
+function vMine() {
+  const all = myFiles(), c = { rework: 0, wait: 0, work: 0, done: 0 }; all.forEach((it) => c[mfKind(it)]++);
+  const list = MF.f === 'all' ? all : all.filter((it) => mfKind(it) === MF.f);
+  setTimeout(() => loadThumbs(list.slice(0, 60)), 50);
+  const chip = (k, l, n) => `<button class="${MF.f === k ? 'on' : ''}" onclick="MF.f='${k}';render()">${l}${n != null ? ` <b>${n}</b>` : ''}</button>`;
+  return `<div class="hero"><h2>My Files</h2><div class="d">Files you shared in the last 30 days</div>
+      <div class="kpis"><div><b>${all.length}</b><span>Files</span></div><div><b>${n0(all.reduce((a, it) => a + sqfOf(it), 0))}</b><span>Sq ft</span></div></div></div>
+    ${c.rework ? `<div class="lvl">Rework required (${c.rework}) – see the remarks below</div>` : ''}
+    <div class="segx">${chip('all', 'All', all.length)}${chip('rework', 'Rework', c.rework)}${chip('wait', 'Approval', c.wait)}${chip('work', 'In work', c.work)}${chip('done', 'Done', c.done)}</div>
+    ${list.length ? `<button class="btn ghost" style="margin:0 0 12px" onclick="myFilesPdf()">${I.dl} Download this list (PDF)</button>` + list.slice(0, 150).map((it) => itemCard(it)).join('') : emptyBox(all.length ? 'No files here.' : 'No files shared from your PC in the last 30 days. Your name in PrintFlow must be the same as the user name of your PC.')}`;
+}
+
+// ---- Inventory: material-wise totals of the live events
+const INV = { ev: '', open: '' };
+const matName = (it) => String(it.material || '').trim() || 'Material not given';
+function matRows(key) {
+  const m = {};
+  liveItems(key).forEach(({ it, e }) => { const k = matName(it); const g = (m[k] = m[k] || { mat: k, files: 0, qty: 0, sqft: 0, items: [] }); g.files++; g.qty += qtyOf(it); g.sqft += sqfOf(it); g.items.push({ it, e }); });
+  return Object.values(m).sort((a, b) => b.sqft - a.sqft || a.mat.localeCompare(b.mat));
+}
+function vStock() {
+  const evs = FEED.events || [], rows = matRows(INV.ev), tot = rows.reduce((a, r) => ({ files: a.files + r.files, qty: a.qty + r.qty, sqft: a.sqft + r.sqft }), { files: 0, qty: 0, sqft: 0 });
+  const max = Math.max(1, ...rows.map((r) => r.sqft));
+  return `<div class="flt">${`<select onchange="INV.ev=this.value;INV.open='';render()"><option value="">All live events (${evs.length})</option>${evs.map((e) => `<option value="${esc(e.key)}" ${INV.ev === e.key ? 'selected' : ''}>${esc(e.client)}</option>`).join('')}</select>`}</div>
+    ${kpiTiles([[rows.length, 'Materials'], [n0(tot.files), 'Files'], [n0(tot.qty), 'Pieces (Qty)'], [n0(tot.sqft), 'Sq ft']])}
+    <div class="acts2"><button class="btn ghost" onclick="stockShare()">${I.share} Share on WhatsApp</button><button class="btn ghost" onclick="stockPdf()">${I.dl} Download PDF</button></div>
+    <div class="sec"><h3>Material-wise</h3><span style="color:var(--mut);font-size:12.5px">tap a material for its files</span></div>
+    ${rows.length ? `<div class="mats">${rows.map((r) => `<div class="mat ${INV.open === r.mat ? 'open' : ''}"><div class="mh" onclick="INV.open=INV.open==='${esc(r.mat).replace(/'/g, '\\\'')}'?'':'${esc(r.mat).replace(/'/g, '\\\'')}';render()">
+        <div class="mt"><b>${esc(r.mat)}</b><span>${r.files} file${r.files === 1 ? '' : 's'} · Qty ${n0(r.qty)}</span></div><div class="mv"><b>${n0(r.sqft)}</b><span>sq ft</span></div>${I.chev}</div>
+        <div class="bar"><i style="width:${(r.sqft / max) * 100}%"></i></div>
+        ${INV.open === r.mat ? `<div class="ml">${r.items.map(({ it, e }) => `<div class="mi" onclick="openFile('${esc(it.id)}')"><div><b>${it.no ? esc(it.no) + ' · ' : ''}${esc(it.product)}</b><small>${esc(e.client)}</small></div><span>${esc(it.size ? printSize(it).card : '–')} · Qty ${esc(it.qty || 1)} · ${n0(sqfOf(it))} sq ft</span></div>`).join('')}</div>` : ''}</div>`).join('')}</div>` : emptyBox('No live events right now.')}
+    ${!INV.ev && evs.length > 1 ? `<div class="sec"><h3>Event-wise</h3></div><div class="pbars">${evs.map((e) => { const it = liveItems(e.key); return `<div class="ck" onclick="INV.ev='${esc(e.key)}';render()"><div class="t"><span class="l">${esc(e.client)}${I.chev}</span><span class="v">${it.length} files · ${n0(it.reduce((a, x) => a + sqfOf(x.it), 0))} sq ft</span></div></div>`; }).join('')}</div>` : ''}`;
+}
+const evName = (key) => key ? ((FEED.events || []).find((e) => e.key === key)?.client || '') : 'All live events';
+function stockText() {
+  const rows = matRows(INV.ev); const tot = rows.reduce((a, r) => a + r.sqft, 0);
+  return `*${FEED.company || 'PrintFlow'} – Material-wise* \n${evName(INV.ev)} · ${new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}\n\n${rows.map((r) => `• ${r.mat}: ${r.files} file${r.files === 1 ? '' : 's'}, Qty ${n0(r.qty)}, ${n0(r.sqft)} sq ft`).join('\n')}\n\nTotal: ${n0(tot)} sq ft`;
+}
+async function shareText(t) { try { if (navigator.share) { await navigator.share({ text: t }); return; } } catch (e) { if (e?.name === 'AbortError') return; } location.href = 'https://wa.me/?text=' + encodeURIComponent(t); }
+function stockShare() { shareText(stockText()); }
+function stockPdf() {
+  const rows = matRows(INV.ev), tot = rows.reduce((a, r) => ({ f: a.f + r.files, q: a.q + r.qty, s: a.s + r.sqft }), { f: 0, q: 0, s: 0 });
+  const body = []; rows.forEach((r) => { body.push({ bold: true, fill: 1, cells: [r.mat, String(r.files), n0(r.qty), n0(r.sqft)] }); r.items.forEach(({ it, e }) => body.push({ cells: [`   ${it.no ? it.no + ' · ' : ''}${it.product} – ${e.client}${it.size ? ' (' + printSize(it).card + ')' : ''}`, '', n0(qtyOf(it)), n0(sqfOf(it))] })); });
+  body.push({ bold: true, total: 1, cells: ['Total', String(tot.f), n0(tot.q), n0(tot.s)] });
+  sendPdf(tablePdf({ title: 'MATERIAL-WISE REPORT', head: evName(INV.ev), sub: `${rows.length} materials · ${tot.f} files · ${n0(tot.s)} sq ft`, cols: [['Material / File', 0.58], ['Files', 0.1, 'r'], ['Qty', 0.14, 'r'], ['Sq ft', 0.18, 'r']], rows: body }), `${evName(INV.ev)} - Materials`);
+}
+
+// ---- Production: live events, progress, delayed files
+function vProd() {
+  const rows = liveItems(''), c = cnt(rows), evs = FEED.events || [];
+  const late = rows.filter((r) => isDelayed(r.it)).sort((a, b) => String(a.it.at).localeCompare(String(b.it.at)));
+  return `${kpiTiles([[evs.length, 'Live events', '', "evTab='live';go('events')"], [c.n, 'Files', ''], [c.ap, 'Completed', 'g'], [c.pr + c.open + c.p, 'In work', 'b'], [c.sb, 'Waiting approval', 'v'], [c.rw, 'Rework', 'r'], [late.length, 'Delayed', 'r'], [(FEED.audit || []).length, 'Activities', '', "go('activity')"]])}
+    <div class="acts2"><button class="btn ghost" onclick="shareText(prodText())">${I.share} Share on WhatsApp</button><button class="btn ghost" onclick="prodPdf()">${I.dl} Download PDF</button></div>
+    <div class="sec"><h3>Event-wise progress</h3></div><div class="pbars">${evs.map((e) => pbar(esc(e.client), cnt(e.items.filter((it) => it.status !== 'deleted').map((it) => ({ it }))), `openEvent('${esc(e.key)}')`)).join('') || '<div style="padding:10px 0;color:var(--mut)">No live events</div>'}</div>
+    <div class="sec"><h3>Delayed files</h3><span style="color:var(--mut);font-size:12.5px">over ${FEED.delayHours || 48} h</span></div>
+    ${late.length ? late.slice(0, 40).map((r) => `<div class="act" onclick="openFile('${esc(r.it.id)}')"><div class="ic" style="background:#fef3f2;color:#b42318">${I.clock}</div><div class="m"><b>${r.it.no ? 'File ' + esc(r.it.no) + ' – ' : ''}${esc(r.it.product)}</b><div class="s">${esc(r.e.client)} · ${esc(stName(r.it.st))} · shared ${esc(ago(r.it.at))}</div></div></div>`).join('') : emptyBox('Nothing delayed.')}`;
+}
+function prodText() {
+  const evs = FEED.events || [];
+  return `*${FEED.company || 'PrintFlow'} – Production status*\n${new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}\n\n${evs.map((e) => { const c = cnt(e.items.filter((it) => it.status !== 'deleted').map((it) => ({ it }))); return `• ${e.client}: ${c.ap}/${c.n} done${c.sb ? `, ${c.sb} waiting approval` : ''}${c.rw ? `, ${c.rw} rework` : ''}${c.late ? `, ${c.late} delayed` : ''}`; }).join('\n') || 'No live events'}`;
+}
+function prodPdf() {
+  const body = [];
+  (FEED.events || []).forEach((e) => { const items = e.items.filter((it) => it.status !== 'deleted'), c = cnt(items.map((it) => ({ it })));
+    body.push({ bold: true, fill: 1, cells: [`${e.client} (from ${dmy(e.startDay)})`, `${c.ap}/${c.n}`, String(c.rw), String(c.late)] });
+    items.forEach((it) => body.push({ cells: [`   ${it.no ? it.no + ' · ' : ''}${it.product}${it.size ? ' (' + printSize(it).card + ', Qty ' + (it.qty || 1) + ')' : ''}`, stName(it.st), it.st?.s === 'rework' ? 'Yes' : '', isDelayed(it) ? 'Yes' : ''] })); });
+  sendPdf(tablePdf({ title: 'PRODUCTION STATUS', head: 'All live events', sub: `${(FEED.events || []).length} live events`, cols: [['Event / File', 0.56], ['Status', 0.22], ['Rework', 0.11, 'r'], ['Delayed', 0.11, 'r']], rows: body }), 'Production status');
+}
+
+// ---- every department: the files of one event as a PDF list
+function filesPdf(key) {
+  const e = (FEED.events || []).find((x) => x.key === key); if (!e) return;
+  const items = e.items.filter((it) => it.status !== 'deleted'), ven = !noVen() && items.some((it) => it.vendor);
+  const cols = ven ? [['File', 0.4], ['Material', 0.15], ['Size', 0.13], ['Qty', 0.06, 'r'], ['Sq ft', 0.08, 'r'], ['Vendor', 0.18]] : [['File', 0.46], ['Material', 0.18], ['Size', 0.14], ['Qty', 0.08, 'r'], ['Sq ft', 0.14, 'r']];
+  const body = items.map((it) => ({ cells: [`${it.no ? it.no + ' · ' : ''}${it.product} – ${stName(it.st)}`, it.material || '', it.size ? printSize(it).card : '', String(it.qty || 1), n0(sqfOf(it)), ...(ven ? [it.vendor || ''] : [])] }));
+  body.push({ bold: true, total: 1, cells: ['Total', '', '', n0(items.reduce((a, it) => a + qtyOf(it), 0)), n0(items.reduce((a, it) => a + sqfOf(it), 0)), ...(ven ? [''] : [])] });
+  sendPdf(tablePdf({ title: 'FILES LIST', head: e.client, sub: `Working from ${dmy(e.startDay)} · ${items.length} files`, cols, rows: body }), `${e.client} - Files`);
+}
+function myFilesPdf() {
+  const all = myFiles(), list = MF.f === 'all' ? all : all.filter((it) => mfKind(it) === MF.f);
+  const body = list.map((it) => ({ cells: [`${it.no ? it.no + ' · ' : ''}${it.product} – ${it.client || ''}`, it.size ? printSize(it).card : '', String(it.qty || 1), stName(it.st), it.vendor || ''] }));
+  sendPdf(tablePdf({ title: 'MY FILES', head: nice(FEED.name || ''), sub: `${list.length} files · last 30 days`, cols: [['File', 0.44], ['Size', 0.14], ['Qty', 0.06, 'r'], ['Status', 0.18], ['Vendor', 0.18]], rows: body }), `${nice(FEED.name || 'My')} - Files`);
+}
+async function sendPdf(blobP, name) {
+  try {
+    const file = new File([await blobP], `${safeFile(name)}.pdf`, { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e?.name === 'AbortError') return; } }
+    shpSave(file);
+  } catch (e) { toast('Could not make the PDF: ' + e.message); }
+}
+/** a table report in the PrintFlow look (A4, navy band with the logo, zebra rows, page numbers) */
+async function tablePdf({ title, head, sub, cols, rows }) {
+  const W = 595.28, H = 841.89, M = 34, company = FEED.company || CFG?.company || 'PrintFlow', TW = W - 2 * M;
+  let logo = null; try { logo = await pdfJpeg(logoSrc(), 360, '#ffffff'); } catch { logo = null; }
+  const today = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  const xs = []; let x0 = M; cols.forEach(([, w]) => { xs.push(x0); x0 += w * TW; });
+  const RH = 18, pages = []; let cur = null, y = 0;
+  const newPage = () => { cur = { rows: [] }; pages.push(cur); y = (pages.length === 1 ? 172 : 70) + RH; };
+  newPage(); rows.forEach((r) => { if (y + RH > H - 54) newPage(); cur.rows.push({ ...r, y }); y += RH; });
+  const objs = []; const add = (parts) => { objs.push(parts); return objs.length; };
+  add(null); add(null);
+  const F1 = add([toBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>')]);
+  const F2 = add([toBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>')]);
+  const logoRef = logo ? add([toBytes(`<< /Type /XObject /Subtype /Image /Width ${logo.w} /Height ${logo.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${logo.bytes.length} >>\nstream\n`), logo.bytes, toBytes('\nendstream')]) : 0;
+  const f = (n) => (Math.round(n * 100) / 100).toString();
+  const T = (x, yy, size, bold, s, rgb = '0.06 0.09 0.16') => `BT /${bold ? 'F2' : 'F1'} ${size} Tf ${rgb} rg ${f(x)} ${f(H - yy)} Td ${pdfStr(s)} Tj ET\n`;
+  const R = (x, yy, w, h, rgb) => `${rgb} rg ${f(x)} ${f(H - yy - h)} ${f(w)} ${f(h)} re f\n`;
+  const cell = (s, i, yy, size, bold, rgb) => { const w = cols[i][1] * TW - 10; const t = wrap(String(s ?? ''), size, bold, w, 1)[0] || ''; const tx = cols[i][2] === 'r' ? xs[i] + cols[i][1] * TW - 5 - textW(t, size, bold) : xs[i] + 5; return T(tx, yy, size, bold, t, rgb); };
+  const pageRefs = [];
+  pages.forEach((pg, pi) => {
+    let c = '';
+    if (pi === 0) {
+      c += R(0, 0, W, 112, '0.043 0.122 0.227'); let tx = M;
+      if (logoRef) { const lh = 52, lw = Math.min(150, logo.w * lh / logo.h); c += R(M - 6, 26, lw + 12, lh + 12, '1 1 1'); c += `q ${f(lw)} 0 0 ${f(lh)} ${f(M)} ${f(H - 32 - lh)} cm /Lg Do Q\n`; tx = M + lw + 22; }
+      c += T(tx, 50, 17, true, company, '1 1 1'); c += T(tx, 70, 10.5, false, title, '0.56 0.79 0.98'); c += T(tx, 90, 9, false, `Generated ${today} · PrintFlow`, '0.75 0.8 0.88');
+      c += T(M, 140, 14, true, head || ''); c += T(M, 157, 9.5, false, sub || '', '0.4 0.44 0.52');
+    } else { c += T(M, 40, 9.5, true, company); const rt = `${latin(head || '')} · ${title}`; c += T(W - M - textW(rt, 9, false), 40, 9, false, rt, '0.4 0.44 0.52'); c += R(M, 50, TW, 1.2, '0.11 0.31 0.85'); }
+    const hy = (pi === 0 ? 172 : 70);
+    c += R(M, hy, TW, RH, '0.91 0.94 0.99'); cols.forEach(([t], i) => { c += cell(t, i, hy + 12.5, 8.4, true, '0.11 0.25 0.6'); });
+    pg.rows.forEach((r, ri) => {
+      if (r.total) c += R(M, r.y, TW, RH, '0.043 0.122 0.227'); else if (r.fill) c += R(M, r.y, TW, RH, '0.95 0.96 0.98'); else if (ri % 2) c += R(M, r.y, TW, RH, '0.985 0.988 0.992');
+      r.cells.forEach((v, i) => { c += cell(v, i, r.y + 12.5, 8.4, !!r.bold, r.total ? '1 1 1' : '0.06 0.09 0.16'); });
+    });
+    c += R(M, H - 40, TW, 0.6, '0.86 0.88 0.91'); c += T(M, H - 26, 8, false, `${company} · ${latin(head || '')} · ${title}`, '0.4 0.44 0.52');
+    const pn = `Page ${pi + 1} of ${pages.length}`; c += T(W - M - textW(pn, 8, false), H - 26, 8, false, pn, '0.4 0.44 0.52');
+    const body = toBytes(c); const cont = add([toBytes(`<< /Length ${body.length} >>\nstream\n`), body, toBytes('\nendstream')]);
+    pageRefs.push(add([toBytes(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${F1} 0 R /F2 ${F2} 0 R >> /XObject << ${pi === 0 && logoRef ? `/Lg ${logoRef} 0 R` : ''} >> >> /Contents ${cont} 0 R >>`)]));
+  });
+  objs[0] = [toBytes('<< /Type /Catalog /Pages 2 0 R >>')]; objs[1] = [toBytes(`<< /Type /Pages /Kids [${pageRefs.map((r) => r + ' 0 R').join(' ')}] /Count ${pageRefs.length} >>`)];
+  const out = [toBytes('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n')]; let off = out[0].length; const xref = [];
+  objs.forEach((parts, i) => { xref.push(off); const hd = toBytes(`${i + 1} 0 obj\n`), tl = toBytes('\nendobj\n'); out.push(hd, ...parts, tl); off += hd.length + tl.length + parts.reduce((a, p) => a + p.length, 0); });
+  out.push(toBytes(`xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${xref.map((o) => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${off}\n%%EOF\n`));
+  return new Blob(out, { type: 'application/pdf' });
 }
 
 // a dashboard tile / progress row opens the list of those files (tap a file for its page)
