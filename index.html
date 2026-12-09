@@ -461,9 +461,15 @@ async function loadCfg() {
 }
 async function call(action, payload = {}) {
   let r;
-  try { r = await fetch(CFG.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ app: action, token: S?.token, ...payload }), redirect: 'follow' }); }
-  catch { throw new Error('No internet connection'); }
-  const j = await r.json().catch(() => ({ ok: false, error: 'Server is busy – try again' }));
+  // v2.21: every request has a time limit – on iPhone a request cut off while the app was in the background could hang for ever and block every later refresh
+  const ms = /photo|upload/.test(action) ? 120000 : action === 'feed' ? 30000 : 60000;
+  const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), ms) : null;
+  let txt = '';
+  try { r = await fetch(CFG.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ app: action, token: S?.token, ...payload }), redirect: 'follow', signal: ac?.signal }); txt = await r.text(); }
+  catch (e) { throw new Error(e?.name === 'AbortError' ? 'The connection is slow – try again' : 'No internet connection'); }
+  finally { clearTimeout(tm); }
+  let j; try { j = JSON.parse(txt); } catch { j = { ok: false, error: 'Server is busy – try again' }; }
+  if (j && typeof j === 'object') Object.defineProperty(j, '_raw', { value: txt, enumerable: false });
   if (!j.ok) { if (j.relogin) { logout(true); } throw new Error(j.error || 'Something went wrong'); }
   return j;
 }
@@ -490,11 +496,29 @@ async function prunePdfCache() {
 }
 
 // ---------------------------------------------------------------- refresh
+let busyAt = 0, lastFeedSig = '', lastTouch = 0, rrWait = null;
+addEventListener('touchstart', () => { lastTouch = Date.now(); }, { passive: true, capture: true });
+addEventListener('scroll', () => { lastTouch = Date.now(); }, { passive: true });
+/** v2.21: never rebuild the screen while a finger is on it, the page is scrolling, a box is being typed in or a sheet is open (the tap was lost on iPhone) */
+function safeReRender() {
+  clearTimeout(rrWait);
+  const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+  if (Date.now() - lastTouch < 900 || typing || $('.sheet-bg') || $('.cam') || $('.pdfv')) { rrWait = setTimeout(safeReRender, 700); return; }
+  reRender();
+}
 async function refresh(manual = false) {
+  if (busy && Date.now() - busyAt > 45000) busy = false; // a request that never came back does not block the app any more
   if (busy || !S) return;
-  busy = true; spinTop(true);
+  busy = true; busyAt = Date.now(); spinTop(true);
   try {
-    const { feed } = await call('feed');
+    const res = await call('feed'), feed = res.feed;
+    const sig = String(res._raw || '').replace(/"generatedAt":"[^"]*"/, '');
+    if (sig && sig === lastFeedSig && FEED) { // nothing changed: no saving, no redrawing (keeps the phone quick)
+      LS.set('feedAt', Date.now()); const t = $('#ts'); if (t) t.textContent = 'Updated just now';
+      if (manual) toast('Up to date');
+      return;
+    }
+    lastFeedSig = sig;
     const first = !LS.get('hist', null);
     const fresh = mergeHistory(feed);
     FEED = feed; overlayQueue(); LS.set('feed', feed); LS.set('feedAt', Date.now());
@@ -503,7 +527,7 @@ async function refresh(manual = false) {
       pop(n === 1 ? `${upTitle[f.type] || 'Update'} – ${f.client || f.vendor}` : `${n} new updates`, fresh.slice(0, 3).map((a) => a.type === 'event' ? `Event: ${a.event?.client || ''} ${evDate(a.event?.date)}` : `${a.item.no ? 'File ' + a.item.no + ' – ' : ''}${a.item.product}`).join('\n'));
     }
     if (first) LS.set('read', Date.now());
-    reRender();
+    if (manual) reRender(); else safeReRender();
     prefetchThumbs(); prefetchPhotos(); runQueue(); setTimeout(prefetchPdfs, 4000);
     if (manual) toast('Up to date');
   } catch (e) { if (manual || !FEED) toast(e.message); }
@@ -758,7 +782,7 @@ function vMe() {
       <div class="row">${I.db}<div class="m"><b>Saved on this phone</b><small>${hist} update(s) · kept ${KEEP_DAYS} days, then removed automatically</small></div><button class="btn sm ghost" onclick="clearData()">Clear</button></div>
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.20</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.21</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -1097,10 +1121,18 @@ function askPending(id) {
 }
 // ---------------------------------------------------------------- v9: offline queue (IndexedDB) – photos and statuses are kept until the server confirms
 let QUEUE = [], qBusy = false, qFail = 0;
-function idb() { return new Promise((res, rej) => { const r = indexedDB.open('pf-q', 1); r.onupgradeneeded = () => r.result.createObjectStore('q', { keyPath: 'qid' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
-async function qAll() { try { const db = await idb(); return await new Promise((res) => { const t = db.transaction('q').objectStore('q').getAll(); t.onsuccess = () => res((t.result || []).sort((a, b) => a.qid.localeCompare(b.qid))); t.onerror = () => res([]); }); } catch { return []; } }
-async function qPut(o) { const db = await idb(); return new Promise((res, rej) => { const t = db.transaction('q', 'readwrite'); t.objectStore('q').put(o); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
-async function qDel(qid) { try { const db = await idb(); await new Promise((res) => { const t = db.transaction('q', 'readwrite'); t.objectStore('q').delete(qid); t.oncomplete = res; t.onerror = res; }); } catch {} }
+// v2.21: one saved connection with a time limit (iPhone sometimes leaves the phone's database hanging after the app was in the background);
+// if it does not answer, the waiting work is kept in memory and still sent
+let DB = null, MEMQ = [];
+const tmo = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('db-timeout')), ms))]);
+function idb() {
+  if (DB) return Promise.resolve(DB);
+  return tmo(new Promise((res, rej) => { const r = indexedDB.open('pf-q', 1); r.onupgradeneeded = () => r.result.createObjectStore('q', { keyPath: 'qid' }); r.onsuccess = () => { DB = r.result; DB.onclose = () => { DB = null; }; DB.onversionchange = () => { try { DB.close(); } catch {} DB = null; }; res(DB); }; r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('blocked')); }), 4000);
+}
+const dbReset = () => { try { DB?.close(); } catch {} DB = null; };
+async function qAll() { let list = []; try { const db = await idb(); list = await tmo(new Promise((res) => { const t = db.transaction('q').objectStore('q').getAll(); t.onsuccess = () => res(t.result || []); t.onerror = () => res([]); }), 4000); } catch { dbReset(); } const ids = new Set(list.map((o) => o.qid)); return [...list, ...MEMQ.filter((o) => !ids.has(o.qid))].sort((a, b) => a.qid.localeCompare(b.qid)); }
+async function qPut(o) { try { const db = await idb(); await tmo(new Promise((res, rej) => { const t = db.transaction('q', 'readwrite'); t.objectStore('q').put(o); t.oncomplete = res; t.onerror = () => rej(t.error); }), 4000); MEMQ = MEMQ.filter((x) => x.qid !== o.qid); } catch { dbReset(); if (!MEMQ.some((x) => x.qid === o.qid)) MEMQ.push(o); else MEMQ = MEMQ.map((x) => (x.qid === o.qid ? o : x)); } }
+async function qDel(qid) { MEMQ = MEMQ.filter((x) => x.qid !== qid); try { const db = await idb(); await tmo(new Promise((res) => { const t = db.transaction('q', 'readwrite'); t.objectStore('q').delete(qid); t.oncomplete = res; t.onerror = res; }), 4000); } catch { dbReset(); } }
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 async function enqueue(op) {
   op.qid = Date.now().toString().padStart(15, '0') + '-' + uid(); op.at = new Date().toISOString(); op.tries = 0;
@@ -1122,8 +1154,10 @@ function overlayQueue() {
     });
   }
 }
+let qBusyAt = 0;
 async function runQueue() {
-  if (qBusy || !S) return; qBusy = true;
+  if (qBusy && Date.now() - qBusyAt > 180000) qBusy = false; // v2.21: never stuck
+  if (qBusy || !S) return; qBusy = true; qBusyAt = Date.now();
   try {
     QUEUE = await qAll();
     for (const op of QUEUE) {
@@ -1181,9 +1215,12 @@ const isFlex = (m) => /flex|blackout|star|matte|normal|backlit/i.test(m || '') &
 function ftOf(inch) { if (!(inch > 0)) return null; for (const step of [12, 6]) for (const b of [0, 1, 2]) { const x = inch - 2 * b; if (x >= 12 && Math.abs(x / step - Math.round(x / step)) < 1e-6) return { ft: x / 12, bleed: b }; } return null; } // under 1 ft stays in inches
 function printSize(it) {
   const raw = String(it?.size || ''), m = raw.match(/([\d.]+)\s*[×x]\s*([\d.]+)/);
-  if (!m || !isFlex(it.material)) return { card: raw, full: raw };
-  const w = +m[1], h = +m[2], a = ftOf(w), b = ftOf(h);
-  if (!a || !b) return { card: raw, full: raw };
+  if (!m) return { card: raw, full: raw };
+  const w = +m[1], h = +m[2], f2 = (n) => String(Math.round(n * 100) / 100);
+  const exact = () => { const card = `${f2(w / 12)} × ${f2(h / 12)} ft`; return { card, full: `${card} (no margin)` }; }; // v2.21: vinyl & other non-flex – no margin, shown in feet
+  if (!isFlex(it.material)) return exact();
+  const a = ftOf(w), b = ftOf(h);
+  if (!a || !b) { const card = `${f2(w / 12)} × ${f2(h / 12)} ft`; return { card, full: `${card} (${w} × ${h} in)` }; }
   const f = (n) => String(Math.round(n * 10) / 10), card = `${f(a.ft)} × ${f(b.ft)} ft`;
   const bl = !a.bleed && !b.bleed ? 'no bleed' : a.bleed === b.bleed ? `${a.bleed} in bleed each side` : `bleed ${a.bleed} in left & right, ${b.bleed} in top & bottom`;
   return { card, full: `${card} (${w} × ${h} in, ${bl})` };
@@ -1860,7 +1897,8 @@ async function installApp() { if (!deferredInstall) return; deferredInstall.prom
   shell(); refresh(); ensurePush(); runQueue();
   prunePdfCache();
   setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, 8000); // real time while the app is open
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (Date.now() - LS.get('feedAt', 0) > 3000) refresh(); if ($('#gate')) ensurePush(); } });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (Date.now() - LS.get('feedAt', 0) > 3000) refresh(); runQueue(); if ($('#gate')) ensurePush(); } });
+  addEventListener('pageshow', (e) => { if (e.persisted) { dbReset(); refresh(); runQueue(); } }); // v2.21: iPhone brings the app back from memory
   setInterval(() => { if (FEED) $('#ts').textContent = `Updated ${ago(new Date(LS.get('feedAt', Date.now())).toISOString())}`; }, 30000);
 })();
 </script>
