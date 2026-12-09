@@ -34,35 +34,34 @@ h1{margin:14px 0 4px;font-size:24px}h1 span{color:#0ea5e9}
   <p class="co">SAM MOVIES ENTERTAINMENT PVT. LTD.</p>
   <div class="ph" id="ph"><b>Open this link on your computer.</b> PrintFlow is installed on a Windows PC (WhatsApp Desktop or WhatsApp Web).</div>
   <button class="go" id="go" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Install PrintFlow</button>
-  <div class="steps" id="steps"><b>Almost done:</b> open the downloaded file <b>Install PrintFlow</b> (bottom or top of the browser). If Windows asks, choose <b>Keep</b> / <b>Run</b>.<br>PrintFlow installs itself in <b>Documents\PrintFlow</b> (about 3 minutes) and opens – then log in with the Login ID and password from your WhatsApp message.</div>
+  <div class="steps" id="steps"><b>The file "PrintFlow Setup" is downloading.</b><ol style="margin:8px 0 6px;padding-left:20px">
+    <li>Open it (Downloads), click <b>Extract all</b> › <b>Extract</b>.</li>
+    <li>In the folder that opens, double-click <b>INSTALL PrintFlow</b>.<br><span style="color:#667085">If Windows shows "Windows protected your PC": click <b>More info</b> › <b>Run anyway</b>.</span></li>
+    <li>Wait about 5 minutes – PrintFlow installs in <b>Documents\PrintFlow</b> and opens. Log in with the Login ID and password from your WhatsApp message.</li></ol></div>
   <div class="alt">Problem? <a id="alt">Install with the Run box instead</a></div>
   <div class="cmd" id="cmd"></div>
 </div>
 <script>
 (function () {
-  var id = (location.hash.slice(1) || '').replace(/[^\w-]/g, '');
+  var h = location.hash.slice(1), q = {};
+  h.split('&').forEach(function (kv) { var p = kv.split('='); if (p.length === 2) q[p[0]] = p[1].replace(/[^\w-]/g, ''); });
+  var zip = q.z || '', ps1 = q.s || (h.indexOf('=') < 0 ? h.replace(/[^\w-]/g, '') : '');
   var go = document.getElementById('go');
-  if (!id) { go.disabled = true; go.style.opacity = .5; document.querySelector('.co').innerHTML += '<br><span class="bad">This install link is not complete – ask the Admin for a new one.</span>'; return; }
+  if (!zip && !ps1) { go.disabled = true; go.style.opacity = .5; document.querySelector('.co').innerHTML += '<br><span class="bad">This install link is not complete – ask the Admin for a new one.</span>'; return; }
   if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) document.getElementById('ph').style.display = 'block';
-  var url = 'https://drive.usercontent.google.com/download?id=' + id + '&export=download';
-  // (same as the Master's WhatsApp text) downloads the setup to TEMP and runs it; any problem stays on screen
-  var line = 'powershell -ep Bypass -c "[Net.ServicePointManager]::SecurityProtocol=3072;$f=$env:TEMP+\'\\pf.ps1\';try{iwr -useb \'' + url + '\' -OutFile $f;& $f}catch{echo $_;pause}"';
+  var u = function (id) { return 'https://drive.usercontent.google.com/download?id=' + id + '&export=download&confirm=t'; };
+  var line = ps1 ? 'powershell -ep Bypass -c "[Net.ServicePointManager]::SecurityProtocol=3072;$f=$env:TEMP+\'\\pf.ps1\';try{iwr -useb \'https://drive.usercontent.google.com/download?id=' + ps1 + '&export=download\' -OutFile $f;& $f}catch{echo $_;pause}"' : '';
   go.onclick = function () {
-    var cmd = ['@echo off', 'title PrintFlow Setup', 'echo.', 'echo   Getting PrintFlow setup - please wait...', 'echo.',
-      'powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol=3072; try { Invoke-WebRequest -UseBasicParsing \'' + url + '\' -OutFile ($env:TEMP + \'\\pf-setup.ps1\') } catch { Write-Host (\'  Download failed: \' + $_.Exception.Message) -ForegroundColor Red; exit 1 }"',
-      'if errorlevel 1 goto fail',
-      'findstr /b /c:"$ErrorActionPreference" "%TEMP%\\pf-setup.ps1" >nul || goto expired',
-      'powershell -NoProfile -ExecutionPolicy Bypass -File "%TEMP%\\pf-setup.ps1"',
-      'exit /b 0',
-      ':expired', 'echo   This install link has expired or was removed. Ask the Admin to send a new one.',
-      ':fail', 'echo.', 'echo   Setup could not finish. Take a photo of this window and send it to the Admin.', 'pause', ''].join('\r\n');
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([cmd], { type: 'application/octet-stream' }));
-    a.download = 'Install PrintFlow.cmd';
-    document.body.appendChild(a); a.click(); a.remove();
+    if (zip) { location.href = u(zip); }
+    else { // older links: small installer file
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['@echo off\r\n' + line + '\r\npause\r\n'], { type: 'application/octet-stream' })); a.download = 'Install PrintFlow.cmd'; document.body.appendChild(a); a.click(); a.remove();
+    }
     document.getElementById('steps').classList.add('on');
   };
-  document.getElementById('alt').onclick = function () {
+  if (!zip) document.getElementById('steps').innerHTML = '<b>Almost done:</b> open the downloaded file <b>Install PrintFlow</b>. If Windows asks, choose <b>More info › Run anyway</b>.';
+  var alt = document.getElementById('alt');
+  if (!line) alt.parentNode.style.display = 'none';
+  alt.onclick = function () {
     var c = document.getElementById('cmd');
     c.innerHTML = 'Press <b>Windows key + R</b>, paste this line and press <b>Enter</b>:<br><br>' + line.replace(/&/g, '&amp;').replace(/</g, '&lt;');
     c.style.display = 'block';

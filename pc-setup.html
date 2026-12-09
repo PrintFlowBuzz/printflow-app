@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install PrintFlow – SAM MOVIES ENTERTAINMENT PVT. LTD.</title>
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Install PrintFlow">
+<meta property="og:description" content="Tap to install PrintFlow on your PC – SAM MOVIES ENTERTAINMENT PVT. LTD.">
+<meta property="og:image" content="https://printflowbuzz.github.io/printflow-app/icons/icon-512.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0b1f3a,#123a6b);font:15px "Segoe UI",system-ui,-apple-system,sans-serif;color:#1d2939;padding:20px}
+.b{background:#fff;border-radius:20px;padding:34px 34px 26px;max-width:460px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.b img{width:72px;height:72px;border-radius:16px}
+h1{margin:14px 0 4px;font-size:24px}h1 span{color:#0ea5e9}
+.co{color:#667085;margin:0 0 20px}
+.go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:linear-gradient(90deg,#1d4ed8,#0ea5e9);color:#fff;border:0;border-radius:14px;padding:16px 18px;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(29,78,216,.35)}
+.go:hover{filter:brightness(1.05)}.go svg{flex:none}
+.steps{text-align:left;margin:18px 0 0;padding:14px 16px;background:#f5f8ff;border:1px solid #dbe4ff;border-radius:12px;color:#344054;font-size:13.5px;line-height:1.55;display:none}
+.steps.on{display:block}.steps b{color:#101828}
+.ph{display:none;margin:0 0 16px;padding:12px 14px;border-radius:12px;background:#fffaeb;border:1px solid #fedf89;color:#93370d;font-size:13.5px;text-align:left}
+.alt{margin-top:16px;font-size:12.5px;color:#667085}.alt a{color:#1d4ed8;cursor:pointer;text-decoration:underline}
+.cmd{display:none;margin-top:10px;text-align:left;font:12px Consolas,monospace;background:#f2f4f7;border:1px dashed #98a2b3;border-radius:8px;padding:10px;word-break:break-all;user-select:all}
+.bad{color:#b42318;font-weight:600}
+</style>
+</head>
+<body>
+<div class="b">
+  <img src="icons/icon-192.png" alt="">
+  <h1>Print<span>Flow</span></h1>
+  <p class="co">SAM MOVIES ENTERTAINMENT PVT. LTD.</p>
+  <div class="ph" id="ph"><b>Open this link on your computer.</b> PrintFlow is installed on a Windows PC (WhatsApp Desktop or WhatsApp Web).</div>
+  <button class="go" id="go" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Install PrintFlow</button>
+  <div class="steps" id="steps"><b>The file "PrintFlow Setup" is downloading.</b><ol style="margin:8px 0 6px;padding-left:20px">
+    <li>Open it (Downloads), click <b>Extract all</b> › <b>Extract</b>.</li>
+    <li>In the folder that opens, double-click <b>INSTALL PrintFlow</b>.<br><span style="color:#667085">If Windows shows "Windows protected your PC": click <b>More info</b> › <b>Run anyway</b>.</span></li>
+    <li>Wait about 5 minutes – PrintFlow installs in <b>Documents\PrintFlow</b> and opens. Log in with the Login ID and password from your WhatsApp message.</li></ol></div>
+  <div class="alt">Problem? <a id="alt">Install with the Run box instead</a></div>
+  <div class="cmd" id="cmd"></div>
+</div>
+<script>
+(function () {
+  var h = location.hash.slice(1), q = {};
+  h.split('&').forEach(function (kv) { var p = kv.split('='); if (p.length === 2) q[p[0]] = p[1].replace(/[^\w-]/g, ''); });
+  var zip = q.z || '', ps1 = q.s || (h.indexOf('=') < 0 ? h.replace(/[^\w-]/g, '') : '');
+  var go = document.getElementById('go');
+  if (!zip && !ps1) { go.disabled = true; go.style.opacity = .5; document.querySelector('.co').innerHTML += '<br><span class="bad">This install link is not complete – ask the Admin for a new one.</span>'; return; }
+  if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) document.getElementById('ph').style.display = 'block';
+  var u = function (id) { return 'https://drive.usercontent.google.com/download?id=' + id + '&export=download&confirm=t'; };
+  var line = ps1 ? 'powershell -ep Bypass -c "[Net.ServicePointManager]::SecurityProtocol=3072;$f=$env:TEMP+\'\\pf.ps1\';try{iwr -useb \'https://drive.usercontent.google.com/download?id=' + ps1 + '&export=download\' -OutFile $f;& $f}catch{echo $_;pause}"' : '';
+  go.onclick = function () {
+    if (zip) { location.href = u(zip); }
+    else { // older links: small installer file
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['@echo off\r\n' + line + '\r\npause\r\n'], { type: 'application/octet-stream' })); a.download = 'Install PrintFlow.cmd'; document.body.appendChild(a); a.click(); a.remove();
+    }
+    document.getElementById('steps').classList.add('on');
+  };
+  if (!zip) document.getElementById('steps').innerHTML = '<b>Almost done:</b> open the downloaded file <b>Install PrintFlow</b>. If Windows asks, choose <b>More info › Run anyway</b>.';
+  var alt = document.getElementById('alt');
+  if (!line) alt.parentNode.style.display = 'none';
+  alt.onclick = function () {
+    var c = document.getElementById('cmd');
+    c.innerHTML = 'Press <b>Windows key + R</b>, paste this line and press <b>Enter</b>:<br><br>' + line.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    c.style.display = 'block';
+    if (navigator.clipboard) navigator.clipboard.writeText(line).catch(function () {});
+  };
+})();
+</script>
+</body>
+</html>

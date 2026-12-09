@@ -1,5 +1,5 @@
 // PrintFlow phone app - works offline, shows notifications.
-const VERSION = 'pf-app-v27';
+const VERSION = 'pf-app-v28';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/badge-96.png', './vendor/pdf.min.mjs', './vendor/pdf.worker.min.mjs'];
 
 self.addEventListener('install', (e) => {
@@ -11,7 +11,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  if (u.pathname.endsWith('install.html')) return; // v9.8.3: the install page always comes fresh from the web
+  if (u.pathname.endsWith('install.html') || u.pathname.endsWith('pc-setup.html')) return; // v9.8.3: the install page always comes fresh from the web
   const fresh = u.pathname.endsWith('/') || u.pathname.endsWith('index.html') || u.pathname.endsWith('config.json');
   if (fresh) { // network first: new version / settings reach the phone
     e.respondWith(fetch(e.request).then((r) => { const cp = r.clone(); caches.open(VERSION).then((c) => c.put(e.request, cp)); return r; }).catch(() => caches.match(e.request)));
