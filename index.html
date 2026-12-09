@@ -341,6 +341,10 @@ nav.tabs{bottom:0;top:auto}
 .cam .strip .sl i{position:absolute;left:3px;bottom:3px;font-style:normal;font-size:10.5px;font-weight:800;color:#fff;background:rgba(0,0,0,.55);border-radius:999px;min-width:17px;height:17px;display:grid;place-items:center;padding:0 4px;box-sizing:border-box}
 .cam .strip .sl.em i{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);background:none;font-size:15px;color:rgba(255,255,255,.7)}
 .cam .go small{display:block;font-size:11.5px;font-weight:700;opacity:.85;margin-top:1px}.cam .go.nx{background:#1d4ed8}
+/* v2.15 photos one at a time */
+.cam .cb.three .go{flex:1;min-width:0;margin-left:8px;padding-left:10px;padding-right:10px}.cam .go.sv{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3)}
+.phprog{position:relative;margin-top:8px;height:24px;border-radius:999px;background:#eef2f6;overflow:hidden}.phprog i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#a6f4c5,#6ce9a6)}.phprog span{position:relative;display:block;text-align:center;font-size:11.5px;font-weight:700;line-height:24px;color:#05603a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+.phmore{margin-top:8px;text-align:center}.phmore button{background:none;border:0;color:#1d4ed8;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;padding:4px 6px}.phmore button svg{width:14px;height:14px}
 .stb3 .d em{font-style:normal;font-size:11px;font-weight:800;background:rgba(255,255,255,.25);border-radius:999px;min-width:18px;height:18px;padding:0 5px;display:inline-grid;place-items:center;margin-left:5px;box-sizing:border-box}
 </style>
 </head>
@@ -604,11 +608,16 @@ function stBtns(it) {
   if (it.status === 'deleted') return '';
   const st = it.st, id = esc(it.id), ev = eventOf(it.id), who = (x) => esc(nice(x || ''));
   let h = '';
-  if (st && st.s === 'approved') h = `<div class="fin">${I.check}<span>Approved by ${who(st.rv?.by || st.by)} · ${tm(st.rv?.at || st.at)}</span></div>`;
+  const boss = FEED.role === 'ceo' || FEED.role === 'director', need = photosNeeded(it), have = photosHave(it);
+  if (st && st.s === 'approved') h = `<div class="fin">${I.check}<span>Approved by ${who(st.rv?.by || st.by)}${st.rv?.nophoto ? ' (no photo)' : ''} · ${tm(st.rv?.at || st.at)}</span></div>`;
+  else if (st && st.s === 'submitted' && st.np) { // v2.15: done without photo – a CEO or Director decides
+    h = `<div class="fin sb">${I.clock}<span>No photo – ${who(st.np.by)} asked · waiting for CEO / Director</span></div>${st.np.note ? `<div class="pnote"><b>Reason:</b> ${esc(st.np.note)}</div>` : ''}`;
+    if (boss) h += `<div class="rvb" onclick="event.stopPropagation()"><button class="btn ok" onclick="npReview('${id}',true)">${I.check} Approve</button><button class="btn no" onclick="npAsk('${id}')">${I.cam} Ask for photo</button></div>`;
+  }
   else if (st && FIN[st.s]) h = `<div class="fin ${st.s === 'submitted' ? 'sb' : ''}">${I.check}<span>${st.s === 'submitted' ? 'Submitted' : 'Done'} by ${who(st.by)} · ${tm(st.at)}</span>${st.s === 'submitted' && !isHead(ev) ? `<span class="r"><button onclick="event.stopPropagation();openCamera('${id}',1)">Add photo</button></span>` : ''}</div>`;
   else if (st && st.s === 'rework') h = `<div class="rwbox" onclick="event.stopPropagation()"><b>Rework required</b> – ${who(st.rv?.by || st.by)}: ${esc(st.rv?.note || st.note)}<button class="btn" onclick="openCamera('${id}')">${I.cam} ${photosNeeded(it) > 1 ? `Retake ${photosNeeded(it)} photos` : 'Retake photo'} &amp; submit again</button></div>`;
-  else h = `<div class="stb3" onclick="event.stopPropagation()"><button class="pr ${st?.s === 'progress' ? 'on' : ''}" onclick="setStatus('${id}','progress')">${I.upd} In Progress</button><button class="d" onclick="openCamera('${id}')">${I.cam} Done${photosNeeded(it) > 1 ? `<em>${photosNeeded(it)}</em>` : ''}</button><button class="p ${st?.s === 'pending' ? 'on' : ''}" onclick="askPending('${id}')">${I.clock} Pending</button></div>${st?.s === 'pending' && st.note ? `<div class="pnote"><b>Reason:</b> ${esc(st.note)}</div>` : ''}`;
-  if (st && st.s === 'submitted' && isHead(ev)) h += `<div class="rvb" onclick="event.stopPropagation()"><button class="btn ok" onclick="review('${id}',true)">${I.check} Approve</button><button class="btn no" onclick="askRework('${id}')">${I.upd} Send Back</button></div>`;
+  else h = `<div class="stb3" onclick="event.stopPropagation()"><button class="pr ${st?.s === 'progress' ? 'on' : ''}" onclick="setStatus('${id}','progress')">${I.upd} In Progress</button>${have >= need && have > 0 ? `<button class="d go" onclick="markDone('${id}')">${I.check} Done</button>` : `<button class="d" onclick="openCamera('${id}')">${I.cam} Done</button>`}<button class="p ${st?.s === 'pending' ? 'on' : ''}" onclick="askPending('${id}')">${I.clock} Pending</button></div>${st?.s === 'pending' && st.note ? `<div class="pnote"><b>Reason:</b> ${esc(st.note)}</div>` : ''}${need > 1 && have < need ? `<div class="phprog"><i style="width:${Math.round((have / need) * 100)}%"></i><span>${have ? `${have} of ${need} photos saved – take the rest any time` : `Qty ${qtyOf(it)} – ${need} photos needed (one at a time is fine)`}</span></div>` : ''}${have >= need && have < qtyOf(it) && have > 0 ? `<div class="phmore"><button onclick="event.stopPropagation();openCamera('${id}',1)">${I.cam} Add more photos (optional)</button></div>` : ''}${isHead(ev) ? `<div class="phmore"><button onclick="event.stopPropagation();askNoPhoto('${id}')">Done without photo</button></div>` : ''}`;
+  if (st && st.s === 'submitted' && isHead(ev) && !st.np) h += `<div class="rvb" onclick="event.stopPropagation()"><button class="btn ok" onclick="review('${id}',true)">${I.check} Approve</button><button class="btn no" onclick="askRework('${id}')">${I.upd} Send Back</button></div>`;
   return h;
 }
 const itemCard = (it, act = true) => `<div class="card item" data-id="${esc(it.id)}" onclick="openFile('${esc(it.id)}')">
@@ -707,7 +716,7 @@ function vMe() {
       <div class="row">${I.db}<div class="m"><b>Saved on this phone</b><small>${hist} update(s) · kept ${KEEP_DAYS} days, then removed automatically</small></div><button class="btn sm ghost" onclick="clearData()">Clear</button></div>
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.14</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.15</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -880,6 +889,8 @@ function overlayQueue() {
     walkItems(op.id, (x) => {
       const st = x.st = x.st ? { ...x.st, photos: [...(x.st.photos || [])] } : { photos: [], hist: [] };
       if (op.kind === 'photo' && !st.photos.some((p) => p.cid === op.cid)) st.photos.push({ pid: 'local:' + op.cid, cid: op.cid, at: op.at, by: FEED.name, local: true });
+      if (op.kind === 'nophoto' && !FIN[st.s]) { st.s = 'submitted'; st.np = { by: FEED.name, at: op.at, note: op.note }; st.by = FEED.name; st.at = op.at; }
+      if (op.kind === 'npreview' && st.np) { if (op.ok) { st.s = 'approved'; st.rv = { by: FEED.name, at: op.at, ok: true, nophoto: true }; } else { st.s = st.np.prev && !FIN[st.np.prev] ? st.np.prev : 'progress'; st.np = null; } }
       if (op.kind === 'status') {
         if (op.s === 'done') { if (!FIN[st.s]) { st.s = (eventOf(op.id)?.heads || []).length ? 'submitted' : 'done'; st.by = FEED.name; st.at = op.at; } }
         else if (st.s !== 'approved') { st.s = op.s; st.note = op.note || ''; st.by = FEED.name; st.at = op.at; }
@@ -900,13 +911,15 @@ async function runQueue() {
           if (r.pid && op.thumbUrl !== undefined) await savePhotoThumb(r.pid, op.thumb);
         } else if (op.kind === 'status') r = await call('file_status', { id: op.id, s: op.s, note: op.note || '' });
         else if (op.kind === 'review') r = await call('review', { id: op.id, ok: op.ok, note: op.note || '' });
+        else if (op.kind === 'nophoto') r = await call('nophoto_request', { id: op.id, note: op.note || '' });
+        else if (op.kind === 'npreview') r = await call('nophoto_review', { id: op.id, ok: op.ok, note: op.note || '' });
         else if (op.kind === 'remove') r = await call('photo_remove', { id: op.id, pid: op.pid });
         if (r && r.st) walkItems(op.id, (x) => { x.st = r.st; });
         if (r && r.already && op.kind === 'status') toast(`Already ${stName(r.already).toLowerCase()} by ${nice(r.already.by)}`);
         await qDel(op.qid); qFail = 0;
       } catch (e) {
         if (/internet|busy|Failed to fetch|NetworkError/i.test(e.message)) { qFail++; break; } // offline -> try again later
-        if (op.kind === 'status' && /photo first/i.test(e.message) && QUEUE.some((q) => q.kind === 'photo' && q.id === op.id && q.qid !== op.qid)) break; // its photo is still uploading -> try again after it
+        if (op.kind === 'status' && /photo/i.test(e.message) && QUEUE.some((q) => q.kind === 'photo' && q.id === op.id && q.qid !== op.qid)) break; // its photo is still uploading -> try again after it
         await qDel(op.qid); // refused by the server (e.g. needs a photo) -> show why
         pop(op.kind === 'photo' ? 'Photo upload failed' : 'Could not save', e.message);
       }
@@ -935,8 +948,10 @@ async function shrink(src, max, q) { // src: ImageBitmap / video / img
 }
 // v2.10: one photo for each piece – a file with Qty 3 needs 3 photos before it can be marked Done
 const qtyOf = (it) => Math.max(1, parseInt(String(it?.qty ?? '1').replace(/[^\d]/g, ''), 10) || 1);
-// v2.11: Qty up to 10 = a photo of every piece; above 10 = 70% of the Qty (rounded up), never fewer than 10
-const photosNeeded = (it) => { const q = qtyOf(it); return q <= 10 ? q : Math.max(10, Math.ceil(q * 0.7)); };
+// v2.15: a photo of every piece, at most 15 needed (more can be added, up to the Qty). Photos can be taken one at a time –
+// each one is saved at once, and "Done" opens when all needed photos of the card are there.
+const photosNeeded = (it) => Math.min(15, qtyOf(it));
+const photosHave = (it) => goodPhotos(it?.st).length;
 async function addShot(src) {
   const full = await shrink(src, 1600, 0.82), th = await shrink(src, 360, 0.72);
   const x = { cid: uid(), data: full.b64, thumb: th.b64, url: th.url, big: full.url, w: full.w, h: full.h, orig: full.url, rot: 0 };
@@ -946,19 +961,20 @@ async function addShot(src) {
 }
 function camNo() { return CAM.retake != null ? CAM.retake + 1 : Math.min(CAM.need, CAM.shots.length + 1); }
 function camHead(it, live) {
-  const n = CAM.need, k = live ? camNo() : CAM.sel + 1;
+  const n = CAM.total || CAM.need, k = (CAM.have || 0) + (live ? camNo() : CAM.sel + 1);
   return `<div class="ct"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${it.no ? 'File ' + esc(it.no) + ' – ' : ''}${esc(it.product || 'Photo')}</span>${n > 1 ? `<span class="cn">Photo ${k} of ${n}</span>` : ''}<button onclick="window.history.back()">Close</button></div>`;
 }
 function camStrip() {
   if (CAM.need < 2) return '';
-  const cells = []; for (let i = 0; i < CAM.need; i++) { const x = CAM.shots[i]; cells.push(x ? `<button class="sl ${i === CAM.sel ? 'on' : ''}" onclick="CAM.sel=${i};camReview()" aria-label="Photo ${i + 1}"><img src="${x.url}" alt=""><i>${i + 1}</i></button>` : `<button class="sl em" onclick="camNext()" aria-label="Take photo ${i + 1}"><i>${i + 1}</i></button>`); }
+  const cells = []; for (let i = 0; i < CAM.need; i++) { const x = CAM.shots[i]; cells.push(x ? `<button class="sl ${i === CAM.sel ? 'on' : ''}" onclick="CAM.sel=${i};camReview()" aria-label="Photo ${i + 1 + (CAM.have || 0)}"><img src="${x.url}" alt=""><i>${i + 1 + (CAM.have || 0)}</i></button>` : `<button class="sl em" onclick="camNext()" aria-label="Take photo ${i + 1}"><i>${i + 1}</i></button>`); }
   return `<div class="strip">${cells.join('')}</div>`;
 }
 function camNext() { if (!CAM) return; CAM.retake = null; if (CAM.shots.length >= CAM.need) return camReview(); camLive(); }
 async function openCamera(id, add) {
   const it = findItem(id); if (!it) return;
   closeCamera();
-  CAM = { id, shots: [], stream: null, sel: 0, retake: null, need: add ? 1 : photosNeeded(it), qty: qtyOf(it) };
+  const total = photosNeeded(it), have = add ? 0 : Math.min(total, photosHave(it));
+  CAM = { id, shots: [], stream: null, sel: 0, retake: null, need: add ? 1 : Math.max(1, total - have), total: add ? 0 : total, have, add: !!add, qty: qtyOf(it) };
   const d = document.createElement('div'); d.className = 'cam'; d.id = 'cam';
   document.body.appendChild(d);
   try { window.history.pushState({ cam: 1 }, ''); } catch {}
@@ -971,7 +987,7 @@ async function camLive() {
   d.innerHTML = `${camHead(it, true)}
     <video id="camv" autoplay playsinline muted></video>
     <input type="file" id="camin" accept="image/*" capture="environment" hidden onchange="camNative(this)">
-    ${CAM.need > 1 ? `<div class="hint">${CAM.retake != null ? `Take photo ${CAM.retake + 1} again` : (CAM.qty > CAM.need ? `Qty ${CAM.qty} – take ${CAM.need} photos (70%)` : `Qty ${CAM.need} – take one photo of each piece`)}</div>` : ''}
+    ${(CAM.total || 0) > 1 ? `<div class="hint">${CAM.retake != null ? `Take photo ${CAM.have + CAM.retake + 1} again` : (CAM.qty > CAM.total ? `Qty ${CAM.qty} – ${CAM.total} photos needed (more allowed)` : `Qty ${CAM.qty} – one photo of each piece`)}${CAM.have ? ` · ${CAM.have} already saved` : ''}</div>` : ''}
     <div class="cb three">${back}<button class="shut" aria-label="Take photo" onclick="camShoot()"></button><span class="lb"></span></div>`;
   if (CAM.native) return camNativeView();
   try {
@@ -1000,7 +1016,7 @@ function camReview() {
     <div class="pv"><img id="camimg" src="${x.big}" alt=""></div>
     ${camStrip()}
     <div class="rot"><button onclick="camRotate(-1)" aria-label="Rotate left">${I.rotl}<span>Rotate left</span></button><button onclick="camRotate(1)" aria-label="Rotate right">${I.rotr}<span>Rotate right</span></button></div>
-    <div class="cb two"><span class="lb" onclick="camRetake()">${I.upd}<span>Retake</span></span>${left > 0 ? `<button class="go nx" onclick="camNext()">Next photo <small>${CAM.shots.length + 1} of ${CAM.need}</small></button>` : `<button class="go" onclick="camSubmit()">Submit Done${CAM.need > 1 ? ` <small>${CAM.need} photos</small>` : ''}</button>`}</div>`;
+    ${camButtons(left)}`;
   if (CAM.need > 5) requestAnimationFrame(() => { const on = d.querySelector('.strip .sl.on'), st = d.querySelector('.strip'); if (on && st) st.scrollLeft = on.offsetLeft - st.clientWidth / 2 + on.clientWidth / 2; });
 }
 // v2.5: turn the photo before it is saved / uploaded (always from the original, so it stays sharp)
@@ -1022,12 +1038,24 @@ async function camRotate(dir) {
   finally { camTurning = false; camReview(); }
 }
 function camRetake() { if (!CAM) return; CAM.retake = CAM.sel; camLive(); }
-async function camSubmit() {
+/** v2.15: Retake · Save & close (the rest later, at its own place) · Next photo – or Submit Done when all photos are there */
+function camButtons(left) {
+  const done = left <= 0 || CAM.add, total = CAM.total || 0, now = (CAM.have || 0) + CAM.shots.length;
+  const rt = `<span class="lb" onclick="camRetake()">${I.upd}<span>Retake</span></span>`;
+  if (done) return `<div class="cb two">${rt}<button class="go" onclick="camSubmit(${CAM.add ? 'false' : 'true'})">${CAM.add ? 'Save photo' : `Submit Done${total > 1 ? ` <small>${now} photos</small>` : ''}`}</button></div>`;
+  return `<div class="cb three">${rt}<button class="go sv" onclick="camSubmit(false)">Save <small>${now} of ${total}</small></button><button class="go nx" onclick="camNext()">Next photo <small>${now + 1} of ${total}</small></button></div>`;
+}
+async function camSubmit(finish = true) {
   if (!CAM || !CAM.shots.length) return;
-  if (CAM.shots.length < CAM.need) { toast(`Take all ${CAM.need} photos first (${CAM.shots.length} done)`); return; }
-  const { id, shots } = CAM;
+  const { id, shots, total, have, add } = CAM, all = (have || 0) + shots.length;
+  if (finish && !add && all < total) { toast(`Take all ${total} photos first (${all} done)`); return; }
   closeCamera(true);
-  const st = findItem(id)?.st, wantDone = !st || !FIN[st.s];
+  const st = findItem(id)?.st, wantDone = finish && !add && (!st || !FIN[st.s]) && all >= (total || 1);
+  if (!finish || add) {
+    for (const x of shots) { PHOTO['local:' + x.cid] = x.url; await enqueue({ kind: 'photo', id, cid: x.cid, data: x.data, thumb: x.thumb, w: x.w, h: x.h, thumbUrl: null }); }
+    toast(total > 1 ? (all >= total ? `All ${total} photos saved – tap Submit Done` : `${all} of ${total} photos saved – take the rest any time`) : 'Photo saved');
+    return;
+  }
   for (let i = 0; i < shots.length; i++) { const x = shots[i]; PHOTO['local:' + x.cid] = x.url; await enqueue({ kind: 'photo', id, cid: x.cid, data: x.data, thumb: x.thumb, w: x.w, h: x.h, thumbUrl: null, done: wantDone && i === shots.length - 1 }); }
   if (wantDone) await enqueue({ kind: 'status', id, s: 'done' }); // (connector v19 already marks it done with the last photo; this is for older connectors)
   toast(navigator.onLine ? `Done – ${shots.length > 1 ? shots.length + ' photos are' : 'photo is'} uploading` : 'Saved – will upload when online');
@@ -1082,6 +1110,31 @@ async function fullPhoto(pid) {
 function walkAll(fn) { (FEED.events || []).forEach((e) => e.items.forEach(fn)); (FEED.today?.items || []).forEach(fn); }
 
 // ---------------------------------------------------------------- v9: approvals (Project Head)
+/** v2.15: all photos of the card are saved -> Done (no camera) */
+async function markDone(id) { await enqueue({ kind: 'status', id, s: 'done' }); toast('Done ✓'); }
+/** v2.15: Project Head – done without a photo; a CEO or Director must approve */
+function askNoPhoto(id) {
+  const it = findItem(id); if (!it) return;
+  $('.sheet-bg')?.remove();
+  const b = document.createElement('div'); b.className = 'sheet-bg';
+  b.innerHTML = `<div class="sheet" onclick="event.stopPropagation()"><h3>Done without photo – ${it.no ? 'File ' + esc(it.no) + ' – ' : ''}${esc(it.product)}</h3><p>Write why there is no photo. Every CEO and Director gets a notification – any one of them can approve.</p>
+    <textarea id="pn" placeholder="e.g. Installed at night inside the hall – no access for photos"></textarea>
+    <div class="row2"><button class="btn ghost" onclick="this.closest('.sheet-bg').remove()">Cancel</button><button class="btn" id="pnok" disabled>Send for approval</button></div></div>`;
+  b.onclick = () => b.remove(); document.body.appendChild(b);
+  const t = $('#pn'), ok = $('#pnok'); t.oninput = () => { ok.disabled = t.value.trim().length < 3; }; t.focus();
+  ok.onclick = async () => { const n = t.value.trim(); if (n.length < 3) return; b.remove(); await enqueue({ kind: 'nophoto', id, note: n }); toast('Sent to CEO / Director for approval'); };
+}
+async function npReview(id, ok, note = '') { await enqueue({ kind: 'npreview', id, ok, note }); FEED.npAppr = (FEED.npAppr || []).filter((a) => a.id !== id); reRender(); toast(ok ? 'Approved without photo' : 'Photo asked for'); }
+function npAsk(id) {
+  const it = findItem(id); if (!it) return;
+  $('.sheet-bg')?.remove();
+  const b = document.createElement('div'); b.className = 'sheet-bg';
+  b.innerHTML = `<div class="sheet" onclick="event.stopPropagation()"><h3>Ask for a photo – ${it.no ? 'File ' + esc(it.no) + ' – ' : ''}${esc(it.product)}</h3><p>The Project Head gets a notification; the file goes back to "not done" until the photos are taken.</p>
+    <textarea id="pn" placeholder="e.g. Please take the photo tomorrow morning"></textarea>
+    <div class="row2"><button class="btn ghost" onclick="this.closest('.sheet-bg').remove()">Cancel</button><button class="btn" id="pnok">Send</button></div></div>`;
+  b.onclick = () => b.remove(); document.body.appendChild(b);
+  $('#pnok').onclick = () => { const n = $('#pn').value.trim(); b.remove(); npReview(id, false, n); };
+}
 async function review(id, ok, note = '') { await enqueue({ kind: 'review', id, ok, note }); walkItems(id, (x) => { if (x.st) { x.st = { ...x.st, s: ok ? 'approved' : 'rework', rv: { by: FEED.name, at: new Date().toISOString(), ok, note } }; } }); FEED.approvals = (FEED.approvals || []).filter((a) => a.id !== id); reRender(); toast(ok ? 'Approved' : 'Sent back for rework'); }
 function askRework(id) {
   const it = findItem(id); if (!it) return;
@@ -1126,7 +1179,9 @@ function vDash() {
   const rows = dashRows(), c = cnt(rows), evs = DF.ev ? (FEED.events || []).filter((e) => e.key === DF.ev) : (FEED.events || []);
   const by = (f) => { const m = {}; rows.forEach((r) => { const k = f(r); (m[k] = m[k] || []).push(r); }); return Object.entries(m).sort((a, b) => a[0].localeCompare(b[0])); };
   const late = rows.filter((r) => isDelayed(r.it)).sort((a, b) => String(a.it.at).localeCompare(String(b.it.at))).slice(0, 25);
-  return `${dashFilters()}
+  const np = (FEED.npAppr || []).map((a) => findItem(a.id)).filter(Boolean); // v2.15: done without photo – waiting for this CEO / Director
+  if (np.length) setTimeout(() => loadThumbs(np), 50);
+  return `${np.length ? `<div class="lvl">Done without photo – waiting for your OK (${np.length})</div>${np.map((it) => itemCard(it)).join('')}` : ''}${dashFilters()}
     <div class="kpi4">${[
       [evs.length, 'Live events', '', "evTab='live';go('events')"], [(FEED.past || []).length, 'Finished events', '', "evTab='past';go('events')"],
       [c.n, 'Files / tasks', '', "dashList('all')"], [c.ap, 'Completed', 'g', "dashList('done')"],
@@ -1171,7 +1226,7 @@ const AF = { ev: '' };
 const ROLE_N = { coordinator: 'Coordinator', projecthead: 'Project Head', ceo: 'CEO', director: 'Director', admin: 'Admin' };
 function actRow(a) {
   const ic = a.type === 'photo' ? I.cam : a.type === 'review' ? I.appr : a.type === 'photo_replaced' ? I.upd : I.check;
-  const what = a.type === 'photo' ? 'uploaded a completion photo' : a.type === 'photo_replaced' ? 'replaced a photo' : a.type === 'review' ? (a.to === 'approved' ? 'approved the work' : 'sent it back for rework') : a.type === 'event_done' ? 'marked the event done' : `changed status${a.from ? ' from ' + stName({ s: a.from }) : ''} to ${stName({ s: a.to })}`;
+  const what = a.type === 'nophoto_req' ? 'marked it done without a photo – waiting for CEO / Director' : a.type === 'nophoto_review' ? (a.to === 'approved' ? 'approved "done without photo"' : 'asked for a completion photo') : a.type === 'admin_done' ? 'marked it done without a photo (Admin)' : a.type === 'photo' ? 'uploaded a completion photo' : a.type === 'photo_replaced' ? 'replaced a photo' : a.type === 'review' ? (a.to === 'approved' ? 'approved the work' : 'sent it back for rework') : a.type === 'event_done' ? 'marked the event done' : `changed status${a.from ? ' from ' + stName({ s: a.from }) : ''} to ${stName({ s: a.to })}`;
   return `<div class="act" ${a.fid ? `onclick="openFile('${esc(a.fid)}')"` : ''}><div class="ic">${ic}</div><div class="m"><b>${esc(nice(a.by))}<span class="rolechip">${esc((ROLE_N[a.role] || a.role || '').toUpperCase())}</span></b>${esc(what)}${a.note && a.type !== 'photo' ? ` – “${esc(a.note)}”` : ''}<div class="s">${esc(a.file || '')}${a.client ? ' · ' + esc(a.client) : ''} · ${esc(dmy(a.at))} ${esc(tm(a.at))}</div></div></div>`;
 }
 // ---------------------------------------------------------------- v2.4: Reports tab (Final Reports of finished events)
