@@ -729,7 +729,7 @@ function vUpdates() {
   for (const a of h) { const k = new Date(a.at).toDateString(); let g = groups[groups.length - 1]; if (!g || g.k !== k) { g = { k, label: dayLabel(a.at), list: [] }; groups.push(g); } g.list.push(a); }
   return `<div class="udays">${groups.map((g, i) => { const open = g.k in dayOpen ? dayOpen[g.k] : i === 0; const nu = g.list.filter((a) => Date.parse(a.at) > lr).length;
     return `<details class="uday" ${open ? 'open' : ''} ontoggle="dayOpen['${g.k}']=this.open"><summary>${I.chev}<span>${esc(g.label === 'Today' || g.label === 'Yesterday' ? g.label + ' · ' + new Date(g.list[0].at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : g.label)}</span>${nu ? `<span class="n">${nu} new</span>` : ''}<span class="c">${g.list.length}</span></summary><div class="ub">${g.list.map((a) => upRow(a, lr)).join('')}</div></details>`; }).join('')}</div>
-    <div class="small-note" style="color:#94a3b8">Updates are kept on this phone for ${KEEP_DAYS} days.</div>`;
+    `;
 }
 function upRow(a, lr) {
   let out = '';
@@ -758,7 +758,7 @@ function vMe() {
       <div class="row">${I.db}<div class="m"><b>Saved on this phone</b><small>${hist} update(s) · kept ${KEEP_DAYS} days, then removed automatically</small></div><button class="btn sm ghost" onclick="clearData()">Clear</button></div>
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.19</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.20</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -776,7 +776,7 @@ function openPastPhotos(key, startDay, again = false) {
   const y = d.scrollTop, open = e.open || [];
   d.innerHTML = `<header class="top"><button class="icon-btn" onclick="closeSub()" aria-label="Back">${I.back}</button><div class="tt"><b>${esc(e.client)}</b><small>Event done · add missing photos</small></div></header>
     <main style="padding-bottom:40px"><div class="view">${syncBar()}${evDates(e)}
-      <div class="small-note" style="text-align:left;margin:12px 0">These files have no (or not all) completion photos. Add them any time with the camera or <b>From phone</b> – the event stays done.</div>
+      
       ${open.length ? open.map((it) => itemCard(it)).join('') : emptyBox('Every file has its photos now.')}
     </div></main>`;
   if (!again) { document.body.appendChild(d); try { window.history.pushState({ sub: 1 }, ''); } catch {} } else d.scrollTop = y;
@@ -804,7 +804,7 @@ function openEvent(key, again = false) {
       <div class="sec"><h3>Files</h3><span style="color:var(--mut);font-size:13px">${(e.vendors || []).map(esc).join(', ')}</span></div>
       ${e.items.length ? e.items.map((it) => itemCard(it)).join('') : emptyBox('No files yet.')}
       ${doneBtn(e)}
-      ${isView() ? '' : '<div class="small-note">Mark every file Done with a photo (or Pending with a reason), then tap Event Done. The final report goes to the Admin on WhatsApp and the event moves to Past Events.</div>'}
+      
     </div></main>`;
   if (!again) { document.body.appendChild(d); try { window.history.pushState({ sub: 1 }, ''); } catch {} }
   else d.scrollTop = y;
@@ -1661,7 +1661,7 @@ function frGroups(list) { // Today / Yesterday / Fri, 05 Dec 2026
 }
 function vReports() {
   const list = finals(), seen = LS.get('finSeen', ''), wait = (FEED.past || []).filter((e) => !e.finalId).length;
-  return `<div class="small-note" style="text-align:left;margin:2px 2px 12px">Final Report of every finished event – each file with its print picture and the completion photo. Tap to open.</div>`
+  return ``
     + (list.length ? frGroups(list).map(([day, rows]) => `<div class="frd">${esc(day)}<span>${rows.length}</span></div>` + rows.map((e) => `<div class="card frc" onclick="openFinal('${esc(e.key)}','${esc(e.startDay)}')"><div class="ic">${I.pdf}</div><div class="m"><span class="k">FINAL REPORT</span>${seen && String(e.finalAt || '') > seen ? '<span class="nw">NEW</span>' : ''}<b>${esc(e.client)}</b><div class="s"><span class="by">Done by ${esc(nice(e.doneBy || ''))}</span><span class="dt">${esc(dmy(e.doneAt))} · ${e.files || 0} file${e.files === 1 ? '' : 's'}${e.pending ? ` · ${e.pending} pending` : ''}</span></div></div>${I.chev}</div>`).join('')).join('') : emptyBox('No final reports yet. They appear here when an event is marked Event Done.'))
     + (wait ? `<div class="small-note" style="text-align:left">${wait} finished event${wait === 1 ? ' is' : 's are'} waiting for ${wait === 1 ? 'its' : 'their'} Final Report – the Master PC makes it within a minute.</div>` : '');
 }
