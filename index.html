@@ -344,6 +344,12 @@ nav.tabs{bottom:0;top:auto}
 /* v2.15 photos one at a time */
 .cam .cb.three .go{flex:1;min-width:0;margin-left:8px;padding-left:10px;padding-right:10px}.cam .go.sv{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3)}
 .phprog{position:relative;margin-top:8px;height:24px;border-radius:999px;background:#eef2f6;overflow:hidden}.phprog i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#a6f4c5,#6ce9a6)}.phprog span{position:relative;display:block;text-align:center;font-size:11.5px;font-weight:700;line-height:24px;color:#05603a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+.shp-bar{display:flex;gap:8px;align-items:center;margin:4px 0 10px}.shp-bar .btn{width:auto;padding:7px 12px;font-size:13px}.shp-bar span{margin-left:auto;font-size:13px;color:var(--mut);font-weight:600}
+.shp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;max-height:46vh;overflow:auto;margin-bottom:12px}
+.shp-i{position:relative;padding:0;border:2px solid transparent;border-radius:12px;overflow:hidden;background:#eef2f6;aspect-ratio:1;display:block}.shp-i img,.shp-i .ph0{width:100%;height:100%;object-fit:cover;display:block}
+.shp-i i{position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.85);border:1.5px solid #98a2b3;display:grid;place-items:center;color:transparent}.shp-i i svg{width:14px;height:14px}
+.shp-i.on{border-color:#12b76a}.shp-i.on i{background:#12b76a;border-color:#12b76a;color:#fff}
+.shp-i small{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;font-size:10.5px;font-weight:700;padding:10px 5px 4px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .phmore{margin-top:8px;text-align:center}.phmore button{background:none;border:0;color:#1d4ed8;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;padding:4px 6px}.phmore button svg{width:14px;height:14px}
 .stb3 .d em{font-style:normal;font-size:11px;font-weight:800;background:rgba(255,255,255,.25);border-radius:999px;min-width:18px;height:18px;padding:0 5px;display:inline-grid;place-items:center;margin-left:5px;box-sizing:border-box}
 </style>
@@ -716,7 +722,7 @@ function vMe() {
       <div class="row">${I.db}<div class="m"><b>Saved on this phone</b><small>${hist} update(s) · kept ${KEEP_DAYS} days, then removed automatically</small></div><button class="btn sm ghost" onclick="clearData()">Clear</button></div>
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.15</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.16</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -737,6 +743,7 @@ function openEvent(key, again = false) {
       <div class="stat3" style="margin-top:8px"><div><b>${e.files}</b><span>Files</span></div><div><b>${(e.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft</span></div><div><b>${e.vendors.length}</b><span>Vendor${e.vendors.length === 1 ? '' : 's'}</span></div></div>
       ${evProg(e)}
       <button class="btn ghost" style="margin:14px 0" ${e.pdfId ? '' : 'disabled'} onclick="openPdf('${e.pdfId}','${esc(e.client).replace(/'/g, '\\\'')}','${esc(e.updatedAt || '')}')">${I.pdf} Open live event report</button>
+      ${evPhotos(e).length ? `<button class="btn ghost" style="margin:0 0 14px" onclick="sharePhotos('${esc(e.key)}')">${I.share} Share photos on WhatsApp <small style="opacity:.7">&nbsp;(${evPhotos(e).length})</small></button>` : ''}
       ${e.coordinators.length ? `<div class="sec" style="margin-top:6px"><h3>Team</h3></div><div class="chips">${e.coordinators.map((n) => `<span class="chip"><i style="background:${color(n)}">${esc(initials(n))}</i>${esc(nice(n))}</span>`).join('')}</div>` : ''}
       ${(e.heads || []).length ? `<div class="small-note" style="margin:8px 0 0;text-align:left">Project Head: <b>${e.heads.map((n) => esc(nice(n))).join(', ')}</b> – Done files go to them for approval.</div>` : ''}
       ${FEED.role && FEED.role !== 'coordinator' ? (() => { const m = {}; e.items.forEach((it) => { if (it.status !== 'deleted') (m[it.coord || 'Not assigned'] = m[it.coord || 'Not assigned'] || []).push({ it }); }); const acts = (FEED.audit || []).filter((a) => a.key === e.key).slice(0, 12);
@@ -749,6 +756,44 @@ function openEvent(key, again = false) {
   if (!again) { document.body.appendChild(d); try { window.history.pushState({ sub: 1 }, ''); } catch {} }
   else d.scrollTop = y;
   loadThumbs(e.items);
+}
+// ---------------------------------------------------------------- v2.16: share completion photos of an event (all or chosen ones)
+const evPhotos = (e) => { const out = []; (e?.items || []).forEach((it) => goodPhotos(it.st).forEach((p) => { if (!String(p.pid).startsWith('local:')) out.push({ pid: p.pid, it }); })); return out; };
+let SHP = null;
+function sharePhotos(key) {
+  const e = FEED.events.find((x) => x.key === key) || (FEED.past || []).find((x) => x.key === key); if (!e) return;
+  const list = evPhotos(e); if (!list.length) return toast('No photos yet');
+  SHP = { key, list, sel: new Set(list.map((x, i) => i)), files: null };
+  $('.sheet-bg')?.remove();
+  const b = document.createElement('div'); b.className = 'sheet-bg';
+  b.innerHTML = `<div class="sheet shp" onclick="event.stopPropagation()"><h3>Share photos – ${esc(e.client)}</h3><p>Tick the photos to send, then tap <b>Prepare</b> and <b>Share</b> – choose WhatsApp.</p>
+    <div class="shp-bar"><button class="btn ghost sm" onclick="shpAll(true)">Select all</button><button class="btn ghost sm" onclick="shpAll(false)">Clear</button><span id="shp-n"></span></div>
+    <div class="shp-g">${list.map((x, idx) => `<button class="shp-i on" data-i="${idx}" onclick="shpTog(this)">${PHOTO[x.pid] ? `<img src="${PHOTO[x.pid]}" alt="">` : '<span class="ph0"></span>'}<i>${I.check}</i><small>${esc(x.it.no ? 'File ' + x.it.no : x.it.product)}</small></button>`).join('')}</div>
+    <div class="row2"><button class="btn ghost" onclick="this.closest('.sheet-bg').remove()">Close</button><button class="btn" id="shp-go" onclick="shpGo()">Prepare</button></div></div>`;
+  b.onclick = () => b.remove(); document.body.appendChild(b); shpCount();
+}
+function shpCount() { const n = SHP.sel.size; $('#shp-n').textContent = `${n} selected`; const g = $('#shp-go'); g.disabled = !n; g.textContent = 'Prepare'; SHP.files = null; }
+function shpTog(el) { const p = +el.dataset.i; if (SHP.sel.has(p)) SHP.sel.delete(p); else SHP.sel.add(p); el.classList.toggle('on', SHP.sel.has(p)); shpCount(); }
+function shpAll(on) { document.querySelectorAll('.shp-i').forEach((el) => { el.classList.toggle('on', on); if (on) SHP.sel.add(+el.dataset.i); else SHP.sel.delete(+el.dataset.i); }); shpCount(); }
+async function shpGo() {
+  const g = $('#shp-go');
+  if (SHP.files) { // second tap: share (must be right after the tap on iPhone)
+    const e = FEED.events.find((x) => x.key === SHP.key) || (FEED.past || []).find((x) => x.key === SHP.key);
+    try { await navigator.share({ files: SHP.files, title: e?.client || 'Photos', text: `${e?.client || ''} – completion photos` }); $('.sheet-bg')?.remove(); }
+    catch (er) { if (er?.name !== 'AbortError') toast('Sharing is not possible here – open a photo and save it, then send it on WhatsApp'); }
+    return;
+  }
+  const pids = [...SHP.sel].sort((a, b) => a - b).slice(0, 30).map((i) => SHP.list[i].pid); g.disabled = true;
+  const files = [];
+  for (let i = 0; i < pids.length; i++) {
+    g.textContent = `Preparing ${i + 1} of ${pids.length}…`;
+    try { const url = await fullPhoto(pids[i]); const blob = await (await fetch(url)).blob(); files.push(new File([blob], `photo-${i + 1}.jpg`, { type: 'image/jpeg' })); } catch { /* skipped */ }
+  }
+  g.disabled = false;
+  if (!files.length) { g.textContent = 'Prepare'; return toast('Could not load the photos – check the internet'); }
+  if (!(navigator.canShare && navigator.canShare({ files }))) { g.textContent = 'Prepare'; return toast('This phone cannot share photos from the app – open a photo and save it instead'); }
+  SHP.files = files; g.textContent = `Share ${files.length} photo${files.length === 1 ? '' : 's'}`;
+  if (SHP.sel.size > 30) toast('The first 30 photos are ready – share the rest in a second round');
 }
 function closeSub() { const s = $('#sub'); if (s) s.remove(); SUB = null; closeFile(); }
 function closeFile() { const s = $('#sub2'); if (s) s.remove(); FSUB = null; }
@@ -987,8 +1032,9 @@ async function camLive() {
   d.innerHTML = `${camHead(it, true)}
     <video id="camv" autoplay playsinline muted></video>
     <input type="file" id="camin" accept="image/*" capture="environment" hidden onchange="camNative(this)">
+    <input type="file" id="camgal" accept="image/*" multiple hidden onchange="camGallery(this)">
     ${(CAM.total || 0) > 1 ? `<div class="hint">${CAM.retake != null ? `Take photo ${CAM.have + CAM.retake + 1} again` : (CAM.qty > CAM.total ? `Qty ${CAM.qty} – ${CAM.total} photos needed (more allowed)` : `Qty ${CAM.qty} – one photo of each piece`)}${CAM.have ? ` · ${CAM.have} already saved` : ''}</div>` : ''}
-    <div class="cb three">${back}<button class="shut" aria-label="Take photo" onclick="camShoot()"></button><span class="lb"></span></div>`;
+    <div class="cb three">${back}<button class="shut" aria-label="Take photo" onclick="camShoot()"></button><span class="lb" onclick="$('#camgal').click()">${I.img || I.cam}<span>From phone</span></span></div>`;
   if (CAM.native) return camNativeView();
   try {
     if (!CAM.stream) CAM.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false });
@@ -1000,6 +1046,20 @@ async function camNative(inp) { // photo from the phone's own camera (capture = 
   const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
   try { const bm = await createImageBitmap(f, { imageOrientation: 'from-image' }); await addShot(bm); bm.close?.(); }
   catch { const img = new Image(); img.src = URL.createObjectURL(f); await img.decode(); await addShot(img); }
+}
+/** v2.16: add photos saved on the phone (gallery) – when the camera cannot be used */
+async function camGallery(inp) {
+  const fl = [...(inp.files || [])]; inp.value = ''; if (!fl.length || !CAM) return;
+  const room = CAM.retake != null ? 1 : Math.max(1, (CAM.add ? 10 : CAM.need) - CAM.shots.length);
+  for (const f of fl.slice(0, room)) {
+    const full = await (async () => { try { const bm = await createImageBitmap(f, { imageOrientation: 'from-image' }); return bm; } catch { const img = new Image(); img.src = URL.createObjectURL(f); await img.decode(); return img; } })();
+    const a = await shrink(full, 1600, 0.82), t = await shrink(full, 360, 0.72); full.close?.();
+    const x = { cid: uid(), data: a.b64, thumb: t.b64, url: t.url, big: a.url, w: a.w, h: a.h, orig: a.url, rot: 0, gal: 1 };
+    if (CAM.retake != null && CAM.shots[CAM.retake]) { CAM.shots[CAM.retake] = x; CAM.sel = CAM.retake; CAM.retake = null; }
+    else { CAM.shots.push(x); CAM.sel = CAM.shots.length - 1; }
+  }
+  if (fl.length > room) toast(`Only ${room} photo${room === 1 ? '' : 's'} needed here – the rest were left out`);
+  camReview();
 }
 async function camShoot() {
   if (CAM?.native) { $('#camin')?.click(); return; }
