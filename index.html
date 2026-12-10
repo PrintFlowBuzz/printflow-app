@@ -688,7 +688,7 @@ function stBtns(it) {
 const itemCard = (it, act = true) => `<div class="card item" data-id="${esc(it.id)}" onclick="openFile('${esc(it.id)}')">
   ${THUMB[it.id] ? `<img class="ith" src="${THUMB[it.id]}" alt="">` : `<div class="badge-no"><small>FILE</small>${esc(it.no || '–')}</div>`}
   <div class="m"><b>${esc(it.product)}</b><div class="s">${esc(it.client)}${it.contact ? ' · ' + esc(nice(it.contact)) : ''}</div>
-    <div class="tags">${it.material ? `<span class="tag">${esc(it.material)}</span>` : ''}${it.size ? `<span class="tag">${esc(printSize(it).card)}</span>` : ''}${it.qty ? `<span class="tag">Qty ${esc(it.qty)}</span>` : ''}${it.vendor ? `<span class="tag ${it.status === 'deleted' ? 'bad' : 'ok'}">${esc(it.vendor)}</span>` : ''}${goodPhotos(it.st).length ? `<span class="tag upd">${goodPhotos(it.st).length} photo${goodPhotos(it.st).length === 1 ? '' : 's'}</span>` : ''}</div>
+    <div class="tags">${it.material ? `<span class="tag">${esc(it.material)}</span>` : ''}${it.size ? `<span class="tag">${esc(printSize(it).card)}</span>` : ''}${it.qty ? (canPrint(it) ? `<span class="tag qtyb" onclick="event.stopPropagation();printSheet('${esc(it.id)}')">Qty ${esc(it.qty)} <b>+</b></span>` : `<span class="tag">Qty ${esc(it.qty)}</span>`) : ''}${(it.extra || []).length ? `<span class="tag ok">+${it.extra.reduce((a, x) => a + (x.add || 0), 0)} extra</span>` : ''}${it.vendor ? `<span class="tag ${it.status === 'deleted' ? 'bad' : 'ok'}">${esc(it.vendor)}</span>` : ''}${goodPhotos(it.st).length ? `<span class="tag upd">${goodPhotos(it.st).length} photo${goodPhotos(it.st).length === 1 ? '' : 's'}</span>` : ''}</div>
     <div class="s" style="margin-top:6px;font-size:11.5px;display:flex;justify-content:space-between;gap:8px;align-items:center"><span>${tm(it.at)}${it.by ? ' · by ' + esc(nice(it.by)) : ''}</span>${stTag(it.st)}</div>${photoStrip(it.st)}${act ? stBtns(it) : ''}</div></div>`;
 function vToday() {
   const t = FEED.today, h = new Date().getHours();
@@ -724,6 +724,7 @@ const pastCard = (e) => `<div class="card ev past"><div class="h"><div class="av
   ${evDates(e)}
   <div class="st"><div><b>${e.files || 0}</b><span>Files</span></div><div><b>${(e.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft</span></div><div><b>${e.pending || 0}</b><span>Pending</span></div></div>
   ${finalBtn(e)}
+  <div class="pact" style="margin-top:8px">${(e.items || []).length ? `<button class="btn sm ghost" onclick="openPastFiles('${esc(e.key)}','${esc(e.startDay)}')">${I.events} Files</button>` : ''}${evPhotos(e).length ? `<button class="btn sm ghost" onclick="sharePhotos('${esc(e.key)}','${esc(e.startDay)}')">${I.share} Share on WhatsApp</button>` : ''}</div>
   ${(e.open || []).length ? `<button class="btn sm ghost addph" onclick="openPastPhotos('${esc(e.key)}','${esc(e.startDay)}')">${I.cam} Add missing photos · ${e.open.length} file${e.open.length === 1 ? '' : 's'}</button>` : ''}
   <div class="pact">${e.pdfId ? `<button class="btn sm ghost" onclick="openPdf('${e.pdfId}','${esc(e.client).replace(/'/g, "\\'")}','${esc(e.doneAt)}')">${I.pdf} Report</button>` : ''}<button class="btn sm ghost" onclick="eventDone('${esc(e.key)}','${esc(e.startDay)}',true)">${I.upd} Reopen</button></div></div>`;
 // v2.4: the Final Report (every file with its print picture and completion photo) opens here, in the app
@@ -750,8 +751,9 @@ function vUpdates() {
   const h = history(), lr = lastRead();
   if (!h.length) return emptyBox('No updates in the last 30 days.');
   const groups = [];
-  for (const a of h) { const k = new Date(a.at).toDateString(); let g = groups[groups.length - 1]; if (!g || g.k !== k) { g = { k, label: dayLabel(a.at), list: [] }; groups.push(g); } g.list.push(a); }
-  return `<div class="udays">${groups.map((g, i) => { const open = g.k in dayOpen ? dayOpen[g.k] : i === 0; const nu = g.list.filter((a) => Date.parse(a.at) > lr).length;
+  if (UPBY === 'date') for (const a of h) { const k = new Date(a.at).toDateString(); let g = groups[groups.length - 1]; if (!g || g.k !== k) { g = { k, label: dayLabel(a.at), list: [] }; groups.push(g); } g.list.push(a); }
+  else { const m = new Map(); for (const a of h) { const lab = UPBY === 'event' ? (a.client || a.event?.client || 'Other') : (a.type === 'event' ? 'Events' : a.item?.dept || 'Other'); const k = 'g:' + lab; if (!m.has(k)) m.set(k, { k, label: lab, list: [] }); m.get(k).list.push(a); } groups.push(...m.values()); }
+  return upSeg() + `<div class="udays">${groups.map((g, i) => { const open = g.k in dayOpen ? dayOpen[g.k] : i === 0; const nu = g.list.filter((a) => Date.parse(a.at) > lr).length;
     return `<details class="uday" ${open ? 'open' : ''} ontoggle="dayOpen['${g.k}']=this.open"><summary>${I.chev}<span>${esc(g.label === 'Today' || g.label === 'Yesterday' ? g.label + ' · ' + new Date(g.list[0].at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : g.label)}</span>${nu ? `<span class="n">${nu} new</span>` : ''}<span class="c">${g.list.length}</span></summary><div class="ub">${g.list.map((a) => upRow(a, lr)).join('')}</div></details>`; }).join('')}</div>
     `;
 }
@@ -782,7 +784,8 @@ function vMe() {
       <div class="row">${I.db}<div class="m"><b>Saved on this phone</b><small>${hist} update(s) · kept ${KEEP_DAYS} days, then removed automatically</small></div><button class="btn sm ghost" onclick="clearData()">Clear</button></div>
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.21</div>`;
+    ${teamCard()}
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.22</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -844,8 +847,8 @@ const shpProd = (it) => { // v2.18: only the product name in the photo PDF ("...
   if (!p || p === f || p === it.file || /^\d+_\d/.test(p)) { const base = (p || f).replace(/\.[a-z0-9]{2,4}$/i, '').replace(/\s*\([^()]*\)\s*$/, '').trim(); const k = base.lastIndexOf(' - '); p = k >= 0 ? base.slice(k + 3).trim() : base; }
   return p || shpName(it);
 };
-function sharePhotos(key) {
-  const e = FEED.events.find((x) => x.key === key) || (FEED.past || []).find((x) => x.key === key); if (!e) return;
+function sharePhotos(key, startDay = '') {
+  const e = (!startDay && FEED.events.find((x) => x.key === key)) || (FEED.past || []).find((x) => x.key === key && (!startDay || x.startDay === startDay)) || FEED.events.find((x) => x.key === key); if (!e) return;
   const list = evPhotos(e); if (!list.length) return toast('No photos yet');
   SHP = { key, list, sel: new Set(list.map((x, i) => i)), mode: 'photos', ready: null };
   $('.sheet-bg')?.remove();
@@ -1060,11 +1063,11 @@ async function loadThumbs(items) { // pictures on the cards on screen – all at
 function findItem(id) {
   let best = null;
   const see = (x) => { if (x && x.id === id && (!best || (x.st && !best.st))) best = x; };
-  (FEED.events || []).forEach((e) => e.items.forEach(see)); (FEED.today?.items || []).forEach(see); (FEED.past || []).forEach((e) => (e.open || []).forEach(see)); // v2.17
+  (FEED.events || []).forEach((e) => e.items.forEach(see)); (FEED.today?.items || []).forEach(see); (FEED.past || []).forEach((e) => (e.open || []).forEach(see)); (FEED.past || []).forEach((e) => (e.items || []).forEach(see)); // v2.17 / v2.22
   if (!best) for (const a of history()) if (a.item?.id === id) { best = a.item; break; }
   return best;
 }
-function eventOf(id) { return (FEED.events || []).find((e) => e.items.some((x) => x.id === id)) || (FEED.past || []).find((e) => (e.open || []).some((x) => x.id === id)); }
+function eventOf(id) { return (FEED.events || []).find((e) => e.items.some((x) => x.id === id)) || (FEED.past || []).find((e) => (e.open || []).some((x) => x.id === id) || (e.items || []).some((x) => x.id === id)); }
 function openFile(id, again = false) {
   if (!id) return;
   const it = findItem(id); if (!it) { toast('This file is no longer available.'); return; }
@@ -1088,7 +1091,10 @@ function openFile(id, again = false) {
         ${it.st?.s === 'pending' ? row('Reason', it.st.note) : ''}
         ${it.st?.rv ? row(it.st.rv.ok ? 'Approved By' : 'Sent Back By', `${nice(it.st.rv.by)} · ${tm(it.st.rv.at)}`) : ''}
         ${it.st?.rv?.note ? row('Remark', it.st.rv.note) : ''}
+        ${(it.extra || []).length ? row('Extra Prints', it.extra.map((x) => `+${x.add} by ${nice(x.by)} · ${tm(x.at)}`).join('\n')) : ''}
       </div>
+      ${canPrint(it) ? `<button class="btn" style="margin:14px 0 0" onclick="printSheet('${esc(it.id)}')">${I.plus} Print More</button>` : ''}
+      ${myOrders(it.id)}
       ${(it.st?.photos || []).length ? `<div class="sec"><h3>Completion photos</h3><span style="color:var(--mut);font-size:12.5px">tap to open</span></div>${photoStrip(it.st)}` : ''}
       ${live ? stBtns(it) : ''}
       ${(it.st?.hist || []).length ? `<div class="sec"><h3>History</h3></div><div class="hist">${[...it.st.hist].reverse().map((h) => `<div><span>${stTag(h)}</span><span><b>${esc(nice(h.by))}</b>${h.note ? ' – ' + esc(h.note) : ''}<small>${esc(dmy(h.at))} ${esc(tm(h.at))}</small></span></div>`).join('')}</div>` : ''}
@@ -1100,7 +1106,7 @@ function openFile(id, again = false) {
 }
 // Done / Pending for one file (Pending needs a reason)
 function walkItems(id, fn) { (FEED.events || []).forEach((e) => e.items.forEach((x) => x.id === id && fn(x))); (FEED.today?.items || []).forEach((x) => x.id === id && fn(x)); }
-function reRender() { render(); if (SUB && SUB.key && $('#sub')) openEvent(SUB.key, true); if (SUB && SUB.past && $('#sub')) openPastPhotos(SUB.past[0], SUB.past[1], true); if (FSUB && $('#sub2')) openFile(FSUB.id, true); }
+function reRender() { render(); if (SUB && SUB.key && $('#sub')) openEvent(SUB.key, true); if (SUB && SUB.past && $('#sub')) openPastPhotos(SUB.past[0], SUB.past[1], true); if (SUB && SUB.pastAll && $('#sub')) openPastFiles(SUB.pastAll[0], SUB.pastAll[1], true); if (FSUB && $('#sub2')) openFile(FSUB.id, true); }
 async function setStatus(id, s, note = '') {
   await enqueue({ kind: 'status', id, s, note });
   toast(s === 'progress' ? 'Marked In Progress' : s === 'pending' ? 'Marked Pending' : 'Saved');
@@ -1396,7 +1402,7 @@ async function fullPhoto(pid) {
   }).finally(() => delete phfWait[pid]);
   return phfWait[pid];
 }
-function walkAll(fn) { (FEED.events || []).forEach((e) => e.items.forEach(fn)); (FEED.today?.items || []).forEach(fn); (FEED.past || []).forEach((e) => (e.open || []).forEach(fn)); }
+function walkAll(fn) { (FEED.events || []).forEach((e) => e.items.forEach(fn)); (FEED.today?.items || []).forEach(fn); (FEED.past || []).forEach((e) => (e.open || []).forEach(fn)); (FEED.past || []).forEach((e) => (e.items || []).forEach(fn)); }
 
 // ---------------------------------------------------------------- v9: approvals (Project Head)
 /** v2.15: all photos of the card are saved -> Done (no camera) */
@@ -1470,7 +1476,7 @@ function vDash() {
   const late = rows.filter((r) => isDelayed(r.it)).sort((a, b) => String(a.it.at).localeCompare(String(b.it.at))).slice(0, 25);
   const np = (FEED.npAppr || []).map((a) => findItem(a.id)).filter(Boolean); // v2.15: done without photo – waiting for this CEO / Director
   if (np.length) setTimeout(() => loadThumbs(np), 50);
-  return `${np.length ? `<div class="lvl">Done without photo – waiting for your OK (${np.length})</div>${np.map((it) => itemCard(it)).join('')}` : ''}${dashFilters()}
+  return `${ordersWaiting()}${np.length ? `<div class="lvl">Done without photo – waiting for your OK (${np.length})</div>${np.map((it) => itemCard(it)).join('')}` : ''}${dashFilters()}
     <div class="kpi4">${[
       [evs.length, 'Live events', '', "evTab='live';go('events')"], [(FEED.past || []).length, 'Finished events', '', "evTab='past';go('events')"],
       [c.n, 'Files / tasks', '', "dashList('all')"], [c.ap, 'Completed', 'g', "dashList('done')"],
@@ -1680,6 +1686,8 @@ const AF = { ev: '' };
 const ROLE_N = { coordinator: 'Coordinator', projecthead: 'Project Head', ceo: 'CEO', director: 'Director', admin: 'Admin' };
 function actRow(a) {
   const ic = a.type === 'photo' ? I.cam : a.type === 'review' ? I.appr : a.type === 'photo_replaced' ? I.upd : I.check;
+  if (a.type === 'print' || a.type === 'print_review' || a.type === 'print_sent') { const what2 = a.type === 'print' ? `ordered ${a.add} more print${a.add === 1 ? '' : 's'}${a.to === 'waiting' ? ' – waiting for OK' : ''}` : a.type === 'print_review' ? `${a.to === 'approved' ? 'approved' : 'did not approve'} ${a.add} more print${a.add === 1 ? '' : 's'}` : `${a.add} more sent to ${a.vendor || 'the vendor'} – total ${a.total}`;
+    return `<div class="act" ${a.fid ? `onclick="openFile('${esc(a.fid)}')"` : ''}><div class="ic">${I.plus}</div><div class="m"><b>${esc(nice(a.by))}<span class="rolechip">${esc((ROLE_N[a.role] || a.role || '').toUpperCase())}</span></b>${esc(what2)}${a.note ? ` – “${esc(a.note)}”` : ''}<div class="s">${esc(a.file || '')}${a.client ? ' · ' + esc(a.client) : ''}</div><div class="t">${tm(a.at)}</div></div></div>`; }
   const what = a.type === 'nophoto_req' ? 'marked it done without a photo – waiting for CEO / Director' : a.type === 'nophoto_review' ? (a.to === 'approved' ? 'approved "done without photo"' : 'asked for a completion photo') : a.type === 'admin_done' ? 'marked it done without a photo (Admin)' : a.type === 'photo' ? 'uploaded a completion photo' : a.type === 'photo_replaced' ? 'replaced a photo' : a.type === 'review' ? (a.to === 'approved' ? 'approved the work' : 'sent it back for rework') : a.type === 'event_done' ? 'marked the event done' : `changed status${a.from ? ' from ' + stName({ s: a.from }) : ''} to ${stName({ s: a.to })}`;
   return `<div class="act" ${a.fid ? `onclick="openFile('${esc(a.fid)}')"` : ''}><div class="ic">${ic}</div><div class="m"><b>${esc(nice(a.by))}<span class="rolechip">${esc((ROLE_N[a.role] || a.role || '').toUpperCase())}</span></b>${esc(what)}${a.note && a.type !== 'photo' ? ` – “${esc(a.note)}”` : ''}<div class="s">${esc(a.file || '')}${a.client ? ' · ' + esc(a.client) : ''} · ${esc(dmy(a.at))} ${esc(tm(a.at))}</div></div></div>`;
 }
@@ -1901,6 +1909,91 @@ async function installApp() { if (!deferredInstall) return; deferredInstall.prom
   addEventListener('pageshow', (e) => { if (e.persisted) { dbReset(); refresh(); runQueue(); } }); // v2.21: iPhone brings the app back from memory
   setInterval(() => { if (FEED) $('#ts').textContent = `Updated ${ago(new Date(LS.get('feedAt', Date.now())).toISOString())}`; }, 30000);
 })();
+</script>
+
+<style>
+.tag.qtyb{background:#eff4ff;color:#1d4ed8;border:1px solid #c7d7fe;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}.tag.qtyb b{font-weight:800}
+.upseg{display:flex;gap:6px;margin:0 0 12px}.upseg button{flex:1;height:36px;border-radius:10px;border:1px solid #d0d5dd;background:#fff;font-weight:600;font-size:13px;color:#344054}.upseg button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.pq{display:flex;align-items:center;justify-content:center;gap:18px;margin:14px 0}.pq button{width:48px;height:48px;border-radius:14px;border:1px solid #d0d5dd;background:#fff;font-size:24px;font-weight:700;color:#1d4ed8}
+.pq input{width:90px;height:52px;text-align:center;font-size:24px;font-weight:800;border:1px solid #d0d5dd;border-radius:14px}
+.pinfo{background:#f8fafc;border:1px solid #eaecf0;border-radius:12px;padding:10px 12px;font-size:13px;color:#475467;margin-top:8px}
+.ord{border:1px solid #eaecf0;border-radius:12px;padding:10px 12px;margin-top:8px;font-size:13px;background:#fff}.ord b{color:#101828}.ord .st{float:right;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#eef2f6;color:#475467}
+.ord .st.waiting{background:#fff6e5;color:#b54708}.ord .st.done{background:#e7f6ec;color:#067647}.ord .st.rejected,.ord .st.failed{background:#fef3f2;color:#b42318}
+</style>
+<script>
+// ---------------------------------------------------------------- v2.22: extra prints from the app, Updates by event / department, past event files
+let UPBY = 'date';
+function upSeg() { return `<div class="upseg">${[['date', 'By Date'], ['event', 'By Event'], ['dept', 'By Department']].map(([k, n]) => `<button class="${UPBY === k ? 'on' : ''}" onclick="UPBY='${k}';render()">${n}</button>`).join('')}</div>`; }
+const PR = () => FEED?.print || {};
+/** who may order more prints of a file: Management, Creative, the Project Head of the event, team members the Project Head allowed */
+function canPrint(it) {
+  if (!it || it.status !== 'active' || !FEED?.print) return false;
+  const p = PR(); if (p.mgmt || p.creative || p.team) return true;
+  if (FEED.role === 'projecthead') { const ev = eventOf(it.id); return !!ev && (ev.heads || []).includes(FEED.name); }
+  return false;
+}
+const OST = { new: 'Sending', approved: 'Approved – sending', waiting: 'Waiting for OK', done: 'Sent to vendor', rejected: 'Not approved', failed: 'Not sent' };
+function myOrders(id) {
+  const l = (FEED.orders || []).filter((o) => o.recId === id && o.byPhone === FEED.phone); if (!l.length) return '';
+  return `<div class="sec"><h3>My Print Orders</h3></div>${l.map((o) => `<div class="ord"><span class="st ${esc(o.status)}">${esc(OST[o.status] || o.status)}</span><b>+${o.add}</b> · ${tm(o.at)}${o.dec?.note ? `<div class="s">${esc(o.dec.note)}</div>` : ''}${o.res ? `<div class="s">${esc(o.res)}</div>` : ''}</div>`).join('')}`;
+}
+function printSheet(id) {
+  const it = findItem(id); if (!it || !canPrint(it)) return;
+  $('.sheet-bg')?.remove();
+  const lim = PR().limit ?? 5, boss = !!PR().mgmt;
+  const b = document.createElement('div'); b.className = 'sheet-bg';
+  b.innerHTML = `<div class="sheet" onclick="event.stopPropagation()"><h3>Print More – ${it.no ? 'File ' + esc(it.no) + ' – ' : ''}${esc(it.product)}</h3>
+    <p>${esc(it.client)}${it.vendor ? ' · ' + esc(it.vendor) : ''} · now ${esc(it.qty || 1)}</p>
+    <div class="pq"><button onclick="pqStep(-1)">−</button><input id="pq" type="number" inputmode="numeric" min="1" max="500" value="1"><button onclick="pqStep(1)">+</button></div>
+    <div class="pinfo" id="pqi"></div>
+    <textarea id="pqn" placeholder="Note for the vendor (optional)" style="margin-top:10px;min-height:60px"></textarea>
+    <div class="row2"><button class="btn ghost" onclick="this.closest('.sheet-bg').remove()">Cancel</button><button class="btn" id="pqok">Confirm</button></div></div>`;
+  b.onclick = () => b.remove(); document.body.appendChild(b);
+  const inp = $('#pq'), info = () => { const n = Math.max(1, Math.min(500, parseInt(inp.value, 10) || 1)); $('#pqi').innerHTML = `Total becomes <b>${(parseInt(it.qty, 10) || 1) + n}</b>. ${!boss && n > lim ? `More than ${lim} – the Creative Head or Management approves first.` : 'It goes straight to the vendor.'}`; };
+  window.pqStep = (d) => { inp.value = Math.max(1, Math.min(500, (parseInt(inp.value, 10) || 1) + d)); info(); };
+  inp.oninput = info; info();
+  $('#pqok').onclick = async () => {
+    const add = Math.max(1, Math.min(500, parseInt(inp.value, 10) || 1)); $('#pqok').disabled = true;
+    try { const r = await call('print_more', { id, add, note: $('#pqn').value.trim(), cid: Date.now().toString(36) + Math.random().toString(36).slice(2, 7) });
+      b.remove(); toast(r.status === 'waiting' ? 'Sent for OK – more than ' + (r.limit ?? lim) : 'Ordered – the vendor gets it within a minute'); await refresh(); }
+    catch (e) { toast(e.message); $('#pqok').disabled = false; }
+  };
+}
+function ordersWaiting() {
+  if (!PR().mgmt) return '';
+  const l = (FEED.orders || []).filter((o) => o.status === 'waiting'); if (!l.length) return '';
+  return `<div class="lvl">Extra prints – waiting for your OK (${l.length})</div>${l.map((o) => `<div class="card"><b>+${o.add} · ${esc(o.label || o.file)}</b><div class="s" style="color:var(--mut);font-size:12.5px;margin-top:3px">${esc(o.client)} · ${esc(o.vendor || '')} · now ${o.qty} → ${o.qty + o.add}</div><div class="s" style="color:var(--mut);font-size:12.5px">By ${esc(nice(o.by))} · ${tm(o.at)}${o.note ? ' · ' + esc(o.note) : ''}</div>
+    <div class="rvb" style="margin-top:10px"><button class="btn ok" onclick="printDecide('${esc(o.id)}',true)">${I.check} Approve</button><button class="btn no" onclick="printDecide('${esc(o.id)}',false)">${I.x} Not Approve</button></div></div>`).join('')}`;
+}
+async function printDecide(id, ok) {
+  let note = '';
+  if (!ok) { note = prompt('Why is it not approved?') || ''; if (note.trim().length < 3) return; }
+  try { await call('print_decide', { id, ok, note }); toast(ok ? 'Approved – it goes to the vendor' : 'Not approved'); await refresh(); } catch (e) { toast(e.message); }
+}
+function teamCard() {
+  const t = FEED.team || []; if (FEED.role !== 'projecthead' || !t.length) return '';
+  return `<div class="card"><div class="row" style="border:0">${I.plus}<div class="m"><b>Team – Print More</b><small>Team members who may order more prints of your events' files</small></div></div>
+    ${t.map((k) => `<div class="row"><div class="m"><b>${esc(nice(k.name))}</b></div><button class="sw ${k.on ? 'on' : ''}" style="border:0;padding:0" aria-label="May order prints" onclick="printTeam(decodeURIComponent('${encodeURIComponent(k.name)}'),${!k.on})"></button></div>`).join('')}</div>`;
+}
+async function printTeam(name, on) { try { await call('print_team', { name, on }); toast(on ? `${nice(name)} may order prints` : `${nice(name)} may not order prints`); await refresh(); } catch (e) { toast(e.message); } }
+/** v2.22: all files of a finished event (Share on WhatsApp, Print More) */
+function openPastFiles(key, startDay, again = false) {
+  const e = (FEED.past || []).find((x) => x.key === key && x.startDay === startDay); if (!e) { if (again) closeSub(); return; }
+  if (!again) closeSub();
+  SUB = { pastAll: [key, startDay] };
+  const d = again ? $('#sub') : document.createElement('div'); if (!d) return;
+  if (!again) { d.className = 'sub'; d.id = 'sub'; }
+  const y = d.scrollTop, items = e.items || [];
+  d.innerHTML = `<header class="top"><button class="icon-btn" onclick="closeSub()" aria-label="Back">${I.back}</button><div class="tt"><b>${esc(e.client)}</b><small>Event done · ${esc(dmy(e.doneAt))}</small></div></header>
+    <main style="padding-bottom:40px"><div class="view">${syncBar()}${evDates(e)}
+      ${finalBtn(e)}
+      ${evPhotos(e).length ? `<button class="btn ghost" style="margin:12px 0 0" onclick="sharePhotos('${esc(e.key)}','${esc(e.startDay)}')">${I.share} Share on WhatsApp <small style="opacity:.7">&nbsp;· photos or PDF</small></button>` : ''}
+      <div class="sec"><h3>Files</h3><span style="color:var(--mut);font-size:13px">${items.length}</span></div>
+      ${items.length ? items.map((it) => itemCard(it, false)).join('') : emptyBox('No files.')}
+    </div></main>`;
+  if (!again) { document.body.appendChild(d); try { window.history.pushState({ sub: 1 }, ''); } catch {} } else d.scrollTop = y;
+  loadThumbs(items);
+}
 </script>
 </body>
 </html>
