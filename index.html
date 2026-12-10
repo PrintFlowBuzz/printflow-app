@@ -153,6 +153,7 @@ nav.tabs.six button{font-size:10.5px;letter-spacing:-.15px}nav.tabs.six button s
 .wks .kv{border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:8px 0;margin:0}.wks .kv:first-of-type{border-top:0}
 .wk-btns .btn.ok{background:linear-gradient(135deg,#12b76a,#067647);color:#fff}.wks .btn.no,.wk-btns .btn.no{background:#fff;color:#b42318;border:1px solid #fda29b;box-shadow:none}
 .card.ev.past .pact .btn{white-space:nowrap;font-size:14px;padding-left:8px;padding-right:8px}.card.ev.past .pact .btn svg{flex:none}
+.pv #app::before{content:'Preview · view only';display:block;position:sticky;top:0;z-index:60;text-align:center;font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;background:#fef0c7;color:#93370d;padding:5px}
 .chev{color:#cbd5e1;width:20px;height:20px;flex-shrink:0}
 .empty{text-align:center;color:var(--mut);padding:40px 20px}
 .empty svg{width:54px;height:54px;color:#cbd5e1;margin-bottom:10px}
@@ -418,7 +419,9 @@ nav.tabs{bottom:0;top:auto}
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KEEP_DAYS = 30;
-const LS = { get: (k, d) => { try { const v = localStorage.getItem('pf.' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('pf.' + k, JSON.stringify(v)); } catch {} }, del: (k) => { try { localStorage.removeItem('pf.' + k); } catch {} } };
+// v2.24: the Admin's read-only preview from the Master (served at /app-preview/?as=<phone>) keeps its own storage
+const PV = window.PF_PREVIEW ? (new URLSearchParams(location.search).get('as') || '') : '', LSP = PV ? `pfpv.${PV}.` : 'pf.';
+const LS = { get: (k, d) => { try { const v = localStorage.getItem(LSP + k); return v ? JSON.parse(v) : d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(LSP + k, JSON.stringify(v)); } catch {} }, del: (k) => { try { localStorage.removeItem(LSP + k); } catch {} } };
 const COLORS = ['#0f766e', '#7c3aed', '#c2410c', '#0369a1', '#be185d', '#4d7c0f', '#1d4ed8', '#b45309', '#0e7490', '#9333ea'];
 const color = (s) => COLORS[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
 const initials = (n) => String(n || '?').replace(/[^\p{L}\p{N} ]/gu, '').trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase() || '#';
@@ -484,6 +487,7 @@ function hidePop() { const p = $('#pop'); clearTimeout(popT); p.classList.remove
 // ---------------------------------------------------------------- API (Google connector of the Master)
 let CFG = null, S = LS.get('session', null), FEED = LS.get('feed', null), tab = 'today', busy = false;
 async function loadCfg() {
+  if (PV) { CFG = { api: '/api/app-preview', company: window.PF_PREVIEW.company || 'PrintFlow' }; S = { token: 'preview', phone: PV, name: '' }; return; }
   try { CFG = await (await fetch('config.json', { cache: 'no-store' })).json(); LS.set('cfg', CFG); } catch { CFG = LS.get('cfg', null); }
   if (!CFG?.api) throw new Error('App is not set up (config.json missing).');
 }
@@ -493,12 +497,12 @@ async function call(action, payload = {}) {
   const ms = /photo|upload/.test(action) ? 120000 : action === 'feed' ? 30000 : 60000;
   const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), ms) : null;
   let txt = '';
-  try { r = await fetch(CFG.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ app: action, token: S?.token, ...payload }), redirect: 'follow', signal: ac?.signal }); txt = await r.text(); }
+  try { r = PV ? await fetch(CFG.api, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-SMEPL': '1' }, body: JSON.stringify({ as: PV, q: { app: action, ...payload } }), signal: ac?.signal }) : await fetch(CFG.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ app: action, token: S?.token, ...payload }), redirect: 'follow', signal: ac?.signal }); txt = await r.text(); }
   catch (e) { throw new Error(e?.name === 'AbortError' ? 'The connection is slow – try again' : 'No internet connection'); }
   finally { clearTimeout(tm); }
   let j; try { j = JSON.parse(txt); } catch { j = { ok: false, error: 'Server is busy – try again' }; }
   if (j && typeof j === 'object') Object.defineProperty(j, '_raw', { value: txt, enumerable: false });
-  if (!j.ok) { if (j.relogin) { logout(true); } throw new Error(j.error || 'Something went wrong'); }
+  if (!j.ok) { if (j.relogin && !PV) { logout(true); } throw new Error(j.error || 'Something went wrong'); }
   return j;
 }
 
@@ -815,7 +819,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.23</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.24</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -942,14 +946,14 @@ const safeFile = (s) => String(s || '').replace(/[\\/:*?"<>|#%]+/g, ' ').replace
 function shpSave(file) { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); toast('PDF saved – send it on WhatsApp from your files'); }
 
 // ---- a small PDF writer (A4, Helvetica, JPEG photos) – the report look of PrintFlow
-async function pdfJpeg(src, max, bg) { // any picture -> JPEG bytes (white background), at most max px
+async function pdfJpeg(src, max, bg, q = 0.82) { // any picture -> JPEG bytes (white background), at most max px
   let im = null;
   if (typeof src !== 'string' && typeof createImageBitmap === 'function') { try { im = await createImageBitmap(src); } catch { im = null; } }
   if (!im) im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('picture')); i.src = typeof src === 'string' ? src : URL.createObjectURL(src); });
   const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
   const k = Math.min(1, max / Math.max(iw, ih)), w = Math.max(1, Math.round(iw * k)), h = Math.max(1, Math.round(ih * k));
-  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = bg || '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
-  const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.82));
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = bg || '#fff'; x.fillRect(0, 0, w, h); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, w, h);
+  const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', q));
   return { w, h, bytes: new Uint8Array(await blob.arrayBuffer()) };
 }
 let LOGO_J = null; const logoJpeg = () => (LOGO_J ||= pdfJpeg(logoSrc(), 360, '#ffffff').catch((e) => { LOGO_J = null; throw e; })); // v2.23: the logo is prepared once
@@ -969,7 +973,7 @@ function wrap(s, size, bold, maxW, lines) {
 async function photoPdf(e, rows, step) {
   const W = 595.28, H = 841.89, M = 34, company = FEED.company || CFG?.company || 'PrintFlow';
   const imgs = [];
-  for (let i = 0; i < rows.length; i++) { step?.(i + 1); imgs.push({ ...(await pdfJpeg(rows[i].blob, 1000)), it: rows[i].it }); } // v2.23: 1000 px is sharp at A4 half width and much faster
+  for (let i = 0; i < rows.length; i++) { step?.(i + 1); imgs.push({ ...(await pdfJpeg(rows[i].blob, 1600, null, 0.9)), it: rows[i].it }); } // v2.24: full photo size, print quality
   let logo = null; try { logo = await logoJpeg(); } catch { logo = null; }
   const dates = [e?.startDay ? dmy(e.startDay) : '', e?.endDay && e.endDay !== e.startDay ? dmy(e.endDay) : ''].filter(Boolean).join(' – ');
   const today = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -1178,6 +1182,7 @@ async function qPut(o) { try { const db = await idb(); await tmo(new Promise((re
 async function qDel(qid) { MEMQ = MEMQ.filter((x) => x.qid !== qid); try { const db = await idb(); await tmo(new Promise((res) => { const t = db.transaction('q', 'readwrite'); t.objectStore('q').delete(qid); t.oncomplete = res; t.onerror = res; }), 4000); } catch { dbReset(); } }
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 async function enqueue(op) {
+  if (PV) { toast('Preview – view only. Nothing is changed.'); return; }
   op.qid = Date.now().toString().padStart(15, '0') + '-' + uid(); op.at = new Date().toISOString(); op.tries = 0;
   await qPut(op); QUEUE = await qAll(); overlayQueue(); reRender(); runQueue();
 }
@@ -1944,7 +1949,8 @@ async function installApp() { if (!deferredInstall) return; deferredInstall.prom
 
 // ---------------------------------------------------------------- start
 (async () => {
-  if ('serviceWorker' in navigator) {
+  if (PV) document.body.classList.add('pv');
+  if ('serviceWorker' in navigator && !PV) {
     // new app versions are picked up by themselves while the app is open (checked every minute)
     const hadCtl = !!navigator.serviceWorker.controller; let reloading = false;
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
@@ -1967,7 +1973,7 @@ async function installApp() { if (!deferredInstall) return; deferredInstall.prom
   await loadSavedThumbs().catch(() => {});
   await loadSavedPhotos().catch(() => {});
   QUEUE = await qAll(); overlayQueue();
-  shell(); refresh(); ensurePush(); runQueue();
+  shell(); refresh(); if (!PV) ensurePush(); runQueue();
   prunePdfCache();
   setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, 8000); // real time while the app is open
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (Date.now() - LS.get('feedAt', 0) > 3000) refresh(); runQueue(); if ($('#gate')) ensurePush(); } });
