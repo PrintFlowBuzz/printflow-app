@@ -430,6 +430,7 @@ const tm = (iso) => new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit',
 const dayLabel = (iso) => { const d = new Date(iso), t = new Date(); const y = new Date(); y.setDate(t.getDate() - 1); return d.toDateString() === t.toDateString() ? 'Today' : d.toDateString() === y.toDateString() ? 'Yesterday' : d.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short' }); };
 const nice = (n) => { n = String(n || ''); return n.length > 3 && n === n.toUpperCase() && /[A-Z]/.test(n) ? n.toLowerCase().replace(/(^|[\s.\-'])\p{L}/gu, (m) => m.toUpperCase()) : n; };
 const I = {
+  inv: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg>',
   mine: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5"/><circle cx="12" cy="13.5" r="2"/><path d="M8.5 18.5a3.5 3.5 0 0 1 7 0"/></svg>',
   stock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>',
   prod: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20.5h18"/><path d="M5 20.5v-8l4 2.5v-2.5l4 2.5v-2.5l4 2.5V6.5h2v14"/></svg>',
@@ -560,7 +561,7 @@ async function refresh(manual = false) {
     }
     if (first) LS.set('read', Date.now());
     if (manual) reRender(); else safeReRender();
-    prefetchThumbs(); prefetchPhotos(); runQueue(); setTimeout(prefetchPdfs, 4000);
+    prefetchThumbs(); prefetchPhotos(); runQueue(); setTimeout(prefetchPdfs, 4000); invSync();
     if (manual) toast('Up to date');
   } catch (e) { if (manual || !FEED) toast(e.message); }
   finally { busy = false; spinTop(false); }
@@ -666,12 +667,14 @@ function tabsFor() {
   const r = FEED?.role || 'coordinator';
   let t;
   if (r === 'projecthead') t = [['today', 'Today'], ['events', 'Events'], ['appr', 'Approvals'], ['updates', 'Updates'], ['me', 'Me']];
-  else if (r === 'ceo' || r === 'director') t = [['dash', 'Dashboard'], ['events', 'Events'], ['activity', 'Activity'], ['updates', 'Updates'], ['me', 'Me']];
+  else if (r === 'ceo' || r === 'director') t = [['dash', 'Dashboard'], ['events', 'Events'], ['updates', 'Updates'], ['me', 'Me']]; // v2.26: Activity moved into the Dashboard (room for Inventory)
   else if (r === 'designer') t = [['mine', 'My Files'], ['events', 'Events'], ['updates', 'Updates'], ['me', 'Me']]; // v2.19: departments (view, share, download)
-  else if (r === 'inventory') t = [['stock', 'Inventory'], ['events', 'Events'], ['updates', 'Updates'], ['me', 'Me']];
+  else if (r === 'inventory') t = [['events', 'Events'], ['updates', 'Updates'], ['me', 'Me']]; // v2.26: Inventory tab below (print materials inside it)
   else if (r === 'production') t = [['prod', 'Production'], ['events', 'Events'], ['activity', 'Activity'], ['updates', 'Updates'], ['me', 'Me']];
   else t = [['today', 'Today'], ['events', 'Events'], ['updates', 'Updates'], ['me', 'Me']];
   if (FEED?.reportsTab) t.splice(t.length - 2, 0, ['reports', 'Reports']); // v2.4: people who get the Final Report
+  if (FEED && FEED.invAt !== undefined) t.splice(r === 'inventory' ? 0 : t.length - 1, 0, ['inv', 'Inventory']); // v2.26: stock for everyone (view only)
+  if (r === 'production' && t.length > 6) t.splice(t.findIndex(([k]) => k === 'activity'), 1);
   return t;
 }
 function render() {
@@ -679,14 +682,14 @@ function render() {
   if (FEED && SHELL_ROLE !== null && (SHELL_ROLE !== (FEED.role || 'coordinator') || SHELL_TABS !== tabsFor().length)) { if (!tabsFor().some(([k]) => k === tab)) tab = tabsFor()[0][0]; shell(); return; }
   if (FEED && !tabsFor().some(([k]) => k === tab)) tab = tabsFor()[0][0];
   document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === tab));
-  const titles = { today: 'Today', events: 'Live events', updates: 'Updates', me: 'My account', appr: 'Approvals', dash: 'Dashboard', activity: 'Activity', reports: 'Final Reports', mine: 'My Files', stock: 'Inventory', prod: 'Production' };
+  const titles = { today: 'Today', events: 'Live events', updates: 'Updates', me: 'My account', appr: 'Approvals', dash: 'Dashboard', activity: 'Activity', reports: 'Final Reports', mine: 'My Files', stock: 'Inventory', prod: 'Production', inv: 'Inventory' };
   $('#tt').textContent = titles[tab];
   $('#ts').textContent = FEED ? `Updated ${ago(new Date(LS.get('feedAt', Date.now())).toISOString())}` : 'Loading…';
   const ab = $('#ab'); if (ab) { const n = (FEED?.approvals || []).length; ab.textContent = n; ab.classList.toggle('hidden', !n); }
   const rb = $('#rb'); if (rb && FEED) { const n = newFinals(); rb.textContent = n; rb.classList.toggle('hidden', !n); }
   const m = $('#main');
   if (!FEED) { m.innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; return; }
-  m.innerHTML = `<div class="view">${syncBar()}${({ today: vToday, events: vEvents, updates: vUpdates, me: vMe, appr: vAppr, dash: vDash, activity: vActivity, reports: vReports, mine: vMine, stock: vStock, prod: vProd })[tab]()}</div>`;
+  m.innerHTML = `<div class="view">${syncBar()}${({ today: vToday, events: vEvents, updates: vUpdates, me: vMe, appr: vAppr, dash: vDash, activity: vActivity, reports: vReports, mine: vMine, stock: vStock, prod: vProd, inv: vInv })[tab]()}</div>`;
   badge();
 }
 
@@ -819,7 +822,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.25</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.26</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -1539,6 +1542,7 @@ function dashFilters() {
 }
 function vDash() {
   if (isBoss() && DASHSEG === 'work') return dashSeg() + vWork(); // v2.23: every department
+  if (isBoss() && DASHSEG === 'act') return dashSeg() + vActivity(); // v2.26: Activity is part of the Dashboard
   const rows = dashRows(), c = cnt(rows), evs = DF.ev ? (FEED.events || []).filter((e) => e.key === DF.ev) : (FEED.events || []);
   const by = (f) => { const m = {}; rows.forEach((r) => { const k = f(r); (m[k] = m[k] || []).push(r); }); return Object.entries(m).sort((a, b) => a[0].localeCompare(b[0])); };
   const late = rows.filter((r) => isDelayed(r.it)).sort((a, b) => String(a.it.at).localeCompare(String(b.it.at))).slice(0, 25);
@@ -2061,7 +2065,7 @@ const wkLate = (t) => t.due && (t.status === 'open' || t.status === 'progress') 
 function dashSeg() {
   if (!isBoss()) return '';
   const n = (WK()?.approvals || []).filter((a) => a.status === 'pending').length;
-  return `<div class="seg2"><button class="${DASHSEG === 'events' ? 'on' : ''}" onclick="DASHSEG='events';render()">Events</button><button class="${DASHSEG === 'work' ? 'on' : ''}" onclick="DASHSEG='work';render()">Departments${n ? ` <b>${n}</b>` : ''}</button></div>`;
+  return `<div class="seg2"><button class="${DASHSEG === 'events' ? 'on' : ''}" onclick="DASHSEG='events';render()">Events</button><button class="${DASHSEG === 'work' ? 'on' : ''}" onclick="DASHSEG='work';render()">Departments${n ? ` <b>${n}</b>` : ''}</button><button class="${DASHSEG === 'act' ? 'on' : ''}" onclick="DASHSEG='act';render()">Activity</button></div>`;
 }
 function vWork() {
   const w = WK();
@@ -2210,6 +2214,141 @@ function openPastFiles(key, startDay, again = false) {
   if (!again) { document.body.appendChild(d); try { window.history.pushState({ sub: 1 }, ''); } catch {} } else d.scrollTop = y;
   loadThumbs(items);
 }
+</script>
+<script>
+/* ================================================================ v2.26: Inventory for everyone (view only) + full-quality pictures */
+(function () { const st = document.createElement('style'); st.textContent = `
+.iv-sticky{position:sticky;top:calc(58px + var(--safe-t));z-index:15;background:var(--bg);padding:2px 0 8px;margin:0 -2px}
+.iv-sb{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #d6dde8;border-radius:14px;padding:0 12px}.iv-sb:focus-within{border-color:#1d4ed8;box-shadow:0 0 0 3px #e0eaff}
+.iv-sb input{flex:1;border:0;outline:0;background:transparent;font-size:16px;padding:12px 0;min-width:0}.iv-sb svg{width:18px;height:18px;color:#94a3b8;flex:none}.iv-sb button{color:#94a3b8;font-size:20px;line-height:1;padding:4px}
+.iv-ch{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.iv-ch::-webkit-scrollbar{display:none}
+.iv-ch button{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:#334155;white-space:nowrap}.iv-ch button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.iv-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 12px}.iv-sum div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}.iv-sum b{display:block;font-size:20px;color:#0f172a}.iv-sum span{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+.iv-g{margin:0 0 12px}.iv-gh{display:flex;align-items:center;gap:8px;padding:8px 4px;font-weight:800;color:#0f172a;font-size:15px}.iv-gh small{color:#64748b;font-weight:600;font-size:12px;margin-left:auto;white-space:nowrap}.iv-gh svg{width:16px;height:16px;transition:transform .15s;color:#64748b}.iv-g.shut .iv-gh svg{transform:rotate(-90deg)}.iv-g.shut .iv-gl{display:none}
+.iv-gl{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}.iv-sub{padding:6px 14px;font-size:11.5px;font-weight:800;color:#475569;background:#f8fafc;border-top:1px solid #eef2f7;text-transform:uppercase;letter-spacing:.3px}
+.iv-it{display:flex;gap:12px;align-items:center;padding:10px 12px;border-top:1px solid #eef2f7}.iv-gl>.iv-it:first-child{border-top:0}
+.iv-th{width:52px;height:52px;border-radius:12px;background:#f1f5f9;flex:none;display:grid;place-items:center;color:#94a3b8;overflow:hidden}.iv-th img{width:100%;height:100%;object-fit:cover}.iv-th svg{width:22px;height:22px}
+.iv-m{flex:1;min-width:0}.iv-m b{display:block;font-size:15px;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.iv-m small{display:block;color:#64748b;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iv-tags{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}.iv-tag{font-size:11.5px;font-weight:700;border-radius:8px;padding:2px 7px;background:#f1f5f9;color:#334155;white-space:nowrap}.iv-tag.g{background:#dcfce7;color:#166534}.iv-tag.o{background:#fef3c7;color:#92400e}.iv-tag.r{background:#fee2e2;color:#991b1b}
+.iv-tot{text-align:right;flex:none}.iv-tot b{display:block;font-size:20px;color:#0f172a;line-height:1.1}.iv-tot span{font-size:11px;color:#64748b;font-weight:600}
+.iv-ev{background:#fff;border:1px solid var(--line);border-radius:16px;margin:0 0 10px;overflow:hidden}.iv-ev .h{padding:11px 14px;background:#fffbeb;display:flex;gap:10px;align-items:center}.iv-ev .h b{display:block;color:#0f172a}.iv-ev .h small{color:#92400e;font-weight:600;font-size:12.5px}
+.iv-big{width:100%;aspect-ratio:4/3;border-radius:16px;background:#f1f5f9;display:grid;place-items:center;overflow:hidden;color:#94a3b8;margin-bottom:10px}.iv-big img{width:100%;height:100%;object-fit:contain;background:#fff}
+.iv-bd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.iv-bd div{background:#f8fafc;border-radius:12px;padding:9px 11px}.iv-bd b{display:block;font-size:19px;color:#0f172a}.iv-bd span{font-size:11.5px;color:#64748b;font-weight:600}
+.iv-o{border:1px solid #fde68a;background:#fffbeb;border-radius:12px;padding:9px 11px;margin:6px 0;font-size:13.5px}.iv-o small{display:block;color:#92400e;font-weight:600}
+.iv-empty{text-align:center;color:#64748b;padding:30px 10px}
+.fimg img.hd-ld{filter:saturate(.96)}.fimg .hdb{position:absolute;right:10px;bottom:10px;background:rgba(15,23,42,.72);color:#fff;font-size:11px;font-weight:700;border-radius:8px;padding:3px 7px}`; document.head.appendChild(st); })();
+let IVD = null, IVS = { q: '', f: 'all', cat: 'all', seg: 'stock', shut: {} }, IVP = {}, ivBusy = false;
+const ivN = (n) => Number(n || 0).toLocaleString('en-IN');
+const ivDay = (d) => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : '';
+const ivNorm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9ऀ-ॿ]+/g, ' ').trim();
+const ivStem = (w) => w.length > 4 && w.endsWith('es') ? w.slice(0, -2) : w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w;
+function ivLev(a, b) { if (Math.abs(a.length - b.length) > 1) return 9; let p = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[b.length]; }
+const ivCat = (id) => (IVD?.categories || []).find((c) => c.id === id);
+const ivWh = (id) => (IVD?.warehouses || []).find((w) => w.id === id)?.name || id;
+function ivMatch(it, q) {
+  if (!q) return true;
+  const al = IVD.aliases || {}, hay = ivNorm([it.name, it.code, ivCat(it.cat)?.name, ivCat(it.sub)?.name, it.size, it.material, it.colour, it.alias, it.rack].join(' ')).split(' ').map(ivStem);
+  return ivNorm(q).split(' ').filter(Boolean).every((w0) => { const w = ivStem(al[w0] || w0); return hay.some((h) => h.startsWith(w) || (w.length >= 4 && ivLev(w, h) <= 1)) || ivNorm(it.code).includes(w0); });
+}
+/** the phone keeps its copy; it asks the connector only when the Master published a newer one */
+async function invLoadSaved() { if (IVD) return; try { const c = await caches.open('pf-inv'); const r = await c.match('/inv/data'); if (r) IVD = await r.json(); const ps = await c.keys(); for (const k of ps) { const m = new URL(k.url).pathname.match(/^\/inv\/t\/(.+)$/); if (m && !IVP[m[1]]) IVP[m[1]] = URL.createObjectURL(await (await c.match(k)).blob()); } } catch { /* */ } }
+async function invSync(force) {
+  if (ivBusy || !FEED || FEED.invAt === undefined) return; ivBusy = true;
+  try {
+    await invLoadSaved();
+    if (FEED.invAt && (force || !IVD || IVD._at !== FEED.invAt)) {
+      const r = await call('inv', { at: IVD?._at || 0 });
+      if (r.data) { IVD = { ...JSON.parse(r.data), _at: r.at }; try { await (await caches.open('pf-inv')).put('/inv/data', new Response(JSON.stringify(IVD), { headers: { 'content-type': 'application/json' } })); } catch { /* */ } if (tab === 'inv') ivPaint(); }
+    }
+    ivPics();
+  } catch (e) { if (force) toast(e.message); }
+  finally { ivBusy = false; }
+}
+async function ivPics() { // small pictures of the items (24 per request), kept on the phone
+  if (!IVD) return; const want = IVD.items.filter((x) => x.pic && !IVP[x.id + '@' + x.picAt]).map((x) => x.id); if (!want.length) return;
+  let c = null; try { c = await caches.open('pf-inv'); } catch { /* */ }
+  for (let i = 0; i < want.length; i += 24) {
+    const r = await call('inv_pics', { ids: want.slice(i, i + 24) }).catch(() => null); if (!r) break;
+    for (const [id, b] of Object.entries(r.data || {})) { if (!b) continue; const it = IVD.items.find((x) => x.id === id), key = id + '@' + (it?.picAt || ''), blob = b64Blob(b); IVP[key] = URL.createObjectURL(blob); try { await c?.put('/inv/t/' + key, new Response(blob, { headers: { 'content-type': 'image/jpeg' } })); } catch { /* */ } }
+    if (tab === 'inv') document.querySelectorAll('.iv-th[data-k]').forEach((el) => { const u = IVP[el.dataset.k]; if (u && !el.querySelector('img')) el.innerHTML = `<img src="${u}" alt="">`; });
+  }
+}
+const ivThumb = (it) => { const k = it.id + '@' + (it.picAt || ''); return `<div class="iv-th" data-k="${esc(k)}">${it.pic && IVP[k] ? `<img src="${IVP[k]}" alt="" loading="lazy">` : I.inv}</div>`; };
+function vInv() {
+  if (!IVD) { invSync(); return `<div class="iv-empty">${FEED.invAt ? 'Getting the inventory…' : 'The inventory is not set up yet.'}</div>`; }
+  const mat = FEED.role === 'inventory';
+  const seg = `<div class="seg2"><button class="${IVS.seg === 'stock' ? 'on' : ''}" onclick="IVS.seg='stock';render()">Stock</button><button class="${IVS.seg === 'events' ? 'on' : ''}" onclick="IVS.seg='events';render()">At Events</button>${mat ? `<button class="${IVS.seg === 'mat' ? 'on' : ''}" onclick="IVS.seg='mat';render()">Print Materials</button>` : ''}</div>`;
+  if (IVS.seg === 'mat' && mat) return seg + vStock();
+  const cats = IVD.categories.filter((c) => !c.parent && IVD.items.some((x) => x.cat === c.id));
+  const all = IVD.items, sum = (k) => all.reduce((a, x) => a + (x.n[k] || 0), 0);
+  return `${seg}<div class="iv-sticky"><div class="iv-sb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="iv-q" type="search" enterkeyhint="search" placeholder="Search chair, kursi, code…" value="${esc(IVS.q)}" oninput="IVS.q=this.value;clearTimeout(IVS.t);IVS.t=setTimeout(ivPaint,90)">${IVS.q ? '<button onclick="IVS.q=\'\';$(\'#iv-q\').value=\'\';ivPaint()" aria-label="Clear">×</button>' : ''}</div>
+    <div class="iv-ch">${[['all', 'All'], ['avail', 'In Store'], ['event', 'At Events'], ['low', 'Low Stock']].map(([k, l]) => `<button class="${IVS.f === k ? 'on' : ''}" onclick="IVS.f='${k}';ivPaint(true)">${l}</button>`).join('')}${cats.length > 1 ? `<button class="${IVS.cat !== 'all' ? 'on' : ''}" onclick="ivCatPick()">${IVS.cat === 'all' ? 'Category' : esc(ivCat(IVS.cat)?.name || '')} ▾</button>` : ''}</div></div>
+    ${IVS.seg === 'stock' ? `<div class="iv-sum"><div><b>${ivN(sum('total'))}</b><span>Total</span></div><div><b>${ivN(sum('inStore'))}</b><span>In Store</span></div><div><b>${ivN(sum('atEvents'))}</b><span>At Events</span></div></div>` : ''}
+    <div id="iv-list">${ivListHtml()}</div>`;
+}
+function ivPaint(chips) { if (tab !== 'inv') return; if (chips || !$('#iv-list')) { const y = scrollY; render(); scrollTo({ top: y }); const q = $('#iv-q'); if (q && IVS.q && document.activeElement !== q) { /* keep */ } return; } $('#iv-list').innerHTML = ivListHtml(); }
+function ivCatPick() {
+  const cats = IVD.categories.filter((c) => !c.parent && IVD.items.some((x) => x.cat === c.id));
+  sheet(`<h3>Category</h3>${[{ id: 'all', name: 'All Categories' }, ...cats].map((c) => `<button class="btn ghost" style="margin:6px 0;${IVS.cat === c.id ? 'border-color:#1d4ed8;color:#1d4ed8' : ''}" onclick="IVS.cat='${c.id}';$('.sheet-bg')?.remove();ivPaint(true)">${esc(c.name)}</button>`).join('')}`);
+}
+function ivItems() { return IVD.items.filter((it) => (IVS.cat === 'all' || it.cat === IVS.cat) && (IVS.f === 'all' || (IVS.f === 'avail' && it.n.inStore) || (IVS.f === 'event' && it.n.atEvents) || (IVS.f === 'low' && it.n.low)) && ivMatch(it, IVS.q)); }
+function ivRow(it) {
+  return `<div class="iv-it" onclick="ivOpen('${esc(it.id)}')">${ivThumb(it)}<div class="iv-m"><b>${esc(it.name)}</b><small>${esc([it.code, it.size, it.material, it.colour].filter(Boolean).join(' · '))}</small>
+    <div class="iv-tags"><span class="iv-tag g">${ivN(it.n.inStore)} in store</span>${it.n.atEvents ? `<span class="iv-tag o">${ivN(it.n.atEvents)} at events</span>` : ''}${it.n.repair + it.n.damaged ? `<span class="iv-tag">${ivN(it.n.repair + it.n.damaged)} repair</span>` : ''}${it.n.low ? '<span class="iv-tag r">Low</span>' : ''}</div></div>
+    <div class="iv-tot"><b>${ivN(it.n.total)}</b><span>${esc(it.unit)}</span></div></div>`;
+}
+function ivListHtml() {
+  if (IVS.seg === 'events') {
+    const by = {}, today = new Date().toISOString().slice(0, 10);
+    for (const o of IVD.outs) { const it = IVD.items.find((x) => x.id === o.item); if (!it || !ivMatch(it, IVS.q) || (IVS.cat !== 'all' && it.cat !== IVS.cat)) continue; const k = o.event + '|' + o.start + '|' + o.end; (by[k] ||= { ...o, rows: [] }).rows.push({ o, it }); }
+    const g = Object.values(by).sort((a, b) => a.start.localeCompare(b.start));
+    return g.length ? g.map((e) => `<div class="iv-ev"><div class="h"><div style="flex:1;min-width:0"><b>${esc(e.event)}</b><small>${ivDay(e.start)} – ${ivDay(e.end)}${e.venue ? ' · ' + esc(e.venue) : ''}${e.end < today ? ' · Return due' : ''}</small></div><span class="iv-tag o">${ivN(e.rows.reduce((a, x) => a + x.o.qty, 0))} pcs</span></div>${e.rows.map(({ o, it }) => `<div class="iv-it" onclick="ivOpen('${esc(it.id)}')">${ivThumb(it)}<div class="iv-m"><b>${esc(it.name)}</b><small>${esc(it.code)} · from ${esc(ivWh(o.wh))}</small></div><div class="iv-tot"><b>${ivN(o.qty)}</b><span>${esc(it.unit)}</span></div></div>`).join('')}</div>`).join('') : '<div class="iv-empty">Nothing is at an event right now.</div>';
+  }
+  const list = ivItems(); if (!list.length) return `<div class="iv-empty">${IVD.items.length ? 'No items match.' : 'No items yet.'}</div>`;
+  const cats = IVD.categories.filter((c) => !c.parent);
+  return cats.map((c) => { const xs = list.filter((x) => x.cat === c.id); if (!xs.length) return '';
+    const subs = IVD.categories.filter((s) => s.parent === c.id), loose = xs.filter((x) => !subs.some((s) => s.id === x.sub)), shut = IVS.shut[c.id] && !IVS.q;
+    return `<div class="iv-g ${shut ? 'shut' : ''}"><div class="iv-gh" onclick="IVS.shut['${c.id}']=!IVS.shut['${c.id}'];this.parentNode.classList.toggle('shut')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg>${esc(c.name)}<small>${xs.length} · ${ivN(xs.reduce((a, x) => a + x.n.total, 0))} pcs</small></div><div class="iv-gl">${subs.map((s) => { const ys = xs.filter((x) => x.sub === s.id); return ys.length ? `<div class="iv-sub">${esc(s.name)}</div>${ys.map(ivRow).join('')}` : ''; }).join('')}${loose.length && subs.length ? '<div class="iv-sub">Others</div>' : ''}${loose.map(ivRow).join('')}</div></div>`; }).join('');
+}
+async function ivOpen(id) {
+  const it = IVD.items.find((x) => x.id === id); if (!it) return;
+  const outs = IVD.outs.filter((o) => o.item === id), k = it.id + '@' + (it.picAt || '');
+  const kv = (l, v) => v ? `<div class="kv"><div><span>${l}</span><b>${esc(v)}</b></div></div>` : '';
+  const b = sheet(`<h3>${esc(it.name)}</h3><div class="muted" style="margin:-4px 0 10px;font-size:13px">${esc([it.code, ivCat(it.cat)?.name, ivCat(it.sub)?.name].filter(Boolean).join(' · '))}</div>
+    <div class="iv-big" id="iv-big">${it.pic && IVP[k] ? `<img src="${IVP[k]}" alt="">` : I.inv}</div>
+    <div class="iv-bd"><div><b>${ivN(it.n.total)}</b><span>Total ${esc(it.unit)}</span></div><div><b>${ivN(it.n.atEvents)}</b><span>At Events</span></div>${IVD.warehouses.map((w) => `<div><b>${ivN(it.n.wh[w.id])}</b><span>${esc(w.name)}</span></div>`).join('')}${it.n.repair ? `<div><b>${ivN(it.n.repair)}</b><span>In Repair</span></div>` : ''}${it.n.damaged ? `<div><b>${ivN(it.n.damaged)}</b><span>Damaged</span></div>` : ''}</div>
+    ${outs.length ? `<div style="font-weight:800;margin:12px 0 4px">At Events</div>${outs.map((o) => `<div class="iv-o"><b>${ivN(o.qty)} ${esc(it.unit)} – ${esc(o.event)}</b><small>${ivDay(o.start)} – ${ivDay(o.end)}${o.venue ? ' · ' + esc(o.venue) : ''} · from ${esc(ivWh(o.wh))}</small></div>`).join('')}` : ''}
+    ${[['Size', it.size], ['Material', it.material], ['Colour', it.colour], ['Rack / Shelf', it.rack], ['Condition', it.condition && it.condition[0].toUpperCase() + it.condition.slice(1)], ['Updated', it.upd && dmy(it.upd)]].map(([l, v]) => kv(l, v)).join('')}
+    <button class="btn ghost" style="margin-top:12px" onclick="$('.sheet-bg')?.remove()">Close</button>`);
+  if (it.pic) { // full-quality picture: the small one shows at once, this replaces it
+    try { let src = IVP['F' + k]; const c = await caches.open('pf-inv');
+      if (!src) { const hit = await c.match('/inv/f/' + k); if (hit) src = IVP['F' + k] = URL.createObjectURL(await hit.blob()); }
+      if (!src) { const r = await call('inv_pics', { ids: [id], hd: 1 }); const d = r.data?.[id]; if (d) { const blob = b64Blob(d); src = IVP['F' + k] = URL.createObjectURL(blob); try { await c.put('/inv/f/' + k, new Response(blob, { headers: { 'content-type': 'image/jpeg' } })); } catch { /* */ } } }
+      const el = b.querySelector('#iv-big'); if (src && el) el.innerHTML = `<img src="${src}" alt="" onclick="ivZoom('${src}')">`;
+    } catch { /* the small picture stays */ }
+  }
+}
+function ivZoom(src) { const v = document.createElement('div'); v.className = 'phview'; v.onclick = () => v.remove(); v.innerHTML = `<img src="${src}" alt=""><div class="c">Tap to close</div>`; document.body.appendChild(v); }
+/* full-quality print file picture on the file page: the quick picture shows first, then this one (kept on the phone) */
+const HDP = {}, hdWait = {};
+async function loadHd(id) {
+  try {
+    let src = HDP[id];
+    if (!src) {
+      const c = await caches.open('pf-hd'), hit = await c.match('/hd/' + id);
+      if (hit) src = HDP[id] = URL.createObjectURL(await hit.blob());
+      else {
+        hdWait[id] ||= call('hd', { id }).then(async (r) => { if (!r.data) return null; const blob = b64Blob(r.data); try { await c.put('/hd/' + id, new Response(blob, { headers: { 'content-type': 'image/jpeg' } })); const ks = await c.keys(); for (const k of ks.slice(0, Math.max(0, ks.length - 200))) await c.delete(k); } catch { /* */ } return (HDP[id] = URL.createObjectURL(blob)); }).finally(() => delete hdWait[id]);
+        src = await hdWait[id];
+      }
+    }
+    const box = $('#fimg'); if (!src || !box || FSUB?.id !== id) return;
+    const im = box.querySelector('img'); if (im) { const n = new Image(); n.onload = () => { im.src = src; im.onclick = () => ivZoom(src); }; n.src = src; }
+  } catch { /* the quick picture stays */ }
+}
+{ const _sp = showPic; showPic = function (id) { _sp(id); if (THUMB[id]) loadHd(id); }; }
+{ const _of = openFile; openFile = function (id, again) { _of(id, again); if (id && THUMB[id]) loadHd(id); }; }
+setTimeout(() => { invLoadSaved().then(() => { if (tab === 'inv') render(); }); }, 300);
 </script>
 </body>
 </html>
