@@ -213,6 +213,7 @@ nav.tabs.six button{font-size:10.5px;letter-spacing:-.15px}nav.tabs.six button s
 .flt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}
 .flt select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:13.5px;color:#101828}
 .vst{margin-top:8px;padding:8px 10px;border-radius:10px;font-size:12.5px;line-height:1.4}.vst.rw{background:#fef3f2;color:#912018}.vst.p{background:#fffaeb;color:#93370d}
+.phmore .phc{font-size:12px;font-weight:800;color:#475569;background:#f1f5f9;border-radius:8px;padding:3px 8px;margin-right:8px}.phmore .phmx{font-size:12.5px;font-weight:700;color:#64748b}
 .deptpill{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:20px;background:#eef4ff;color:#3538cd;font-size:11.5px;font-weight:700;white-space:nowrap}
 .segx{display:flex;gap:6px;overflow-x:auto;margin:4px 0 12px;padding-bottom:2px;scrollbar-width:none}.segx::-webkit-scrollbar{display:none}
 .segx button{flex:none;padding:7px 12px;border-radius:20px;background:#fff;border:1px solid var(--line);font-weight:700;font-size:12.5px;color:#475467;white-space:nowrap}
@@ -714,9 +715,9 @@ function stBtns(it) {
     h = `<div class="fin sb">${I.clock}<span>No photo – ${who(st.np.by)} asked · waiting for CEO / Director</span></div>${st.np.note ? `<div class="pnote"><b>Reason:</b> ${esc(st.np.note)}</div>` : ''}`;
     if (boss) h += `<div class="rvb" onclick="event.stopPropagation()"><button class="btn ok" onclick="npReview('${id}',true)">${I.check} Approve</button><button class="btn no" onclick="npAsk('${id}')">${I.cam} Ask for photo</button></div>`;
   }
-  else if (st && FIN[st.s]) h = `<div class="fin ${st.s === 'submitted' ? 'sb' : ''}">${I.check}<span>${st.s === 'submitted' ? 'Submitted' : 'Done'} by ${who(st.by)} · ${tm(st.at)}</span>${have < need || (st.s === 'submitted' && !isHead(ev)) ? addBtn : ''}</div>`;
+  else if (st && FIN[st.s]) h = `<div class="fin ${st.s === 'submitted' ? 'sb' : ''}">${I.check}<span>${st.s === 'submitted' ? 'Submitted' : 'Done'} by ${who(st.by)} · ${tm(st.at)}</span>${!maxPhotos(it) && (have < need || (st.s === 'submitted' && !isHead(ev))) ? addBtn : ''}</div>${maxPhotos(it) && have ? morePhotos(it, have) : ''}`;
   else if (st && st.s === 'rework') h = `<div class="rwbox" onclick="event.stopPropagation()"><b>Rework required</b> – ${who(st.rv?.by || st.by)}: ${esc(st.rv?.note || st.note)}<button class="btn" onclick="openCamera('${id}')">${I.cam} ${photosNeeded(it) > 1 ? `Retake ${photosNeeded(it)} photos` : 'Retake photo'} &amp; submit again</button></div>`;
-  else h = `<div class="stb3" onclick="event.stopPropagation()"><button class="pr ${st?.s === 'progress' ? 'on' : ''}" onclick="setStatus('${id}','progress')">${I.upd} In Progress</button>${have >= need && have > 0 ? `<button class="d go" onclick="markDone('${id}')">${I.check} Done</button>` : `<button class="d" onclick="openCamera('${id}')">${I.cam} Done</button>`}<button class="p ${st?.s === 'pending' ? 'on' : ''}" onclick="askPending('${id}')">${I.clock} Pending</button></div>${st?.s === 'pending' && st.note ? `<div class="pnote"><b>Reason:</b> ${esc(st.note)}</div>` : ''}${need > 1 && have < need ? `<div class="phprog"><i style="width:${Math.round((have / need) * 100)}%"></i><span>${have ? `${have} of ${need} photos saved – take the rest any time` : `Qty ${qtyOf(it)} – ${need} photos needed (one at a time is fine)`}</span></div>` : ''}${have >= need && have < qtyOf(it) && have > 0 ? `<div class="phmore"><button onclick="event.stopPropagation();openCamera('${id}',1)">${I.cam} Add more photos (optional)</button></div>` : ''}${isHead(ev) ? `<div class="phmore"><button onclick="event.stopPropagation();askNoPhoto('${id}')">Done without photo</button></div>` : ''}`;
+  else h = `<div class="stb3" onclick="event.stopPropagation()"><button class="pr ${st?.s === 'progress' ? 'on' : ''}" onclick="setStatus('${id}','progress')">${I.upd} In Progress</button>${have >= need && have > 0 ? `<button class="d go" onclick="markDone('${id}')">${I.check} Done</button>` : `<button class="d" onclick="openCamera('${id}')">${I.cam} Done</button>`}<button class="p ${st?.s === 'pending' ? 'on' : ''}" onclick="askPending('${id}')">${I.clock} Pending</button></div>${st?.s === 'pending' && st.note ? `<div class="pnote"><b>Reason:</b> ${esc(st.note)}</div>` : ''}${need > 1 && have < need ? `<div class="phprog"><i style="width:${Math.round((have / need) * 100)}%"></i><span>${have ? `${have} of ${need} photos saved – take the rest any time` : `Qty ${qtyOf(it)} – ${need} photos needed (one at a time is fine)`}</span></div>` : ''}${maxPhotos(it) && have ? morePhotos(it, have) : have >= need && have < qtyOf(it) && have > 0 ? `<div class="phmore"><button onclick="event.stopPropagation();openCamera('${id}',1)">${I.cam} Add more photos (optional)</button></div>` : ''}${isHead(ev) ? `<div class="phmore"><button onclick="event.stopPropagation();askNoPhoto('${id}')">Done without photo</button></div>` : ''}`;
   if (st && st.s === 'submitted' && isHead(ev) && !st.np) h += `<div class="rvb" onclick="event.stopPropagation()"><button class="btn ok" onclick="review('${id}',true)">${I.check} Approve</button><button class="btn no" onclick="askRework('${id}')">${I.upd} Send Back</button></div>`;
   return h;
 }
@@ -741,7 +742,7 @@ function vToday() {
 const marks = (e) => { const it = (e.items || []).filter((x) => x.status !== 'deleted'); const c = (k) => it.filter((x) => x.st?.s === k).length; const ap = c('approved') + c('done'), sb = c('submitted'), p = it.filter((x) => x.st?.s === 'pending' && x.st.note).length; return { n: it.length, d: ap + sb, ap, sb, p, pr: c('progress'), rw: c('rework'), left: it.length - ap - sb - p }; };
 const evDates = (e) => `<div class="evd"><div><small>Working Start Date</small><b>${esc(dmy(e.startDay))}</b></div><div><small>Working End Date</small>${e.doneAt ? `<b>${esc(dmy(e.endDay || e.doneAt))}</b>` : `<b class="on">Ongoing</b>`}</div></div>`;
 const evProg = (e) => { const m = marks(e); if (!m.n) return ''; const w = (x) => (x / m.n) * 100; return `<div class="prog"><div class="bar"><i class="d" style="width:${w(m.ap)}%"></i><i class="d" style="width:${w(m.sb)}%;background:#9e77ed"></i><i class="p" style="width:${w(m.p)}%"></i><i class="p" style="width:${w(m.rw)}%;background:#f04438"></i></div><div class="t"><span>${m.ap} done${m.sb ? ` · ${m.sb} awaiting approval` : ''}${m.p ? ` · ${m.p} pending` : ''}${m.rw ? ` · ${m.rw} rework` : ''}</span><span>${m.left ? `${m.left} open` : 'All files marked'}</span></div></div>`; };
-const doneBtn = (e) => { const m = marks(e); if (FEED.role && FEED.role !== 'coordinator' && FEED.role !== 'projecthead') return ''; return `<button class="ev-done ${m.left ? 'wait' : ''}" onclick="event.stopPropagation();eventDone('${esc(e.key)}','${esc(e.startDay)}')">${I.check} ${m.left ? `Event Done · mark ${m.left} file${m.left === 1 ? '' : 's'} first` : 'Event Done'}</button>`; };
+const doneBtn = (e) => { if (!e.canClose) return ''; const m = marks(e); return `<button class="ev-done ${m.left ? 'wait' : ''}" onclick="event.stopPropagation();eventDone('${esc(e.key)}','${esc(e.startDay)}')">${I.check} ${m.left ? `Close Event · ${m.left} open` : 'Close Event'}</button>`; }; // v2.27: Management, this event's Project Head or Coordinator
 // v2.23: compact live event card – one header row, one line of dates, three small numbers, the progress bar
 const evCard = (e) => { const v3 = (e.vendors || []).length ? [e.vendors.length, e.vendors.length === 1 ? 'Vendor' : 'Vendors'] : (() => { const m = marks(e); return [`${m.ap}/${m.n}`, 'Done']; })();
   return `<div class="card ev evc" onclick="openEvent('${esc(e.key)}')"><div class="h"><div class="av" style="background:${color(e.client)}">${esc(initials(e.client))}</div>
@@ -753,11 +754,11 @@ let evTab = 'live';
 function vEvents() {
   const past = FEED.past || [];
   const seg = `<div class="seg2"><button class="${evTab === 'live' ? 'on' : ''}" onclick="evTab='live';render()">Live Events <b>${FEED.events.length}</b></button><button class="${evTab === 'past' ? 'on' : ''}" onclick="evTab='past';render()">Past Events <b>${past.length}</b></button></div>`;
-  if (evTab === 'past') return seg + (past.length ? past.map(pastCard).join('') : emptyBox('No past events yet. When an event is finished, open it and tap "Event Done".'));
+  if (evTab === 'past') return seg + (past.length ? past.map(pastCard).join('') : emptyBox('No past events yet. When an event is finished, open it and tap "Close Event".'));
   return seg + (FEED.events.length ? FEED.events.map(evCard).join('') : emptyBox('No live events right now. They appear here when files with your name (or your events) are shared.'));
 }
 const pastCard = (e) => `<div class="card ev past"><div class="h"><div class="av" style="background:#98a2b3">${esc(initials(e.client))}</div>
-  <div style="flex:1;min-width:0"><b>${esc(e.client)}</b><span class="donetag">${I.check} DONE · ${esc(new Date(e.doneAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }))}${e.doneBy ? ' · ' + esc(nice(e.doneBy)) : ''}</span></div></div>
+  <div style="flex:1;min-width:0"><b>${esc(e.client)}</b><span class="donetag">${I.check} DONE · ${esc(new Date(e.doneAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }))}${e.doneBy ? ' · ' + esc(nice(e.doneBy)) : ''}</span>${e.openAtClose ? `<span class="donetag" style="background:#fef3c7;color:#92400e">CLOSED WITH ${e.openAtClose} PENDING</span>` : ''}</div></div>
   ${evDates(e)}
   <div class="st"><div><b>${e.files || 0}</b><span>Files</span></div><div><b>${(e.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft</span></div><div><b>${e.pending || 0}</b><span>Pending</span></div></div>
   ${finalBtn(e)}
@@ -767,19 +768,24 @@ const pastCard = (e) => `<div class="card ev past"><div class="h"><div class="av
 // v2.4: the Final Report (every file with its print picture and completion photo) opens here, in the app
 const finalBtn = (e) => e.finalId ? `<button class="btn sm fin" onclick="openFinal('${esc(e.key)}','${esc(e.startDay)}')">${I.pdf}<span>Final Report</span></button>` : `<button class="btn sm fin" disabled>${I.clock}<span>Preparing Final Report…</span></button>`;
 function openFinal(key, startDay) { const e = (FEED.past || []).find((x) => x.key === key && x.startDay === startDay); if (e?.finalId) openPdf(e.finalId, `${e.client} – Final Report`, e.finalAt || e.doneAt); }
-async function eventDone(key, startDay, undo = false) {
-  if (!undo) {
-    const e = FEED.events.find((x) => x.key === key && x.startDay === startDay);
-    const m = e && marks(e);
-    if (m && m.left) { // every file must be marked Done, or Pending with a reason
-      if (!$('#sub') || SUB?.key !== key) openEvent(key);
-      setTimeout(() => { const need = e.items.filter((x) => x.status !== 'deleted' && !(x.st && (FIN[x.st.s] || (x.st.s === 'pending' && x.st.note)))); document.querySelectorAll('#sub .item').forEach((c) => c.classList.toggle('need', need.some((x) => x.id === c.dataset.id))); document.querySelector('#sub .item.need')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
-      toast(`Finish ${m.left} file${m.left === 1 ? '' : 's'} first – Done with photo, or Pending with a reason`); return;
-    }
+async function eventDone(key, startDay, undo = false, force = false) { // v2.27: open files -> asked first; closed -> Past at once (also offline)
+  const e = FEED.events.find((x) => x.key === key && x.startDay === startDay);
+  if (!undo && !force && e) {
+    const open = e.items.filter((x) => x.status !== 'deleted' && !(x.st && FIN[x.st.s])).length;
+    if (open && !(await ask(`${open} file${open === 1 ? '' : 's'} still open. Close event anyway?`, 'Close Event'))) return;
+    force = true;
   }
-  try { await call('event_done', { key, startDay, undo }); toast(undo ? 'Event is live again' : 'Event done – final report sent to the Admin ✓'); closeSub(); evTab = undo ? 'live' : 'past'; go('events'); await refresh(); }
-  catch (e) { toast(e.message); }
+  const moveToPast = () => { if (!e) return; FEED.events = FEED.events.filter((x) => x !== e); FEED.past = [{ ...e, id: key + '|' + startDay, doneAt: new Date().toISOString(), doneBy: FEED.name, endDay: new Date().toISOString().slice(0, 10), items: e.items, open: [], local: true }, ...(FEED.past || [])]; LS.set('feed', FEED); };
+  try {
+    const r = await call('event_done', { key, startDay, undo, force: force ? 1 : 0 });
+    toast(r.already ? 'This event was already closed' : 'Event closed ✓'); moveToPast(); closeSub(); evTab = 'past'; go('events'); refresh();
+  } catch (er) {
+    if (/internet|busy|Failed to fetch|NetworkError/i.test(er.message) || !navigator.onLine) { await enqueue({ kind: 'close', id: '', key, startDay, force: 1 }); moveToPast(); closeSub(); evTab = 'past'; go('events'); toast('Event closed – it is sent when the phone is online'); return; }
+    toast(er.message);
+  }
 }
+/** a Yes / No question in the app's own sheet */
+function ask(text, yes = 'OK') { return new Promise((done) => { const b = sheet(`<h3>${esc(text)}</h3><div class="fl2" style="margin-top:14px"><button class="btn ghost" id="ask-no">Cancel</button><button class="btn" data-ok>${esc(yes)}</button></div>`, (bg) => { bg.remove(); done(true); }); b.querySelector('#ask-no').onclick = () => { b.remove(); done(false); }; b.onclick = () => { b.remove(); done(false); }; }); }
 const upIcon = { shared: I.plus, updated: I.upd, cancelled: I.x, event: I.cal };
 const upTitle = { shared: 'New file', updated: 'File updated', cancelled: 'File cancelled', event: 'Event update' };
 const evDate = (d) => { if (!d) return ''; const t = new Date(d + 'T00:00:00'); return isNaN(t) ? d : t.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short' }); };
@@ -822,7 +828,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.26</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.27</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -1193,6 +1199,7 @@ async function enqueue(op) {
 function overlayQueue() {
   if (!FEED) return;
   for (const op of QUEUE) {
+    if (op.kind === 'close') { const e = (FEED.events || []).find((x) => x.key === op.key && x.startDay === op.startDay); if (e) { FEED.events = FEED.events.filter((x) => x !== e); FEED.past = [{ ...e, id: op.key + '|' + op.startDay, doneAt: op.at, doneBy: FEED.name, items: e.items, open: [], local: true }, ...(FEED.past || [])]; } continue; } // v2.27: closed offline
     walkItems(op.id, (x) => {
       const st = x.st = x.st ? { ...x.st, photos: [...(x.st.photos || [])] } : { photos: [], hist: [] };
       if (op.kind === 'photo' && !st.photos.some((p) => p.cid === op.cid)) st.photos.push({ pid: 'local:' + op.cid, cid: op.cid, at: op.at, by: FEED.name, local: true });
@@ -1223,6 +1230,7 @@ async function runQueue() {
         else if (op.kind === 'nophoto') r = await call('nophoto_request', { id: op.id, note: op.note || '' });
         else if (op.kind === 'npreview') r = await call('nophoto_review', { id: op.id, ok: op.ok, note: op.note || '' });
         else if (op.kind === 'remove') r = await call('photo_remove', { id: op.id, pid: op.pid });
+        else if (op.kind === 'close') r = await call('event_done', { key: op.key, startDay: op.startDay, force: 1 }); // v2.27: closed while offline
         if (r && r.st) walkItems(op.id, (x) => { x.st = r.st; });
         if (r && r.already && op.kind === 'status') toast(`Already ${stName(r.already).toLowerCase()} by ${nice(r.already.by)}`);
         await qDel(op.qid); qFail = 0;
@@ -1260,6 +1268,10 @@ const qtyOf = (it) => Math.max(1, parseInt(String(it?.qty ?? '1').replace(/[^\d]
 // v2.15: a photo of every piece, at most 15 needed (more can be added, up to the Qty). Photos can be taken one at a time –
 // each one is saved at once, and "Done" opens when all needed photos of the card are there.
 const photosNeeded = (it) => Math.min(15, qtyOf(it));
+// v2.27: a Qty 1 card can hold up to 5 photos (1 needed); other cards keep the per-piece rule
+const MAX_PHOTOS_QTY1 = 5;
+const maxPhotos = (it) => (qtyOf(it) === 1 ? MAX_PHOTOS_QTY1 : 0);
+const morePhotos = (it, have) => { const m = maxPhotos(it); return m ? `<div class="phmore"><span class="phc">${have}/${m}</span>${have < m ? `<button onclick="event.stopPropagation();openCamera('${esc(it.id)}',1)">${I.cam} Add photo</button>` : '<span class="phmx">Maximum 5 photos</span>'}</div>` : ''; };
 // v2.17: the print size the printing way – Flex (Normal, Blackout, Matte, Star …, never Vinyl) in feet: a bleed of up to 2 in on each side is
 // taken off (width and height on their own), whole feet first, then half feet; anything else stays in inches. 50×98 / 52×98 / 48×96 in = 4 × 8 ft.
 const isFlex = (m) => /flex|blackout|star|matte|normal|backlit/i.test(m || '') && !/vinyl|sticker|sunboard|canvas|fabric|one\s*way/i.test(m || '');
@@ -1299,7 +1311,9 @@ async function openCamera(id, add) {
   const it = findItem(id); if (!it) return;
   closeCamera();
   const total = photosNeeded(it), have = add ? 0 : Math.min(total, photosHave(it));
-  CAM = { id, shots: [], stream: null, sel: 0, retake: null, need: add ? 1 : Math.max(1, total - have), total: add ? 0 : total, have, add: !!add, qty: qtyOf(it) };
+  const room = maxPhotos(it) ? Math.max(0, maxPhotos(it) - photosHave(it)) : 0;
+  if (add && maxPhotos(it) && !room) { toast('Maximum 5 photos'); return; }
+  CAM = { id, shots: [], stream: null, sel: 0, retake: null, need: add ? 1 : Math.max(1, total - have), total: add ? 0 : total, have, add: !!add, qty: qtyOf(it), room };
   const d = document.createElement('div'); d.className = 'cam'; d.id = 'cam';
   document.body.appendChild(d);
   try { window.history.pushState({ cam: 1 }, ''); } catch {}
@@ -1330,7 +1344,7 @@ async function camNative(inp) { // photo from the phone's own camera (capture = 
 /** v2.16: add photos saved on the phone (gallery) – when the camera cannot be used */
 async function camGallery(inp) {
   const fl = [...(inp.files || [])]; inp.value = ''; if (!fl.length || !CAM) return;
-  const room = CAM.retake != null ? 1 : Math.max(1, (CAM.add ? 10 : CAM.need) - CAM.shots.length);
+  const room = CAM.retake != null ? 1 : Math.max(0, (CAM.add ? (CAM.room || 10) : CAM.need) - CAM.shots.length);
   for (const f of fl.slice(0, room)) {
     const full = await (async () => { try { const bm = await createImageBitmap(f, { imageOrientation: 'from-image' }); return bm; } catch { const img = new Image(); img.src = URL.createObjectURL(f); await img.decode(); return img; } })();
     const a = await shrink(full, 1600, 0.82), t = await shrink(full, 360, 0.72); full.close?.();
@@ -1338,7 +1352,7 @@ async function camGallery(inp) {
     if (CAM.retake != null && CAM.shots[CAM.retake]) { CAM.shots[CAM.retake] = x; CAM.sel = CAM.retake; CAM.retake = null; }
     else { CAM.shots.push(x); CAM.sel = CAM.shots.length - 1; }
   }
-  if (fl.length > room) toast(`Only ${room} photo${room === 1 ? '' : 's'} needed here – the rest were left out`);
+  if (fl.length > room) toast(CAM.room ? `Maximum 5 photos – only ${room} more could be added` : `Only ${room} photo${room === 1 ? '' : 's'} needed here – the rest were left out`);
   camReview();
 }
 async function camShoot() {
@@ -1761,7 +1775,8 @@ function actRow(a) {
   const ic = a.type === 'photo' ? I.cam : a.type === 'review' ? I.appr : a.type === 'photo_replaced' ? I.upd : I.check;
   if (a.type === 'print' || a.type === 'print_review' || a.type === 'print_sent') { const what2 = a.type === 'print' ? `ordered ${a.add} more print${a.add === 1 ? '' : 's'}${a.to === 'waiting' ? ' – waiting for OK' : ''}` : a.type === 'print_review' ? `${a.to === 'approved' ? 'approved' : 'did not approve'} ${a.add} more print${a.add === 1 ? '' : 's'}` : `${a.add} more sent to ${a.vendor || 'the vendor'} – total ${a.total}`;
     return `<div class="act" ${a.fid ? `onclick="openFile('${esc(a.fid)}')"` : ''}><div class="ic">${I.plus}</div><div class="m"><b>${esc(nice(a.by))}<span class="rolechip">${esc((ROLE_N[a.role] || a.role || '').toUpperCase())}</span></b>${esc(what2)}${a.note ? ` – “${esc(a.note)}”` : ''}<div class="s">${esc(a.file || '')}${a.client ? ' · ' + esc(a.client) : ''}</div><div class="t">${tm(a.at)}</div></div></div>`; }
-  const what = a.type === 'nophoto_req' ? 'marked it done without a photo – waiting for CEO / Director' : a.type === 'nophoto_review' ? (a.to === 'approved' ? 'approved "done without photo"' : 'asked for a completion photo') : a.type === 'admin_done' ? 'marked it done without a photo (Admin)' : a.type === 'photo' ? 'uploaded a completion photo' : a.type === 'photo_replaced' ? 'replaced a photo' : a.type === 'review' ? (a.to === 'approved' ? 'approved the work' : 'sent it back for rework') : a.type === 'event_done' ? 'marked the event done' : `changed status${a.from ? ' from ' + stName({ s: a.from }) : ''} to ${stName({ s: a.to })}`;
+  if (a.type === 'event_close') return `<div class="act"><div class="ic">${I.check}</div><div class="m"><b>${esc(nice(a.by))}<span class="rolechip">${esc((ROLE_N[a.role] || a.role || '').toUpperCase())}</span></b>closed the event${a.open ? ` with ${a.open} pending item${a.open === 1 ? '' : 's'}` : ''}<div class="s">${esc(a.client || '')} · ${esc(dmy(a.at))} ${esc(tm(a.at))}</div></div></div>`; // v2.27
+  const what = a.type === 'photo' && a.n > 1 ? `uploaded ${a.n} completion photos` : a.type === 'nophoto_req' ? 'marked it done without a photo – waiting for CEO / Director' : a.type === 'nophoto_review' ? (a.to === 'approved' ? 'approved "done without photo"' : 'asked for a completion photo') : a.type === 'admin_done' ? 'marked it done without a photo (Admin)' : a.type === 'photo' ? 'uploaded a completion photo' : a.type === 'photo_replaced' ? 'replaced a photo' : a.type === 'review' ? (a.to === 'approved' ? 'approved the work' : 'sent it back for rework') : a.type === 'event_done' ? 'marked the event done' : `changed status${a.from ? ' from ' + stName({ s: a.from }) : ''} to ${stName({ s: a.to })}`;
   return `<div class="act" ${a.fid ? `onclick="openFile('${esc(a.fid)}')"` : ''}><div class="ic">${ic}</div><div class="m"><b>${esc(nice(a.by))}<span class="rolechip">${esc((ROLE_N[a.role] || a.role || '').toUpperCase())}</span></b>${esc(what)}${a.note && a.type !== 'photo' ? ` – “${esc(a.note)}”` : ''}<div class="s">${esc(a.file || '')}${a.client ? ' · ' + esc(a.client) : ''} · ${esc(dmy(a.at))} ${esc(tm(a.at))}</div></div></div>`;
 }
 // ---------------------------------------------------------------- v2.4: Reports tab (Final Reports of finished events)
@@ -1783,15 +1798,63 @@ function vReports() {
     + (list.length ? frGroups(list).map(([day, rows]) => `<div class="frd">${esc(day)}<span>${rows.length}</span></div>` + rows.map((e) => `<div class="card frc" onclick="openFinal('${esc(e.key)}','${esc(e.startDay)}')"><div class="ic">${I.pdf}</div><div class="m"><span class="k">FINAL REPORT</span>${seen && String(e.finalAt || '') > seen ? '<span class="nw">NEW</span>' : ''}<b>${esc(e.client)}</b><div class="s"><span class="by">Done by ${esc(nice(e.doneBy || ''))}</span><span class="dt">${esc(dmy(e.doneAt))} · ${e.files || 0} file${e.files === 1 ? '' : 's'}${e.pending ? ` · ${e.pending} pending` : ''}</span></div></div>${I.chev}</div>`).join('')).join('') : emptyBox('No final reports yet. They appear here when an event is marked Event Done.'))
     + (wait ? `<div class="small-note" style="text-align:left">${wait} finished event${wait === 1 ? ' is' : 's are'} waiting for ${wait === 1 ? 'its' : 'their'} Final Report – the Master PC makes it within a minute.</div>` : '');
 }
-function vActivity() {
-  const evs = [...new Map([...(FEED.events || []), ...(FEED.past || [])].map((e) => [e.key, e])).values()];
-  const list = (FEED.audit || []).filter((a) => !AF.ev || a.key === AF.ev);
-  const head = `<div class="flt" style="grid-template-columns:1fr"><select onchange="AF.ev=this.value;render()"><option value="">All events</option>${evs.map((e) => `<option value="${esc(e.key)}" ${AF.ev === e.key ? 'selected' : ''}>${esc(e.client)}</option>`).join('')}</select></div>`;
-  if (!list.length) return head + emptyBox('No activity yet.');
-  if (!AF.ev) return head + list.slice(0, 150).map(actRow).join('');
-  const lv = (r) => list.filter((a) => (r === 'coordinator' ? !['ceo', 'projecthead', 'director'].includes(a.role) : a.role === r));
-  return head + [['director', 'Director activities'], ['ceo', 'CEO activities'], ['projecthead', 'Project Head activities'], ['coordinator', 'Coordinator activities']].map(([r, t]) => { const l = lv(r); return l.length ? `<div class="lvl">${t} · ${l.length}</div>${l.map(actRow).join('')}` : ''; }).join('');
+// v2.27: Activity = Pending / Done / Recent, each grouped Event → Department (only events that still exist)
+let ACTSEG = 'pending', ACTMORE = 100; const ACTSHUT = {};
+function actData() {
+  const evs = [...(FEED.events || []).map((e) => ({ ...e, live: true })), ...(FEED.past || []).map((e) => ({ ...e, live: false }))];
+  const evId = (e) => e.key + '|' + e.startDay, byKey = {};
+  evs.forEach((e) => { (byKey[e.key] ||= []).push(e); });
+  const pend = [], done = [];
+  for (const e of evs) {
+    if (AF.ev && AF.ev !== evId(e) && AF.ev !== e.key) continue;
+    for (const it of e.items || []) {
+      if (it.status === 'deleted') continue; const s0 = it.st?.s || '';
+      if (s0 === 'done' || s0 === 'approved') done.push({ e, it });
+      else if (e.live || (e.openAtClose && !FIN[s0])) pend.push({ e, it, closed: !e.live, wait: s0 === 'submitted' });
+    }
+  }
+  const findEv = (a) => { const l = byKey[a.key] || []; return l.find((e) => e.startDay === a.day) || l.find((e) => !a.at || (e.live ? a.at >= e.startDay : a.at <= (e.doneAt || 'z') && a.at.slice(0, 10) >= e.startDay)) || null; };
+  const itDept = (it) => (FEED.depts || {})[it.vendor] || it.dept || ''; // same as the PC: the vendor's department
+  const deptOf = {}; evs.forEach((e) => (e.items || []).forEach((it) => { deptOf[it.id] = itDept(it); }));
+  const rec = (FEED.audit || []).map((a) => ({ a, e: findEv(a) })).filter((x) => x.e && (!AF.ev || AF.ev === evId(x.e) || AF.ev === x.e.key));
+  return { evs, pend, done, rec, deptOf, evId, itDept };
 }
+function actGroups(rows, evOf, deptOf, rowHtml, tag) {
+  const g = new Map();
+  for (const r of rows) { const e = evOf(r), k = e.key + '|' + e.startDay; if (!g.has(k)) g.set(k, { e, last: '', d: new Map() }); const x = g.get(k), dn = deptOf(r) || 'Unassigned / General'; if (!x.d.has(dn)) x.d.set(dn, []); x.d.get(dn).push(r); const t = r.a?.at || r.it?.st?.at || r.it?.at || ''; if (t > x.last) x.last = t; }
+  return [...g.entries()].sort((a, b) => String(b[1].last).localeCompare(String(a[1].last))).map(([k, x]) => {
+    const n = [...x.d.values()].reduce((a, l) => a + l.length, 0), sk = tag + k, shut = ACTSHUT[sk];
+    return `<div class="ag ${shut ? 'shut' : ''}"><div class="agh" onclick="ACTSHUT['${esc(sk)}']=!ACTSHUT['${esc(sk)}'];this.parentNode.classList.toggle('shut')">${I.chev}<div style="flex:1;min-width:0"><b>${esc(x.e.client)}</b><small>${esc(evDate(x.e.startDay))}${x.e.live ? ' · Live' : ' · Closed'}</small></div><span class="agn">${n}</span></div>
+      <div class="agb">${[...x.d.entries()].sort((a, b) => (a[0] === 'Unassigned / General') - (b[0] === 'Unassigned / General') || a[0].localeCompare(b[0])).map(([dn, l]) => { const dk = sk + '>' + dn; return `<div class="ad ${ACTSHUT[dk] ? 'shut' : ''}"><div class="adh" onclick="ACTSHUT['${esc(dk)}']=!ACTSHUT['${esc(dk)}'];this.parentNode.classList.toggle('shut')">${esc(dn)}<span>${l.length}</span></div><div class="adb">${l.map(rowHtml).join('')}</div></div>`; }).join('')}</div></div>`;
+  }).join('');
+}
+function actItem({ e, it, closed, wait }) {
+  const st = it.st, ph = ((st && st.photos) || []).filter((p) => !p.rej && !p.rep);
+  const badge = closed ? '<span class="ab o">Closed with pending items</span>' : wait ? '<span class="ab v">Awaiting approval</span>' : st?.s === 'approved' ? '<span class="ab g">Approved</span>' : st?.s === 'done' ? '<span class="ab g">Done</span>' : st?.s === 'progress' ? '<span class="ab b">In Progress</span>' : st?.s === 'pending' ? '<span class="ab o">Pending</span>' : st?.s === 'rework' ? '<span class="ab r">Rework</span>' : '<span class="ab">Open</span>';
+  const who = st && (st.s === 'done' || st.s === 'approved' || st.s === 'submitted') ? `${st.s === 'approved' ? 'Done' : 'By'} ${esc(nice(st.s === 'approved' ? (st.hist || []).filter((h) => FIN[h.s]).slice(-1)[0]?.by || st.by : st.by))} · ${esc(dmy(st.at))} ${esc(tm(st.at))}${st.s === 'approved' && st.rv?.by ? ` · Approved by ${esc(nice(st.rv.by))}` : ''}` : st?.note ? esc(st.note) : '';
+  return `<div class="ai" onclick="openFile('${esc(it.id)}')"><div class="m"><b>${it.no ? 'File ' + esc(it.no) + ' – ' : ''}${esc(it.product || it.file)}</b>${badge}${who ? `<div class="s">${who}</div>` : ''}${ph.length ? `<div class="aph">${ph.slice(0, 5).map((p) => `<div class="ph" data-pid="${esc(p.pid)}">${PHOTO[p.pid] ? `<img src="${PHOTO[p.pid]}" alt="">` : ''}</div>`).join('')}${ph.length > 5 ? `<span>+${ph.length - 5}</span>` : ''}</div>` : ''}</div></div>`;
+}
+function vActivity() {
+  const D = actData(), seen = new Set();
+  const opts = D.evs.filter((e) => { const k = D.evId(e); if (seen.has(k)) return false; seen.add(k); return true; });
+  const head = `<div class="flt" style="grid-template-columns:1fr"><select onchange="AF.ev=this.value;ACTMORE=100;render()"><option value="">All events</option>${opts.map((e) => `<option value="${esc(D.evId(e))}" ${AF.ev === D.evId(e) || AF.ev === e.key ? 'selected' : ''}>${esc(e.client)} · ${esc(evDate(e.startDay))}${e.live ? '' : ' (closed)'}</option>`).join('')}</select></div>`;
+  const seg = `<div class="seg2">${[['pending', 'Pending', D.pend.length], ['done', 'Done', D.done.length], ['recent', 'Recent', D.rec.length]].map(([k, l, n]) => `<button class="${ACTSEG === k ? 'on' : ''}" onclick="ACTSEG='${k}';render()">${l} <b class="sc">${n}</b></button>`).join('')}</div>`;
+  let body;
+  if (ACTSEG === 'pending') body = D.pend.length ? actGroups(D.pend, (r) => r.e, (r) => D.itDept(r.it), actItem, 'p:') : emptyBox('No pending items.');
+  else if (ACTSEG === 'done') body = D.done.length ? actGroups(D.done, (r) => r.e, (r) => D.itDept(r.it), actItem, 'd:') : emptyBox('Nothing done yet.');
+  else { const l = D.rec.slice(0, ACTMORE); body = l.length ? actGroups(l, (r) => r.e, (r) => (r.a.fid && D.deptOf[r.a.fid]) || '', (r) => actRow(r.a), 'r:') + (D.rec.length > ACTMORE ? `<button class="btn ghost" style="margin:8px 0" onclick="ACTMORE+=100;render()">Show more</button>` : '') : emptyBox('No activity yet.'); }
+  setTimeout(paintPhotos, 0);
+  return head + seg + body;
+}
+(function () { const st = document.createElement('style'); st.textContent = `
+.seg2 .sc{font-size:11.5px;background:rgba(15,23,42,.08);border-radius:8px;padding:1px 6px;margin-left:4px}.seg2 .on .sc{background:#e0eaff;color:#1d4ed8}
+.ag{background:#fff;border:1px solid var(--line);border-radius:16px;margin:0 0 10px;overflow:hidden}.agh{display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer}.agh svg{width:16px;height:16px;color:#64748b;transform:rotate(90deg);transition:transform .15s;flex:none}.ag.shut .agh svg{transform:none}.ag.shut .agb{display:none}
+.agh b{display:block;color:#0f172a;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.agh small{color:#64748b;font-size:12px}.agn{font-size:12px;font-weight:800;background:#eef2ff;color:#3538cd;border-radius:9px;padding:2px 8px}
+.adh{display:flex;justify-content:space-between;padding:7px 12px;background:#f8fafc;border-top:1px solid #eef2f7;font-size:12px;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:.3px;cursor:pointer}.adh span{color:#64748b}.ad.shut .adb{display:none}
+.ai{padding:10px 12px;border-top:1px solid #eef2f7}.ai .m b{color:#0f172a;font-size:14px}.ai .s{font-size:12px;color:#64748b;margin-top:3px}
+.ab{display:inline-block;margin-left:6px;font-size:10.5px;font-weight:800;border-radius:7px;padding:2px 7px;background:#f1f5f9;color:#475569;vertical-align:middle;white-space:nowrap}.ab.g{background:#dcfce7;color:#166534}.ab.o{background:#fef3c7;color:#92400e}.ab.v{background:#ede9fe;color:#5b21b6}.ab.b{background:#dbeafe;color:#1e40af}.ab.r{background:#fee2e2;color:#991b1b}
+.aph{display:flex;gap:6px;margin-top:7px;align-items:center}.aph .ph{width:44px;height:44px;border-radius:9px;background:#f1f5f9;overflow:hidden}.aph .ph img{width:100%;height:100%;object-fit:cover}.aph span{font-size:12px;font-weight:700;color:#64748b}
+.ag .act{border-radius:0;border:0;border-top:1px solid #eef2f7;margin:0;box-shadow:none}`; document.head.appendChild(st); })();
 // ---------------------------------------------------------------- one upcoming event
 function openNotice(id) {
   const all = [...(FEED.notices || [])]; for (const a of history()) if (a.type === 'event' && String(a.id) === 'e_' + id) all.push({ id, ...a.event, at: a.at });

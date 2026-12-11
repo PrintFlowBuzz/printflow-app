@@ -1,5 +1,5 @@
 // PrintFlow phone app - works offline, shows notifications.
-const VERSION = 'pf-app-v40';
+const VERSION = 'pf-app-v41';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/badge-96.png', './vendor/pdf.min.mjs', './vendor/pdf.worker.min.mjs'];
 
 self.addEventListener('install', (e) => {
