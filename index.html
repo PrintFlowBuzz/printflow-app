@@ -839,7 +839,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.32</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.33</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -2515,14 +2515,14 @@ setTimeout(() => { invLoadSaved().then(() => { if (tab === 'inv') render(); }); 
 .pq-rt{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:0 0 12px}.pq-rt div{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;border-top:1px solid #eef2f7;font-size:13.5px}.pq-rt div:first-child{border-top:0}.pq-rt span{color:#64748b}
 `; document.head.appendChild(st); })();
 I.print = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>';
+const pqRe = () => { if (SUB && SUB.dept === 'printing' && DPF.pq) openDept('printing', true); else render(); };
 let PQD = null, PQS = { seg: 'queue', rp: 'daily', ev: '', day: '', from: '', to: '', month: '' }, PQST = {}, pqBusy = false, PQREQ = [];
 const pqOk = () => FEED && FEED.pqOn && (FEED.pqTeam || FEED.role === 'ceo' || FEED.role === 'director');
 const pqN = (n, d = 0) => Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: d });
 const pqDay = (d) => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : '';
 const pqSoon = (d) => { if (!d) return false; const t = new Date(); t.setHours(0, 0, 0, 0); return (new Date(d + 'T00:00:00') - t) / 864e5 <= 1; };
 { const _t = tabsFor; tabsFor = function () { const t = _t(); if (pqOk() && FEED.pqTeam && !t.some(([k]) => k === 'print')) t.splice(0, 0, ['print', 'Print']); return t; }; } // the Printing team: own tab; Management: Print inside the Dashboard
-{ const _ds = dashSeg; dashSeg = function () { const h = _ds(); if (!pqOk() || FEED.pqTeam) return h; return h.replace(/<\/div>$/, `<button class="${DASHSEG === 'print' ? 'on' : ''}" onclick="DASHSEG='print';render()">Print</button></div>`); }; }
-{ const _vd = vDash; vDash = function () { if (DASHSEG === 'print' && pqOk() && !FEED.pqTeam) return dashSeg() + vPrint(); return _vd(); }; }
+/* v2.33: Print for Management lives in Dashboard › Departments › Printing */
 async function pqSync(force) {
   if (pqBusy || !FEED) return; pqBusy = true;
   try {
@@ -2532,7 +2532,7 @@ async function pqSync(force) {
     const r = await call('pq', { at: force ? 0 : PQD?._at || 0 });
     PQREQ = r.reqs || [];
     if (r.data) { PQD = { ...JSON.parse(r.data), _at: r.at }; try { await (await caches.open('pf-pq')).put('/pq/data', new Response(JSON.stringify(PQD), { headers: { 'content-type': 'application/json' } })); } catch { /* */ } }
-    if (tab === 'print' && !document.querySelector('.sheet-bg')) { const y = scrollY; render(); scrollTo({ top: y }); }
+    if (!document.querySelector('.sheet-bg')) { if (tab === 'print') { const y = scrollY; render(); scrollTo({ top: y }); } else if (SUB && SUB.dept === 'printing' && DPF.pq) openDept('printing', true); }
   } catch (e) { if (force) toast(e.message); } finally { pqBusy = false; }
 }
 function pqChip(card) { const id = card.dataset.id, x = PQST[id]; if (!x || card.querySelector('.pqs')) return; const tg = card.querySelector('.tags'); if (tg) tg.insertAdjacentHTML('beforeend', `<span class="pqs ${esc(x.s)}">${esc(x.l)}</span>`); }
@@ -2547,7 +2547,7 @@ const pqCard = (f) => `<div class="pq-c" onclick="pqOpen('${esc(f.id)}')"><div c
 function vPrint() {
   if (!PQD) { pqSync(true); return `<div class="iv-empty">${FEED.pqOn ? 'Getting the print queue…' : 'The Print Unit is not set up yet.'}</div>`; }
   const segs = [['queue', 'Queue'], ['done', 'Done'], ['stock', 'Stock'], ['reports', 'Reports']];
-  const seg = `<div class="seg2">${segs.map(([k, l]) => `<button class="${PQS.seg === k ? 'on' : ''}" onclick="PQS.seg='${k}';render()">${l}</button>`).join('')}</div>`;
+  const seg = `<div class="seg2">${segs.map(([k, l]) => `<button class="${PQS.seg === k ? 'on' : ''}" onclick="PQS.seg='${k}';pqRe()">${l}</button>`).join('')}</div>`;
   if (PQS.seg === 'stock') return seg + pqStock();
   if (PQS.seg === 'reports') return seg + pqReports();
   const open = PQD.files.filter((f) => ['waiting', 'onprint', 'printing'].includes(f.status)), today = new Date().toISOString().slice(0, 10);
@@ -2598,7 +2598,7 @@ function pqOpen(id) {
 async function pqSend(f, fn, args, label, local) {
   try {
     await call('pq_do', { fn, args, cid: Math.random().toString(36).slice(2) + Date.now().toString(36), label: `${f.no} · ${label}` });
-    local?.(); PQREQ.push({ status: 'new', args: { id: f.id } }); $('.sheet-bg')?.remove(); render(); toast(`${label} – sent`);
+    local?.(); PQREQ.push({ status: 'new', args: { id: f.id } }); $('.sheet-bg')?.remove(); pqRe(); toast(`${label} – sent`);
     setTimeout(() => pqSync(), 70000);
   } catch (e) { toast(e.message); }
 }
@@ -2635,11 +2635,11 @@ function pqRep() {
 }
 function pqReports() {
   const today = new Date().toISOString().slice(0, 10), k = PQS.rp, evs = [...new Set(PQD.files.map((f) => f.client).filter(Boolean))].sort();
-  const prm = k === 'event' ? `<select onchange="PQS.ev=this.value;render()"><option value="">Choose event</option>${evs.map((e) => `<option ${PQS.ev === e ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select>`
-    : k === 'daily' ? `<input type="date" value="${esc(PQS.day || today)}" onchange="PQS.day=this.value;render()">` : k === 'monthly' ? `<input type="month" value="${esc(PQS.month || today.slice(0, 7))}" onchange="PQS.month=this.value;render()">`
-    : `<input type="date" value="${esc(PQS.from || today.slice(0, 8) + '01')}" onchange="PQS.from=this.value;render()"><input type="date" value="${esc(PQS.to || today)}" onchange="PQS.to=this.value;render()">`;
+  const prm = k === 'event' ? `<select onchange="PQS.ev=this.value;pqRe()"><option value="">Choose event</option>${evs.map((e) => `<option ${PQS.ev === e ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select>`
+    : k === 'daily' ? `<input type="date" value="${esc(PQS.day || today)}" onchange="PQS.day=this.value;pqRe()">` : k === 'monthly' ? `<input type="month" value="${esc(PQS.month || today.slice(0, 7))}" onchange="PQS.month=this.value;pqRe()">`
+    : `<input type="date" value="${esc(PQS.from || today.slice(0, 8) + '01')}" onchange="PQS.from=this.value;pqRe()"><input type="date" value="${esc(PQS.to || today)}" onchange="PQS.to=this.value;pqRe()">`;
   const r = pqRep();
-  return `<div class="pq-sel"><select onchange="PQS.rp=this.value;render()">${[['event', 'Event Wise'], ['date', 'Date Wise'], ['daily', 'Daily'], ['custom', 'Custom'], ['monthly', 'Monthly']].map(([v, l]) => `<option value="${v}" ${k === v ? 'selected' : ''}>${l}</option>`).join('')}</select>${prm}</div>
+  return `<div class="pq-sel"><select onchange="PQS.rp=this.value;pqRe()">${[['event', 'Event Wise'], ['date', 'Date Wise'], ['daily', 'Daily'], ['custom', 'Custom'], ['monthly', 'Monthly']].map(([v, l]) => `<option value="${v}" ${k === v ? 'selected' : ''}>${l}</option>`).join('')}</select>${prm}</div>
     <div class="pq-k"><div><b>${r.t.copies}</b><span>Copies</span></div><div><b>${pqN(r.t.sqft, 1)}</b><span>Sq Ft</span></div><div><b>${r.wastePct}%</b><span>Waste</span></div></div>
     <div class="pq-rt">${r.rows.map((x) => `<div><b style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.no)} · ${esc(x.product)}</b><span>${x.copies} · ${pqN(x.sqft, 1)} sq ft</span></div>`).join('') || '<div><span>Nothing printed in this period.</span></div>'}</div>
     <div class="fl2"><button class="btn" onclick="pqPdf()">Share PDF</button><button class="btn ghost" onclick="pqCopy()">Copy Summary</button></div>`;
@@ -2706,6 +2706,67 @@ async function venOkApp(key, ok) {
   const e = FEED.events.find((x) => x.key === key); if (!e) return;
   try { await call('ev_venue_ok', { ekey: e.key, startDay: e.startDay, ok: ok ? 1 : 0 }); if (ok) e.venues = e.venPend.v; e.venPend = null; toast(ok ? 'Approved' : 'Not approved'); render(); if (SUB && SUB.key === e.key) openEvent(e.key, true); } catch (er) { toast(er.message); }
 }
+
+/* v2.33: Printing department page has the Print Unit (Management) · Past events as dropdowns · Inventory by department */
+(function () { const st = document.createElement('style'); st.textContent = `
+.pdd{background:#fff;border:1px solid var(--line);border-radius:16px;margin:0 0 10px;overflow:hidden}
+.pdd-h{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;cursor:pointer}
+.pdd-h .av{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;flex:none;background:#98a2b3}
+.pdd-h .m{flex:1;min-width:0}.pdd-h b{display:block;font-size:15.5px;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdd-h .d{display:flex;align-items:center;gap:6px;font-size:13px;color:#334155;margin-top:4px}.pdd-h .d svg{width:14px;height:14px;color:#64748b;flex:none}
+.pdd-h .vnl{margin:4px 0 0;font-size:12.5px}
+.pdd-h .tg{font-size:10.5px;font-weight:800;color:#15803d;background:#dcfce7;border-radius:6px;padding:2px 6px;margin-top:6px;display:inline-block}.pdd-h .tg.w{color:#b45309;background:#fef3c7;margin-left:4px}
+.pdd-h .c{width:20px;height:20px;color:#94a3b8;transition:transform .15s;flex:none;margin-top:10px}.pdd.open .pdd-h .c{transform:rotate(180deg)}
+.pdd-b{display:none;border-top:1px solid #eef2f7}.pdd.open .pdd-b{display:block}.pdd-b > .card{border:0;margin:0;border-radius:0;box-shadow:none}
+.pdd-b > .card .h{display:none}
+.pmh{font-size:12px;font-weight:800;letter-spacing:.4px;color:#64748b;text-transform:uppercase;margin:14px 4px 8px}
+.ivdg{margin:0 0 12px}.ivdg-h{display:flex;align-items:center;gap:10px;padding:11px 14px;background:#fff;border:1px solid var(--line);border-radius:14px;cursor:pointer;font-weight:800;color:#0f172a;font-size:15px}
+.ivdg-h small{margin-left:auto;color:#64748b;font-weight:600;font-size:12px}.ivdg-h svg{width:16px;height:16px;color:#94a3b8;transition:transform .15s}.ivdg.shut .ivdg-h svg{transform:rotate(-90deg)}
+.ivdg-b{padding:10px 0 0 6px}.ivdg.shut .ivdg-b{display:none}
+`; document.head.appendChild(st); })();
+const DEPT_L = { administration: 'Administration', sales: 'Sales', custservice: 'Customer Service', events: 'Events', creative: 'Creative', printing: 'Printing', fabrication: 'Fabrication', inventory: 'Inventory', production: 'Production', av: 'AV (Audio Visuals)', logistics: 'Logistics', finance: 'Finance' };
+{ const _od = openDept; openDept = function (k, again) {
+    const keep = again && DPF.k === k ? DPF.pq : false; _od(k, again); DPF.pq = keep;
+    if (k !== 'printing' || !pqOk()) return;
+    const v = document.querySelector('#sub main .view'); if (!v) return;
+    const seg = `<div class="seg2" style="margin-bottom:12px"><button class="${DPF.pq ? '' : 'on'}" onclick="DPF.pq=false;openDept('printing',true)">Tasks & Requests</button><button class="${DPF.pq ? 'on' : ''}" onclick="DPF.pq=true;openDept('printing',true)">Print Unit</button></div>`;
+    if (DPF.pq) v.innerHTML = seg + vPrint(); else v.insertAdjacentHTML('afterbegin', seg);
+  }; }
+/* past events: one line per event (name, dates, venue) – tap to open the full card */
+const PDOPEN = new Set();
+function pastRow(e) {
+  const id = esc(e.id || (e.key + '|' + e.startDay)), open = PDOPEN.has(e.id || (e.key + '|' + e.startDay));
+  const dd = `${dmy(e.startDay)}${e.endDay && e.endDay !== e.startDay ? ' – ' + dmy(e.endDay) : ''}`;
+  return `<div class="pdd ${open ? 'open' : ''}" data-pid="${id}"><div class="pdd-h" onclick="pastTog(this)"><div class="av" style="background:${color(e.client)}">${esc(initials(e.client))}</div><div class="m"><b>${esc(e.client)}</b>
+    <div class="d">${I.cal}<span>${esc(dd)}</span></div>${venLine(e)}<span class="tg">DONE · ${esc(new Date(e.doneAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }))}</span>${e.openAtClose ? `<span class="tg w">${e.openAtClose} PENDING</span>` : ''}</div>
+    <svg class="c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg></div><div class="pdd-b">${open ? pastCard(e) : ''}</div></div>`;
+}
+function pastTog(h) {
+  const box = h.parentNode, id = box.dataset.pid, e = (FEED.past || []).find((x) => (x.id || (x.key + '|' + x.startDay)) === id); if (!e) return;
+  if (box.classList.toggle('open')) { PDOPEN.add(id); box.querySelector('.pdd-b').innerHTML = pastCard(e); } else PDOPEN.delete(id);
+}
+{ const _ve = vEvents; vEvents = function () {
+    if (evTab !== 'past') return _ve();
+    const h = _ve(), cut = h.indexOf('</div>') + 6, seg = h.slice(0, cut), past = [...(FEED.past || [])].sort((a, b) => String(b.doneAt).localeCompare(String(a.doneAt)));
+    if (!past.length) return h;
+    const by = {}; past.forEach((e) => { const m = new Date(e.doneAt).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }); (by[m] ||= []).push(e); });
+    return seg + Object.entries(by).map(([m, l]) => `<div class="pmh">${esc(m)} · ${l.length}</div>${l.map(pastRow).join('')}`).join('');
+  }; }
+/* inventory: Department dropdown → categories → items */
+IVS.dshut = IVS.dshut || {};
+{ const _il = ivListHtml; ivListHtml = function () {
+    if (IVS.seg !== 'stock' || !IVD) return _il();
+    const all = ivItems(), depts = [...new Set(all.map((x) => x.dept || ''))];
+    if (depts.length < 2) return _il();
+    const order = Object.keys(DEPT_L); depts.sort((a, b) => (a === '' ? -1 : b === '' ? 1 : order.indexOf(a) - order.indexOf(b)));
+    const _it = ivItems; let out = '';
+    for (const d of depts) {
+      const L = all.filter((x) => (x.dept || '') === d); ivItems = () => L; const inner = _il(); ivItems = _it;
+      const shut = IVS.dshut[d] && !IVS.q, tot = L.reduce((a, x) => a + (x.n.total || 0), 0);
+      out += `<div class="ivdg ${shut ? 'shut' : ''}"><div class="ivdg-h" onclick="IVS.dshut['${d}']=!IVS.dshut['${d}'];this.parentNode.classList.toggle('shut')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg>${esc(d ? DEPT_L[d] || d : 'Inventory (Store)')}<small>${L.length} item${L.length === 1 ? '' : 's'} · ${ivN(tot)}</small></div><div class="ivdg-b">${inner}</div></div>`;
+    }
+    return out;
+  }; }
 </script>
 </body>
 </html>
