@@ -839,7 +839,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.33</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.34</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -2767,6 +2767,130 @@ IVS.dshut = IVS.dshut || {};
     }
     return out;
   }; }
+/* v2.34: Smart Update – a photo, file, voice note or a few words -> the Master PC reads it -> you tick what to save */
+(function () { const st = document.createElement('style'); st.textContent = `
+.smb{width:auto!important;padding:0 11px;gap:6px;color:#1d4ed8!important;border-color:#c7d7fe!important;background:#eef4ff!important;font-weight:800;font-size:13px;margin-right:6px}
+.smb svg{width:17px;height:17px}
+.sms h3{display:flex;align-items:center;gap:8px;margin:0 0 12px}.sms h3 svg{width:20px;height:20px;color:#1d4ed8}
+.sms textarea{width:100%;min-height:96px;font:inherit;font-size:15.5px;padding:12px;border:1px solid var(--line);border-radius:14px;resize:vertical}
+.sm-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.sm-row button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;border-radius:14px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:14.5px;color:#0f172a}
+.sm-row button svg{width:18px;height:18px;color:#1d4ed8}.sm-row button.on{background:#fef2f2;border-color:#fecaca;color:#b91c1c}.sm-row button.on svg{color:#b91c1c}
+.sm-fn{font-size:13px;color:#1d4ed8;font-weight:700;margin:-2px 2px 10px;word-break:break-all}
+.sm-live{font-size:12.5px;color:#64748b;min-height:16px;margin:0 2px 6px}
+.sm-wt{display:flex;align-items:center;gap:12px;padding:18px 14px;border-radius:14px;background:#f8fafc;font-weight:700;color:#334155}
+.sm-wt i{width:20px;height:20px;border:3px solid #c7d7fe;border-top-color:#1d4ed8;border-radius:50%;animation:smr .8s linear infinite;flex:none}
+@keyframes smr{to{transform:rotate(360deg)}}
+.sm-it{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;background:#fff}
+.sm-it input[type=checkbox]{width:20px;height:20px;margin-top:2px;accent-color:#1d4ed8;flex:none}
+.sm-it .t{flex:1;min-width:0}.sm-it b{display:block;font-size:15px;color:#0f172a}.sm-it small{display:block;color:#64748b;font-size:12.5px;margin-top:2px}
+.sm-it .ar{font-size:10.5px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;color:#3538cd;background:#eef4ff;border-radius:6px;padding:2px 6px;display:inline-block;margin-bottom:4px}
+.sm-it.bad{background:#fffbfa}.sm-it.bad .ar{color:#b42318;background:#fee4e2}
+.sm-it .w{color:#b45309;font-size:12px;font-weight:700;margin-top:3px}
+.sm-it select{margin-top:8px;width:100%;font:inherit;font-size:14.5px;padding:9px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.sm-vl{display:block;font-size:12.5px;font-weight:700;color:#475467;margin:4px 2px 5px}.sm-vta{width:100%;min-height:70px;font:inherit;font-size:15px;padding:10px;border:1px solid var(--line);border-radius:12px}
+.sm-ok{font-size:12.5px;font-weight:800;color:#15803d;flex:none}.sm-no{font-size:12px;font-weight:700;color:#b42318;flex:none;max-width:45%;text-align:right}
+`; document.head.appendChild(st); })();
+I.smart = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>';
+I.mic = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+I.clip = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L15.5 7"/></svg>';
+{ const _sh = shell; shell = function () { _sh.apply(this, arguments); const rf = document.getElementById('rf'); if (rf && !PV && !document.querySelector('.smb')) rf.insertAdjacentHTML('beforebegin', `<button class="icon-btn smb" onclick="smOpen()" aria-label="Smart Update">${I.smart}<span>Smart</span></button>`); }; }
+const SMA = { file: null, rec: null, id: '', res: null, poll: 0 };
+function smOpen() {
+  const last = (() => { try { return JSON.parse(localStorage.getItem(LSP + 'smart') || 'null'); } catch { return null; } })();
+  if (last && Date.now() - last.at < 864e5 && !SMA.id) { SMA.id = last.id; smWait('Checking your last update…'); return; }
+  SMA.file = null; SMA.id = ''; SMA.res = null;
+  const mic = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  sheet(`<div class="sms"><h3>${I.smart}Smart Update</h3>
+    <textarea id="sm-t" placeholder="e.g. 5 rolls Star Flex 10 ft received · P-2026-0012 2 copies done · venue for CII is Marriott location Ruby Hall"></textarea>
+    <div class="sm-live" id="sm-live"></div>
+    <div class="sm-row">${mic ? `<button id="sm-mic" onclick="smMic()">${I.mic}<span>Speak</span></button>` : ''}<button onclick="document.getElementById('sm-f').click()" ${mic ? '' : 'style="grid-column:1/-1"'}>${I.clip}<span>Photo / File</span></button></div>
+    <input type="file" id="sm-f" hidden accept="image/*,.pdf,.xlsx,.csv,.docx,.txt,audio/*,.ogg,.opus,.m4a,.mp3,.wav,.aac">
+    <div class="sm-fn" id="sm-fn"></div>
+    <div class="wk-btns"><button class="btn ghost" onclick="smEnd()">Cancel</button><button class="btn" onclick="smSend()">Send</button></div></div>`);
+  document.getElementById('sm-f').onchange = (e) => { SMA.file = e.target.files[0] || null; document.getElementById('sm-fn').textContent = SMA.file ? SMA.file.name : ''; };
+}
+function smEnd() { try { SMA.rec?.stop(); } catch { /* */ } clearTimeout(SMA.poll); $('.sheet-bg')?.remove(); }
+function smMic() {
+  const b = document.getElementById('sm-mic'), t = document.getElementById('sm-t'), live = document.getElementById('sm-live');
+  if (SMA.rec) { try { SMA.rec.stop(); } catch { /* */ } return; }
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition, r = new R(); r.lang = 'en-IN'; r.interimResults = true; r.continuous = true;
+  const base = t.value ? t.value.replace(/\s*$/, ' ') : ''; let fin = '';
+  r.onresult = (e) => { let mid = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const x = e.results[i]; if (x.isFinal) fin += x[0].transcript + ' '; else mid += x[0].transcript; } t.value = base + fin; live.textContent = mid; };
+  r.onerror = (e) => toast(e.error === 'not-allowed' ? 'Allow the microphone for PrintFlow' : 'Mic: ' + e.error);
+  r.onend = () => { SMA.rec = null; b.classList.remove('on'); b.innerHTML = I.mic + '<span>Speak</span>'; live.textContent = ''; };
+  SMA.rec = r; r.start(); b.classList.add('on'); b.innerHTML = I.mic + '<span>Stop</span>'; live.textContent = 'Listening…';
+}
+const smB64 = (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+async function smPcm(file) {
+  const AC = window.AudioContext || window.webkitAudioContext, ac = new AC(); let au;
+  try { au = await ac.decodeAudioData(await file.arrayBuffer()); } finally { ac.close?.(); }
+  if (au.duration > 180) throw new Error('Voice note is longer than 3 minutes');
+  const off = new OfflineAudioContext(1, Math.ceil(au.duration * 16000), 16000), s = off.createBufferSource(); s.buffer = au; s.connect(off.destination); s.start();
+  return smB64((await off.startRendering()).getChannelData(0).buffer);
+}
+async function smImg(file) { // photos: made smaller here so they go fast (text stays sharp)
+  const url = URL.createObjectURL(file); try {
+    const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    const k = Math.min(1, 2200 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.88).split(',')[1];
+  } finally { URL.revokeObjectURL(url); }
+}
+async function smSend() {
+  const t = document.getElementById('sm-t').value.trim(), f = SMA.file;
+  if (!t && !f) { toast('Type, speak or add a file'); return; }
+  try { SMA.rec?.stop(); } catch { /* */ }
+  smWait(f ? 'Sending…' : 'Sending…');
+  try {
+    const p = { text: t, page: typeof tab !== 'undefined' ? tab : '' };
+    if (f) {
+      const au = /^audio\//.test(f.type) || /\.(ogg|opus|m4a|mp3|wav|aac|amr)$/i.test(f.name);
+      if (au) p.pcm = await smPcm(f);
+      else if (/^image\/(jpeg|png|webp|heic|heif)/.test(f.type)) { p.data = await smImg(f); p.mime = 'image/jpeg'; p.name = f.name.replace(/\.[^.]+$/, '') + '.jpg'; }
+      else { if (f.size > 12e6) throw new Error('File is too big (max 12 MB)'); p.data = smB64(await f.arrayBuffer()); p.mime = f.type || ''; p.name = f.name; }
+      p.name = p.name || f.name;
+    }
+    const r = await call('smart', p); SMA.id = r.id;
+    try { localStorage.setItem(LSP + 'smart', JSON.stringify({ id: r.id, at: Date.now() })); } catch { /* */ }
+    smWait('PrintFlow is reading it…');
+  } catch (e) { toast(e.message); smOpen(); }
+}
+function smWait(msg) {
+  const b = $('.sheet-bg .sms') ? $('.sheet-bg') : sheet('<div class="sms"></div>');
+  b.querySelector('.sms').innerHTML = `<h3>${I.smart}Smart Update</h3><div class="sm-wt"><i></i><span id="sm-wm">${esc(msg)}</span></div><div class="wk-btns" style="margin-top:12px"><button class="btn ghost" onclick="smEnd()">Close</button><button class="btn ghost" onclick="smDrop();smOpen()">New Update</button></div>`;
+  clearTimeout(SMA.poll); SMA.t0 = Date.now(); smPoll();
+}
+async function smPoll() {
+  if (!SMA.id || !$('.sheet-bg .sms')) return;
+  try {
+    const r = await call('smart_res', { id: SMA.id }), q = r.q;
+    if (q.status === 'read') { SMA.res = q.res; smShow(); return; }
+    if (q.status === 'done') { SMA.res = q.res; smShow(q.results); try { localStorage.removeItem(LSP + 'smart'); } catch { /* */ } return; }
+    if (q.status === 'failed') { try { localStorage.removeItem(LSP + 'smart'); } catch { /* */ } SMA.id = ''; toast(q.err || 'Could not read it'); smEnd(); return; }
+    const w = document.getElementById('sm-wm'); if (w && Date.now() - SMA.t0 > 90000) w.textContent = q.status === 'apply' ? 'Saving… (the Master PC saves it when it is on)' : 'Waiting for the Master PC – it reads it when it is on. You can close this and check later.';
+  } catch (e) { if (/Not found/.test(e.message)) { try { localStorage.removeItem(LSP + 'smart'); } catch { /* */ } SMA.id = ''; smEnd(); return; } }
+  SMA.poll = setTimeout(smPoll, 3000);
+}
+function smShow(results) {
+  const box = $('.sheet-bg .sms'); if (!box) return; const r = SMA.res || { actions: [] }, A = r.actions || [], good = A.filter((a) => !a.bad);
+  box.innerHTML = `<h3>${I.smart}${results ? 'Done' : 'What PrintFlow Understood'}</h3>
+    ${A.length ? A.map((a, i) => { const x = results && results.find((y) => y.id === a.id); if (results && !x) return ''; return `<div class="sm-it ${a.bad ? 'bad' : ''}">${a.bad || results ? '' : `<input type="checkbox" ${a.on ? 'checked' : ''} onchange="SMA.res.actions[${i}].on=this.checked;smCount()">`}
+      <div class="t"><span class="ar">${esc(a.area || '')}</span><b>${esc(a.label)}</b>${a.detail ? `<small>${esc(a.detail)}</small>` : ''}${a.warn ? `<div class="w">${esc(a.warn)}</div>` : ''}
+      ${a.needVendor && !a.bad && !results ? `<select onchange="SMA.res.actions[${i}].vendor=this.value"><option value="">Choose the vendor</option>${(r.vendors || []).map((v) => `<option>${esc(v)}</option>`).join('')}</select>` : ''}</div>
+      ${x ? (x.ok ? '<span class="sm-ok">Saved</span>' : `<span class="sm-no">${esc(x.error || 'Not saved')}</span>`) : ''}</div>`; }).join('') : '<div class="sm-wt" style="font-weight:600">Nothing to update was found. Write it in simple words, e.g. "5 rolls Star Flex 10 ft received".</div>'}
+    ${r.kind === 'Voice' && !results ? `<label class="sm-vl">What PrintFlow Heard</label><textarea id="sm-vt" class="sm-vta">${esc(r.text || '')}</textarea><button class="btn ghost" style="margin:6px 0 10px;min-height:42px;font-size:14px" onclick="smAgain()">Read Again</button>` : ''}
+    <div class="wk-btns">${results ? `<button class="btn ghost" onclick="SMA.id='';smOpen()">New Update</button><button class="btn" onclick="smEnd();refresh(true)">Close</button>` : `<button class="btn ghost" onclick="smDrop()">Cancel</button><button class="btn" id="sm-save" onclick="smSave()" ${good.length ? '' : 'disabled'}>Save</button>`}</div>`;
+  if (!results) smCount();
+}
+function smAgain() { const t = document.getElementById('sm-vt').value; smDrop(); smOpen(); document.getElementById('sm-t').value = t; smSend(); }
+function smCount() { const n = (SMA.res?.actions || []).filter((a) => a.on && !a.bad).length, b = document.getElementById('sm-save'); if (b) { b.textContent = `Save ${n} Change${n === 1 ? '' : 's'}`; b.disabled = !n; } }
+function smDrop() { try { localStorage.removeItem(LSP + 'smart'); } catch { /* */ } SMA.id = ''; smEnd(); }
+async function smSave() {
+  const sel = SMA.res.actions.filter((a) => a.on && !a.bad);
+  if (sel.some((a) => a.needVendor && !a.vendor)) { toast('Choose the vendor'); return; }
+  try { await call('smart_apply', { id: SMA.id, pick: sel.map((a) => ({ id: a.id, vendor: a.vendor || '' })) }); smWait('Saving…'); }
+  catch (e) { toast(e.message); }
+}
 </script>
 </body>
 </html>
