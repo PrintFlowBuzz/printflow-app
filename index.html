@@ -757,7 +757,7 @@ const evCard = (e) => { const v3 = (e.vendors || []).length ? [e.vendors.length,
   <div style="flex:1;min-width:0"><b>${esc(e.client)}</b><span class="live"><i></i>LIVE · ${esc(ago(e.updatedAt))}</span></div>${I.chev}</div>
   <div class="evm"><span class="evm-d">${I.cal}<b>${esc(dmy(e.startDay))}</b><em>–</em>${e.doneAt ? `<b>${esc(dmy(e.endDay || e.doneAt))}</b>` : '<b class="on">Ongoing</b>'}</span>
   <span class="evm-n"><span><b>${e.files}</b> Files</span><span><b>${(e.sqft || 0).toLocaleString('en-IN')}</b> Sq ft</span><span><b>${v3[0]}</b> ${v3[1]}</span></span></div>
-  ${evProg(e)}${doneBtn(e)}</div>`; };
+  ${typeof venLine === 'function' ? venLine(e) : ''}${evProg(e)}${doneBtn(e)}</div>`; };
 let evTab = 'live';
 function vEvents() {
   const past = FEED.past || [];
@@ -839,7 +839,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.31</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.32</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -873,6 +873,7 @@ function openEvent(key, again = false) {
   d.innerHTML = `<header class="top"><button class="icon-btn" onclick="closeSub()" aria-label="Back">${I.back}</button><div class="tt"><b>${esc(e.client)}</b><small><span class="live"><i></i>LIVE</span> · updated ${esc(ago(e.updatedAt))}</small></div><button class="icon-btn sub-rf" aria-label="Refresh" onclick="subRefresh(this)">${I.refresh}</button></header>
     <main style="padding-bottom:40px"><div class="view">${syncBar()}
       ${evDates(e)}
+      ${typeof venBox === 'function' ? venBox(e) : ''}
       <div class="stat3" style="margin-top:8px"><div><b>${e.files}</b><span>Files</span></div><div><b>${(e.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft</span></div>${stat3(e)}</div>
       ${evProg(e)}
       ${isView() ? `<button class="btn ghost" style="margin:14px 0 ${e.pdfId ? '0' : '14px'}" onclick="filesPdf('${esc(e.key)}')">${I.dl} Download files list (PDF)</button>` : ''}
@@ -2648,6 +2649,63 @@ function pqCopy() { const r = pqRep(); navigator.clipboard?.writeText(pqText(r).
 function pqPdf() { const r = pqRep(); sendPdf(tablePdf({ title: r.title.toUpperCase(), head: r.sub, sub: `${r.t.files} files · ${r.t.copies} copies · ${pqN(r.t.sqft, 1)} sq ft · waste ${r.wastePct}%`, cols: [['File / Product', 0.46], ['Media', 0.2], ['Copies', 0.1, 'r'], ['Sq ft', 0.12, 'r'], ['Roll ft', 0.12, 'r']], rows: [...r.rows.map((x) => ({ cells: [`${x.no} · ${x.product}`, x.media || '', String(x.copies), pqN(x.sqft, 1), pqN(x.len, 1)] })), { bold: true, total: 1, cells: ['Total', '', String(r.t.copies), pqN(r.t.sqft, 1), pqN(r.t.len, 1)] }] }), `${r.title} - ${r.sub}`); }
 { const _r = render; render = function () { if (tab === 'print' && FEED && !pqOk()) tab = tabsFor()[0][0]; if (tab === 'print' && FEED && $('#main')) { if (FEED && SHELL_ROLE !== null && (SHELL_ROLE !== (FEED.role || 'coordinator') || SHELL_TABS !== tabsFor().length)) return _r(); document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === tab)); $('#tt').textContent = 'Print Unit'; $('#main').innerHTML = `<div class="view">${syncBar()}${vPrint()}</div>`; return; } _r(); }; }
 
+
+/* v2.32: event Venue (can be more than one) and Locations inside it – Sales, the Project Head, Management change it; a Coordinator asks, the Project Head approves */
+(function () { const st = document.createElement('style'); st.textContent = `
+.vnl{display:flex;align-items:flex-start;gap:8px;margin:10px 0 2px;font-size:13px;color:#334155;line-height:1.35}.vnl svg{width:15px;height:15px;color:#1d4ed8;flex:none;margin-top:1px}
+.vnl b{color:#0f172a;font-weight:700}.vnl .s{color:#64748b}
+.vnbox{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0 4px}
+.vnbox .h svg{width:15px;height:15px;color:#1d4ed8;flex:none}.vnbox .h{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;letter-spacing:.4px;color:#64748b;text-transform:uppercase}.vnbox .h button{margin-left:auto;border:0;background:#eff6ff;color:#1d4ed8;border-radius:10px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;text-transform:none;letter-spacing:0}
+.vnv{display:flex;gap:10px;padding:9px 0;border-top:1px solid #eef2f7}.vnv:first-of-type{border-top:0}.vnv i{width:30px;height:30px;border-radius:9px;background:#eff6ff;color:#1d4ed8;display:grid;place-items:center;flex:none}.vnv i svg{width:16px;height:16px}
+.vnv b{display:block;font-size:15px;color:#0f172a}.vnv .ls{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.vnv .ls span{font-size:12px;font-weight:700;background:#f1f5f9;color:#334155;border-radius:8px;padding:3px 8px}
+.vnp{margin-top:10px;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px 12px;font-size:13px;color:#78350f}.vnp .fl2{margin-top:8px}
+.vne{border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px;background:#f8fafc}.vne input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;box-sizing:border-box;background:#fff}
+.vne .ls{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.vne .ls span{display:inline-flex;align-items:center;gap:2px;background:#eff6ff;color:#1d4ed8;border-radius:999px;padding:4px 4px 4px 11px;font-size:13px;font-weight:700}
+.vne .ls span button{border:0;background:none;color:#1d4ed8;width:24px;height:24px;font-size:16px;padding:0}
+.vne .addl{display:flex;gap:6px;margin-top:8px}.vne .addl input{height:40px}.vne .addl button{border:1px solid #bfdbfe;background:#fff;color:#1d4ed8;border-radius:10px;padding:0 12px;font:inherit;font-weight:700;flex:none}
+.vne .rm{border:0;background:none;color:#b91c1c;font:inherit;font-size:13px;font-weight:700;margin-top:8px;padding:0}
+`; document.head.appendChild(st); })();
+I.pin = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+function venLine(e) {
+  const v = e.venues || []; if (!v.length) return '';
+  return `<div class="vnl">${I.pin}<div>${v.map((x) => `<b>${esc(x.n)}</b>${x.l && x.l.length ? `<span class="s"> – ${esc(x.l.join(', '))}</span>` : ''}`).join('<span class="s"> · </span>')}</div></div>`;
+}
+function venBox(e) {
+  const v = e.venues || [], r = e.venRole, p = e.venPend;
+  if (!v.length && !r && !p) return '';
+  return `<div class="vnbox"><div class="h">${I.pin} Venue & Location${r ? `<button onclick="venEditApp('${esc(e.key)}')">${v.length ? (r === 'suggest' ? 'Ask Change' : 'Edit') : (r === 'suggest' ? 'Suggest' : 'Add')}</button>` : ''}</div>
+    ${v.length ? v.map((x) => `<div class="vnv"><i>${I.pin}</i><div><b>${esc(x.n)}</b>${x.l && x.l.length ? `<div class="ls">${x.l.map((l) => `<span>${esc(l)}</span>`).join('')}</div>` : ''}</div></div>`).join('') : '<div style="color:#64748b;font-size:13.5px;margin-top:8px">Not added yet</div>'}
+    ${p ? `<div class="vnp"><b>${p.mine ? 'Your change is waiting for the Project Head' : `${esc(nice(p.by))} asked to change it`}</b><div style="margin-top:4px">${p.v.map((x) => esc(x.n) + (x.l.length ? ' – ' + esc(x.l.join(', ')) : '')).join(' · ') || 'No venue'}</div>${p.ok ? `<div class="fl2"><button class="btn ghost" onclick="venOkApp('${esc(e.key)}',false)">Not Approve</button><button class="btn" onclick="venOkApp('${esc(e.key)}',true)">Approve</button></div>` : ''}</div>` : ''}</div>`;
+}
+function venEditApp(key) {
+  const e = FEED.events.find((x) => x.key === key); if (!e) return;
+  let V = JSON.parse(JSON.stringify(e.venues || [])); if (!V.length) V = [{ n: '', l: [] }];
+  const b = sheet(`<h3>Venue & Location</h3><div class="muted" style="margin:-4px 0 10px;font-size:13px">${esc(e.client)}${e.venRole === 'suggest' ? ' · the Project Head approves your change' : ''}</div><div id="vn-l"></div>
+    <button class="btn ghost" id="vn-more" style="margin:2px 0 10px">+ Add Another Venue</button><div class="fl2"><button class="btn ghost" id="vn-no">Cancel</button><button class="btn" id="vn-ok">${e.venRole === 'suggest' ? 'Send For Approval' : 'Save'}</button></div>`);
+  const flush = () => b.querySelectorAll('[data-al]').forEach((x) => { const t = x.value.trim(); if (t) { V[+x.dataset.al].l.push(...t.split(',').map((y) => y.trim()).filter(Boolean)); x.value = ''; } });
+  const draw = () => {
+    b.querySelector('#vn-l').innerHTML = V.map((x, i) => `<div class="vne"><input placeholder="Venue (e.g. Marriott)" value="${esc(x.n)}" data-n="${i}" maxlength="80">
+      <div class="ls">${x.l.map((l, j) => `<span>${esc(l)}<button data-dl="${i}:${j}" aria-label="Remove">×</button></span>`).join('')}</div>
+      <div class="addl"><input placeholder="Location (e.g. Ruby Hall)" data-al="${i}" maxlength="60" enterkeyhint="done"><button data-ab="${i}">Add</button></div>${V.length > 1 ? `<button class="rm" data-rm="${i}">Remove venue</button>` : ''}</div>`).join('');
+    b.querySelectorAll('[data-n]').forEach((x) => { x.oninput = () => { V[+x.dataset.n].n = x.value; }; x.onclick = (ev) => ev.stopPropagation(); });
+    b.querySelectorAll('[data-al]').forEach((x) => { x.onclick = (ev) => ev.stopPropagation(); x.onkeydown = (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); flush(); draw(); b.querySelector(`[data-al="${x.dataset.al}"]`)?.focus(); } }; });
+    b.querySelectorAll('[data-ab]').forEach((x) => { x.onclick = (ev) => { ev.stopPropagation(); flush(); draw(); }; });
+    b.querySelectorAll('[data-dl]').forEach((x) => { x.onclick = (ev) => { ev.stopPropagation(); const [i, j] = x.dataset.dl.split(':').map(Number); V[i].l.splice(j, 1); draw(); }; });
+    b.querySelectorAll('[data-rm]').forEach((x) => { x.onclick = (ev) => { ev.stopPropagation(); V.splice(+x.dataset.rm, 1); draw(); }; });
+  };
+  draw();
+  b.querySelector('#vn-more').onclick = (ev) => { ev.stopPropagation(); flush(); V.push({ n: '', l: [] }); draw(); };
+  b.querySelector('#vn-no').onclick = (ev) => { ev.stopPropagation(); b.remove(); };
+  b.querySelector('#vn-ok').onclick = async (ev) => {
+    ev.stopPropagation(); flush(); const out = V.map((x) => ({ n: x.n.trim(), l: x.l })).filter((x) => x.n); ev.target.disabled = true;
+    try { const r = await call('ev_venue', { ekey: e.key, startDay: e.startDay, venues: out }); if (r.pending) { e.venPend = { v: out, by: FEED.name, mine: 1 }; toast('Sent to the Project Head'); } else { e.venues = out; e.venPend = null; toast('Venue saved'); } b.remove(); render(); if (SUB && SUB.key === e.key) openEvent(e.key, true); }
+    catch (er) { toast(er.message); ev.target.disabled = false; }
+  };
+}
+async function venOkApp(key, ok) {
+  const e = FEED.events.find((x) => x.key === key); if (!e) return;
+  try { await call('ev_venue_ok', { ekey: e.key, startDay: e.startDay, ok: ok ? 1 : 0 }); if (ok) e.venues = e.venPend.v; e.venPend = null; toast(ok ? 'Approved' : 'Not approved'); render(); if (SUB && SUB.key === e.key) openEvent(e.key, true); } catch (er) { toast(er.message); }
+}
 </script>
 </body>
 </html>
