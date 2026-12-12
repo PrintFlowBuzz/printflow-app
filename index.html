@@ -828,7 +828,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.27</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.28</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -2412,6 +2412,67 @@ async function loadHd(id) {
 { const _sp = showPic; showPic = function (id) { _sp(id); if (THUMB[id]) loadHd(id); }; }
 { const _of = openFile; openFile = function (id, again) { _of(id, again); if (id && THUMB[id]) loadHd(id); }; }
 setTimeout(() => { invLoadSaved().then(() => { if (tab === 'inv') render(); }); }, 300);
+</script>
+<style>
+/* ================================================================ v2.28: iPad / tablet layout (portrait and landscape) */
+@media (min-width:768px){
+  #app{max-width:none;padding-left:96px}
+  nav.tabs{top:0;bottom:0;left:0;transform:none;width:96px;max-width:none;flex-direction:column;justify-content:flex-start;gap:4px;padding:calc(18px + var(--safe-t)) 10px calc(16px + var(--safe-b));border-top:0;border-right:1px solid var(--line);background:#fff}
+  nav.tabs:before{content:'';display:block;width:44px;height:44px;margin:0 auto 18px;border-radius:12px;background:url(icons/icon-192.png) center/cover}
+  nav.tabs button{flex:none;padding:10px 0;font-size:12px;border-radius:14px}
+  nav.tabs button.on{background:#eff4ff}
+  nav.tabs.six button{font-size:12px}
+  .top{padding:calc(14px + var(--safe-t)) 28px 12px}.top>img{display:none}.top .tt b{font-size:20px}
+  main{padding:10px 28px calc(40px + var(--safe-b));max-width:1240px;margin:0 auto}
+  .tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;margin:0 0 14px}
+  .tgrid>*{margin:0!important;min-width:0}
+  .tgrid.ti{grid-template-columns:minmax(0,1fr)}
+  .kpis,.kpi4{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  .flt{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:none}
+  .iv-sum{grid-template-columns:repeat(3,minmax(0,200px))}
+  .sub{max-width:none;left:96px}.sub main{max-width:1180px;margin:0 auto}.sub .top{padding-left:28px;padding-right:28px}
+  .sheet-bg{align-items:center}.sheet{border-radius:22px;max-width:620px;max-height:88vh;overflow:auto;padding-bottom:20px}
+  .toast{bottom:calc(28px + var(--safe-b))}
+  .fimg img{max-height:62vh}
+  .iv-sticky{top:calc(66px + var(--safe-t))}
+  .phview img{max-height:88vh}
+  .dotb{top:4px}
+}
+@media (min-width:1024px){ .tgrid.ti{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (min-width:1180px){
+  #app{padding-left:232px}
+  nav.tabs{width:232px;padding-left:14px;padding-right:14px}
+  nav.tabs:before{width:auto;height:40px;margin:0 6px 22px;background:url(icons/icon-192.png) left center/40px 40px no-repeat}
+  nav.tabs button,nav.tabs.six button{flex-direction:row;justify-content:flex-start;gap:14px;padding:12px 16px;font-size:15px}
+  nav.tabs button svg{width:22px;height:22px}
+  .dotb{position:static;margin-left:auto;border:0}
+  .sub{left:232px}
+  .tgrid.t3{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (min-width:768px) and (orientation:landscape) and (max-height:820px){ .fimg img{max-height:55vh} }
+</style>
+<script>
+/* v2.28: on a tablet, cards that follow each other are shown side by side (2 columns, 3 for event cards on a wide screen) */
+(function () {
+  const TAB = window.matchMedia('(min-width:768px)');
+  const KINDS = [['card ev', 't3'], ['item', 'ti'], ['ag', ''], ['iv-g', ''], ['iv-ev', ''], ['frc', ''], ['nt', ''], ['wkd', ''], ['act', '']];
+  const kindOf = (el) => { if (!el || el.nodeType !== 1 || el.classList.contains('tgrid')) return null; for (const [k, x] of KINDS) if (k.split(' ').every((c) => el.classList.contains(c))) return k + '|' + x; return null; };
+  function wrapRuns(box) {
+    if (!box) return;
+    const kids = [...box.children]; let i = 0;
+    while (i < kids.length) {
+      const k = kindOf(kids[i]); if (!k) { i++; continue; }
+      let j = i + 1; while (j < kids.length && kindOf(kids[j]) === k) j++;
+      if (j - i >= 2) { const g = document.createElement('div'); g.className = 'tgrid ' + k.split('|')[1]; kids[i].before(g); for (let n = i; n < j; n++) g.appendChild(kids[n]); }
+      i = j;
+    }
+  }
+  function unwrap() { document.querySelectorAll('.tgrid').forEach((g) => { g.replaceWith(...g.childNodes); }); }
+  let raf = 0;
+  const run = () => { raf = 0; if (!TAB.matches) return; document.querySelectorAll('#main .view, .sub main .view, .sub main, #iv-list, .agb, .iv-gl, #main .view > div').forEach(wrapRuns); };
+  new MutationObserver(() => { if (TAB.matches && !raf) raf = requestAnimationFrame(run); }).observe(document.body, { childList: true, subtree: true });
+  TAB.addEventListener?.('change', () => { if (TAB.matches) run(); else unwrap(); });
+})();
 </script>
 </body>
 </html>
