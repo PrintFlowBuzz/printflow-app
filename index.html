@@ -771,22 +771,22 @@ const pastCard = (e) => { // v2.30: one tidy card – details on top, all action
   if (evPhotos(e).length) acts.push(`<button class="btn sm ghost" onclick="sharePhotos('${k}','${d}')">${I.share}<span>Share</span></button>`);
   if (e.pdfId) acts.push(`<button class="btn sm ghost" onclick="openPdf('${e.pdfId}','${esc(e.client).replace(/'/g, "\\'")}','${esc(e.doneAt)}')">${I.pdf}<span>Live Report</span></button>`);
   return `<div class="card ev past"><div class="h"><div class="av" style="background:#98a2b3">${esc(initials(e.client))}</div>
-  <div style="flex:1;min-width:0"><b>${esc(e.client)}</b><span class="donetag">${I.check} DONE · ${esc(new Date(e.doneAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }))}${e.doneBy ? ' · ' + esc(nice(e.doneBy)) : ''}</span>${e.openAtClose ? `<span class="donetag warnt">CLOSED WITH ${e.openAtClose} PENDING</span>` : ''}</div></div>
+  <div style="flex:1;min-width:0"><b>${esc(e.client)}</b>${e.auto ? `<span class="donetag warnt">ENDED · NOT CLOSED</span>` : `<span class="donetag">${I.check} DONE · ${esc(new Date(e.doneAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }))}${e.doneBy ? ' · ' + esc(nice(e.doneBy)) : ''}</span>`}${e.openAtClose ? `<span class="donetag warnt">CLOSED WITH ${e.openAtClose} PENDING</span>` : ''}</div></div>
   ${evDates(e)}
   <div class="st"><div><b>${e.files || 0}</b><span>Files</span></div><div><b>${(e.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft</span></div><div><b>${e.pending || 0}</b><span>Pending</span></div></div>
   <div class="pa">${finalBtn(e)}${acts.length ? `<div class="pa-row n${acts.length}">${acts.join('')}</div>` : ''}${(e.open || []).length ? `<button class="btn sm ghost addph" onclick="openPastPhotos('${k}','${d}')">${I.cam}<span>Add missing photos · ${e.open.length} file${e.open.length === 1 ? '' : 's'}</span></button>` : ''}</div></div>`; // v2.23: only the Admin reopens (on the Master)
 };
 // v2.4: the Final Report (every file with its print picture and completion photo) opens here, in the app
-const finalBtn = (e) => e.finalId ? `<button class="btn sm fin" onclick="openFinal('${esc(e.key)}','${esc(e.startDay)}')">${I.pdf}<span>Final Report</span></button>` : e.noFinal ? `<button class="btn sm fin off" disabled>${I.pdf}<span>No Final Report</span></button>` : `<button class="btn sm fin" disabled>${I.clock}<span>Preparing Final Report…</span></button>`;
+const finalBtn = (e) => e.auto ? (e.canClose ? `<button class="btn sm fin" onclick="eventDone('${esc(e.key)}','${esc(e.startDay)}')">${I.check}<span>Close Event</span></button>` : `<button class="btn sm fin off" disabled>${I.pdf}<span>Not Closed</span></button>`) : e.finalId ? `<button class="btn sm fin" onclick="openFinal('${esc(e.key)}','${esc(e.startDay)}')">${I.pdf}<span>Final Report</span></button>` : e.noFinal ? `<button class="btn sm fin off" disabled>${I.pdf}<span>No Final Report</span></button>` : `<button class="btn sm fin" disabled>${I.clock}<span>Preparing Final Report…</span></button>`;
 function openFinal(key, startDay) { const e = (FEED.past || []).find((x) => x.key === key && x.startDay === startDay); if (e?.finalId) openPdf(e.finalId, `${e.client} – Final Report`, e.finalAt || e.doneAt); }
 async function eventDone(key, startDay, undo = false, force = false) { // v2.27: open files -> asked first; closed -> Past at once (also offline)
-  const e = FEED.events.find((x) => x.key === key && x.startDay === startDay);
+  const e = FEED.events.find((x) => x.key === key && x.startDay === startDay) || (FEED.past || []).find((x) => x.auto && x.key === key && x.startDay === startDay); // v2.35: also an event that ended without being closed
   if (!undo && !force && e) {
     const open = e.items.filter((x) => x.status !== 'deleted' && !(x.st && FIN[x.st.s])).length;
     if (open && !(await ask(`${open} file${open === 1 ? '' : 's'} still open. Close event anyway?`, 'Close Event'))) return;
     force = true;
   }
-  const moveToPast = () => { if (!e) return; FEED.events = FEED.events.filter((x) => x !== e); FEED.past = [{ ...e, id: key + '|' + startDay, doneAt: new Date().toISOString(), doneBy: FEED.name, endDay: new Date().toISOString().slice(0, 10), items: e.items, open: [], local: true }, ...(FEED.past || [])]; LS.set('feed', FEED); };
+  const moveToPast = () => { if (!e) return; if (e.auto) { FEED.past = FEED.past.filter((x) => x !== e); } FEED.events = FEED.events.filter((x) => x !== e); FEED.past = [{ ...e, id: key + '|' + startDay, doneAt: new Date().toISOString(), doneBy: FEED.name, endDay: new Date().toISOString().slice(0, 10), items: e.items, open: [], local: true, auto: false, noFinal: false, finalId: null }, ...(FEED.past || [])]; LS.set('feed', FEED); };
   try {
     const r = await call('event_done', { key, startDay, undo, force: force ? 1 : 0 });
     toast(r.already ? 'This event was already closed' : 'Event closed ✓'); moveToPast(); closeSub(); evTab = 'past'; go('events'); refresh();
@@ -839,7 +839,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.34</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.35</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -1822,7 +1822,7 @@ function actData() {
     for (const it of e.items || []) {
       if (it.status === 'deleted') continue; const s0 = it.st?.s || '';
       if (s0 === 'done' || s0 === 'approved') done.push({ e, it });
-      else if (e.live || (e.openAtClose && !FIN[s0])) pend.push({ e, it, closed: !e.live, wait: s0 === 'submitted' });
+      else if (e.live || e.auto || (e.openAtClose && !FIN[s0])) pend.push({ e, it, closed: !e.live && !e.auto, wait: s0 === 'submitted' });
     }
   }
   const findEv = (a) => { const l = byKey[a.key] || []; return l.find((e) => e.startDay === a.day) || l.find((e) => !a.at || (e.live ? a.at >= e.startDay : a.at <= (e.doneAt || 'z') && a.at.slice(0, 10) >= e.startDay)) || null; };
@@ -1836,7 +1836,7 @@ function actGroups(rows, evOf, deptOf, rowHtml, tag) {
   for (const r of rows) { const e = evOf(r), k = e.key + '|' + e.startDay; if (!g.has(k)) g.set(k, { e, last: '', d: new Map() }); const x = g.get(k), dn = deptOf(r) || 'Unassigned / General'; if (!x.d.has(dn)) x.d.set(dn, []); x.d.get(dn).push(r); const t = r.a?.at || r.it?.st?.at || r.it?.at || ''; if (t > x.last) x.last = t; }
   return [...g.entries()].sort((a, b) => String(b[1].last).localeCompare(String(a[1].last))).map(([k, x]) => {
     const n = [...x.d.values()].reduce((a, l) => a + l.length, 0), sk = tag + k, shut = ACTSHUT[sk];
-    return `<div class="ag ${shut ? 'shut' : ''}"><div class="agh" onclick="ACTSHUT['${esc(sk)}']=!ACTSHUT['${esc(sk)}'];this.parentNode.classList.toggle('shut')">${I.chev}<div style="flex:1;min-width:0"><b>${esc(x.e.client)}</b><small>${esc(evDate(x.e.startDay))}${x.e.live ? ' · Live' : ' · Closed'}</small></div><span class="agn">${n}</span></div>
+    return `<div class="ag ${shut ? 'shut' : ''}"><div class="agh" onclick="ACTSHUT['${esc(sk)}']=!ACTSHUT['${esc(sk)}'];this.parentNode.classList.toggle('shut')">${I.chev}<div style="flex:1;min-width:0"><b>${esc(x.e.client)}</b><small>${esc(evDate(x.e.startDay))}${x.e.live ? ' · Live' : x.e.auto ? ' · Ended, not closed' : ' · Closed'}</small></div><span class="agn">${n}</span></div>
       <div class="agb">${[...x.d.entries()].sort((a, b) => (a[0] === 'Unassigned / General') - (b[0] === 'Unassigned / General') || a[0].localeCompare(b[0])).map(([dn, l]) => { const dk = sk + '>' + dn; return `<div class="ad ${ACTSHUT[dk] ? 'shut' : ''}"><div class="adh" onclick="ACTSHUT['${esc(dk)}']=!ACTSHUT['${esc(dk)}'];this.parentNode.classList.toggle('shut')">${esc(dn)}<span>${l.length}</span></div><div class="adb">${l.map(rowHtml).join('')}</div></div>`; }).join('')}</div></div>`;
   }).join('');
 }
@@ -2738,7 +2738,7 @@ function pastRow(e) {
   const id = esc(e.id || (e.key + '|' + e.startDay)), open = PDOPEN.has(e.id || (e.key + '|' + e.startDay));
   const dd = `${dmy(e.startDay)}${e.endDay && e.endDay !== e.startDay ? ' – ' + dmy(e.endDay) : ''}`;
   return `<div class="pdd ${open ? 'open' : ''}" data-pid="${id}"><div class="pdd-h" onclick="pastTog(this)"><div class="av" style="background:${color(e.client)}">${esc(initials(e.client))}</div><div class="m"><b>${esc(e.client)}</b>
-    <div class="d">${I.cal}<span>${esc(dd)}</span></div>${venLine(e)}<span class="tg">DONE · ${esc(new Date(e.doneAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }))}</span>${e.openAtClose ? `<span class="tg w">${e.openAtClose} PENDING</span>` : ''}</div>
+    <div class="d">${I.cal}<span>${esc(dd)}</span></div>${venLine(e)}${e.auto ? '<span class="tg w" style="margin-left:0">ENDED · NOT CLOSED</span>' : `<span class="tg">DONE · ${esc(new Date(e.doneAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }))}</span>`}${e.openAtClose ? `<span class="tg w">${e.openAtClose} PENDING</span>` : ''}</div>
     <svg class="c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg></div><div class="pdd-b">${open ? pastCard(e) : ''}</div></div>`;
 }
 function pastTog(h) {
