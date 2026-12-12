@@ -839,7 +839,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.35</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.36</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -1279,15 +1279,15 @@ async function shrink(src, max, q) { // src: ImageBitmap / video / img
 const qtyOf = (it) => Math.max(1, parseInt(String(it?.qty ?? '1').replace(/[^\d]/g, ''), 10) || 1);
 // v2.15: a photo of every piece, at most 15 needed (more can be added, up to the Qty). Photos can be taken one at a time –
 // each one is saved at once, and "Done" opens when all needed photos of the card are there.
-const photosNeeded = (it) => Math.min(15, qtyOf(it));
+const photosNeeded = (it) => Math.min(FEED?.rules?.photoMax || 15, qtyOf(it));
 // v2.27: a Qty 1 card can hold up to 5 photos (1 needed); other cards keep the per-piece rule
 const MAX_PHOTOS_QTY1 = 5;
-const maxPhotos = (it) => (qtyOf(it) === 1 ? MAX_PHOTOS_QTY1 : 0);
+const maxPhotos = (it) => (qtyOf(it) === 1 ? (FEED?.rules?.qty1Max || MAX_PHOTOS_QTY1) : 0);
 const morePhotos = (it, have) => { const m = maxPhotos(it); return m ? `<div class="phmore"><span class="phc">${have}/${m}</span>${have < m ? `<button onclick="event.stopPropagation();openCamera('${esc(it.id)}',1)">${I.cam} Add photo</button>` : '<span class="phmx">Maximum 5 photos</span>'}</div>` : ''; };
 // v2.17: the print size the printing way – Flex (Normal, Blackout, Matte, Star …, never Vinyl) in feet: a bleed of up to 2 in on each side is
 // taken off (width and height on their own), whole feet first, then half feet; anything else stays in inches. 50×98 / 52×98 / 48×96 in = 4 × 8 ft.
 const isFlex = (m) => /flex|blackout|star|matte|normal|backlit/i.test(m || '') && !/vinyl|sticker|sunboard|canvas|fabric|one\s*way/i.test(m || '');
-function ftOf(inch) { if (!(inch > 0)) return null; for (const step of [12, 6]) for (const b of [0, 1, 2]) { const x = inch - 2 * b; if (x >= 12 && Math.abs(x / step - Math.round(x / step)) < 1e-6) return { ft: x / 12, bleed: b }; } return null; } // under 1 ft stays in inches
+function ftOf(inch) { if (!(inch > 0)) return null; const MB = FEED?.rules?.maxBleed ?? 2; for (const step of [12, 6]) for (const b of [0, 1, 2, 3, 4].filter((x) => x <= MB)) { const x = inch - 2 * b; if (x >= 12 && Math.abs(x / step - Math.round(x / step)) < 1e-6) return { ft: x / 12, bleed: b }; } return null; } // under 1 ft stays in inches
 function printSize(it) {
   const raw = String(it?.size || ''), m = raw.match(/([\d.]+)\s*[×x]\s*([\d.]+)/);
   if (!m) return { card: raw, full: raw };
@@ -1324,7 +1324,7 @@ async function openCamera(id, add) {
   closeCamera();
   const total = photosNeeded(it), have = add ? 0 : Math.min(total, photosHave(it));
   const room = maxPhotos(it) ? Math.max(0, maxPhotos(it) - photosHave(it)) : 0;
-  if (add && maxPhotos(it) && !room) { toast('Maximum 5 photos'); return; }
+  if (add && maxPhotos(it) && !room) { toast(`Maximum ${maxPhotos(it)} photos`); return; }
   CAM = { id, shots: [], stream: null, sel: 0, retake: null, need: add ? 1 : Math.max(1, total - have), total: add ? 0 : total, have, add: !!add, qty: qtyOf(it), room };
   const d = document.createElement('div'); d.className = 'cam'; d.id = 'cam';
   document.body.appendChild(d);
@@ -1364,7 +1364,7 @@ async function camGallery(inp) {
     if (CAM.retake != null && CAM.shots[CAM.retake]) { CAM.shots[CAM.retake] = x; CAM.sel = CAM.retake; CAM.retake = null; }
     else { CAM.shots.push(x); CAM.sel = CAM.shots.length - 1; }
   }
-  if (fl.length > room) toast(CAM.room ? `Maximum 5 photos – only ${room} more could be added` : `Only ${room} photo${room === 1 ? '' : 's'} needed here – the rest were left out`);
+  if (fl.length > room) toast(CAM.room ? `Maximum ${FEED?.rules?.qty1Max || 5} photos – only ${room} more could be added` : `Only ${room} photo${room === 1 ? '' : 's'} needed here – the rest were left out`);
   camReview();
 }
 async function camShoot() {
@@ -2753,7 +2753,7 @@ function pastTog(h) {
     return seg + Object.entries(by).map(([m, l]) => `<div class="pmh">${esc(m)} · ${l.length}</div>${l.map(pastRow).join('')}`).join('');
   }; }
 /* inventory: Department dropdown → categories → items */
-IVS.dshut = IVS.dshut || {};
+IVS.dshut = IVS.dshut || {}; IVS.dopen = IVS.dopen || {}; // v2.36: every department starts closed – open it to see its categories and items
 { const _il = ivListHtml; ivListHtml = function () {
     if (IVS.seg !== 'stock' || !IVD) return _il();
     const all = ivItems(), depts = [...new Set(all.map((x) => x.dept || ''))];
@@ -2762,8 +2762,8 @@ IVS.dshut = IVS.dshut || {};
     const _it = ivItems; let out = '';
     for (const d of depts) {
       const L = all.filter((x) => (x.dept || '') === d); ivItems = () => L; const inner = _il(); ivItems = _it;
-      const shut = IVS.dshut[d] && !IVS.q, tot = L.reduce((a, x) => a + (x.n.total || 0), 0);
-      out += `<div class="ivdg ${shut ? 'shut' : ''}"><div class="ivdg-h" onclick="IVS.dshut['${d}']=!IVS.dshut['${d}'];this.parentNode.classList.toggle('shut')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg>${esc(d ? DEPT_L[d] || d : 'Inventory (Store)')}<small>${L.length} item${L.length === 1 ? '' : 's'} · ${ivN(tot)}</small></div><div class="ivdg-b">${inner}</div></div>`;
+      const shut = !IVS.dopen[d] && !IVS.q, tot = L.reduce((a, x) => a + (x.n.total || 0), 0);
+      out += `<div class="ivdg ${shut ? 'shut' : ''}"><div class="ivdg-h" onclick="IVS.dopen['${d}']=!IVS.dopen['${d}'];this.parentNode.classList.toggle('shut')"><i class="ivdg-i">${I.inv}</i><span class="ivdg-n">${esc(d ? DEPT_L[d] || (FEED?.deptL || {})[d] || d : 'Inventory (Store)')}</span><small>${L.length} item${L.length === 1 ? '' : 's'} · ${ivN(tot)}</small><svg class="ivdg-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg></div><div class="ivdg-b">${inner}</div></div>`;
     }
     return out;
   }; }
@@ -2847,7 +2847,7 @@ async function smSend() {
       const au = /^audio\//.test(f.type) || /\.(ogg|opus|m4a|mp3|wav|aac|amr)$/i.test(f.name);
       if (au) p.pcm = await smPcm(f);
       else if (/^image\/(jpeg|png|webp|heic|heif)/.test(f.type)) { p.data = await smImg(f); p.mime = 'image/jpeg'; p.name = f.name.replace(/\.[^.]+$/, '') + '.jpg'; }
-      else { if (f.size > 12e6) throw new Error('File is too big (max 12 MB)'); p.data = smB64(await f.arrayBuffer()); p.mime = f.type || ''; p.name = f.name; }
+      else { const mxb = (FEED?.rules?.smartPhoneMB || 15) * 0.74; if (f.size > mxb * 1e6) throw new Error(`File is too big (max ${Math.floor(mxb)} MB)`); p.data = smB64(await f.arrayBuffer()); p.mime = f.type || ''; p.name = f.name; }
       p.name = p.name || f.name;
     }
     const r = await call('smart', p); SMA.id = r.id;
@@ -2891,6 +2891,119 @@ async function smSave() {
   try { await call('smart_apply', { id: SMA.id, pick: sel.map((a) => ({ id: a.id, vendor: a.vendor || '' })) }); smWait('Saving…'); }
   catch (e) { toast(e.message); }
 }
+/* v2.36: event date & start time (per venue / location), warning before the start, Coordinators added to an event, inventory by department */
+(function () { const st = document.createElement('style'); st.textContent = `
+.ivdg{background:#fff;border:1px solid var(--line);border-radius:16px;margin:0 0 12px;overflow:hidden}
+.ivdg-h{border:0!important;border-radius:0!important;padding:13px 14px!important;gap:12px!important}
+.ivdg-i{width:34px;height:34px;border-radius:10px;background:#eff6ff;color:#1d4ed8;display:grid;place-items:center;flex:none}.ivdg-i svg{width:18px;height:18px}
+.ivdg-n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ivdg-h small{margin-left:0!important}.ivdg-h .ivdg-c{width:18px;height:18px;color:#94a3b8;transition:transform .15s;flex:none}.ivdg.shut .ivdg-h .ivdg-c{transform:rotate(-90deg)}
+.ivdg-h > svg:not(.ivdg-c){display:none}
+.ivdg-b{padding:4px 10px 10px!important;border-top:1px solid #eef2f7;background:#f8fafc}
+.evw{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:13px;color:#0f172a;flex-wrap:wrap}
+.evw svg{width:15px;height:15px;color:#7c3aed;flex:none}.evw b{font-weight:800}.evw .s{color:#64748b}
+.evcd{font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 9px;background:#eef2ff;color:#4338ca;white-space:nowrap}.evcd.warn{background:#fef3c7;color:#b45309}.evcd.bad{background:#fee2e2;color:#b91c1c}
+.vnv .tm{display:inline-block;margin-top:3px;font-size:12px;font-weight:700;color:#7c3aed}
+.vnv .ls span em{font-style:normal;color:#7c3aed;font-weight:700;margin-left:4px}
+.wbx{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:#f5f3ff;border:1px solid #ddd6fe;font-size:13px;color:#4c1d95}
+.wbx svg{width:16px;height:16px;flex:none}.wbx button{margin-left:auto;border:0;background:#fff;color:#6d28d9;border-radius:9px;padding:5px 10px;font:inherit;font-weight:700;font-size:12.5px}
+.cobox{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0 4px}
+.cobox .h{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;letter-spacing:.4px;color:#64748b;text-transform:uppercase}.cobox .h svg{width:15px;height:15px;color:#1d4ed8}
+.cobox .h button{margin-left:auto;border:0;background:#eff6ff;color:#1d4ed8;border-radius:10px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;text-transform:none;letter-spacing:0}
+.cobox .ls{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cobox .ls span{display:inline-flex;align-items:center;gap:2px;font-size:13px;font-weight:700;background:#f1f5f9;color:#334155;border-radius:999px;padding:5px 6px 5px 11px}
+.cobox .ls span.f{padding-right:11px}.cobox .ls span button{border:0;background:none;color:#64748b;width:22px;height:22px;font-size:15px;padding:0}
+.vne .tm2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.vne .tm2 input{height:40px}
+.vne .lr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 28px;gap:5px 6px;align-items:center;margin-top:8px}.vne .lr b{grid-column:1/-1;font-size:13px;color:#1d4ed8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vne .lr input{height:36px;font-size:13px;padding:0 6px}
+.vne .lr button{border:0;background:none;color:#64748b;font-size:16px;padding:0}
+.copk{display:flex;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid #eef2f7}.copk:first-child{border-top:0}.copk b{flex:1;font-size:15px}.copk small{color:#64748b;font-size:12px;display:block;font-weight:600}
+.copk button{border:0;background:#1d4ed8;color:#fff;border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;font-size:13px}
+`; document.head.appendChild(st); })();
+I.clock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+I.users = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg>';
+for (const [k, l] of Object.entries(FEED?.deptL || {})) if (!DEPT_L[k]) DEPT_L[k] = l;
+const tmF = (t) => { if (!t) return ''; const [h, m] = t.split(':').map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
+const dF = (d) => { try { return new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }); } catch { return d; } };
+const wMs = (w) => { if (!w?.d) return 0; const [y, m, d] = w.d.split('-').map(Number), [hh, mm] = (w.t || '09:00').split(':').map(Number); return new Date(y, m - 1, d, hh, mm).getTime(); };
+const evOpenN = (e) => (e.items || []).filter((it) => !it.st || !['done', 'approved', 'submitted'].includes(it.st.s)).length;
+function evCd(e) {
+  const w = e.when; if (!w?.d) return '';
+  const ms = wMs(w) - Date.now(), open = evOpenN(e), hrs = e.alert || FEED?.rules?.alertHours || 4;
+  if (ms < -6 * 3600e3) return '';
+  if (ms <= 0) return `<span class="evcd ${open ? 'bad' : ''}">Started${open ? ` · ${open} open` : ''}</span>`;
+  const h = ms / 3600e3, txt = h < 1 ? `${Math.max(1, Math.round(ms / 60000))} min` : h < 48 ? `${Math.round(h)} h` : `${Math.round(h / 24)} days`;
+  return `<span class="evcd ${open && h <= hrs ? 'bad' : open && h <= hrs * 3 ? 'warn' : ''}">In ${txt}${open ? ` · ${open} open` : ''}</span>`;
+}
+const evWhenLine = (e) => (e.when ? `<div class="evw">${I.clock}<b>${esc(dF(e.when.d))}${e.when.t ? ' · ' + esc(tmF(e.when.t)) : ''}</b><span class="s">${esc(e.when.n)}${e.when.l ? ' – ' + esc(e.when.l) : ''}</span>${evCd(e)}</div>` : '');
+{ const _vl = venLine; venLine = function (e) { return (e && !e.doneAt && !e.auto ? evWhenLine(e) : '') + _vl(e); }; }
+venBox = function (e) {
+  const v = e.venues || [], r = e.venRole, p = e.venPend;
+  const tm = (d, t) => (d || t ? `<div class="tm">${esc(d ? dF(d) : '')}${t ? ' · ' + esc(tmF(t)) : ''}</div>` : '');
+  const ven = (!v.length && !r && !p) ? '' : `<div class="vnbox"><div class="h">${I.pin} Venue, Date & Time${r ? `<button onclick="venEditApp('${esc(e.key)}')">${v.length ? (r === 'suggest' ? 'Ask Change' : 'Edit') : (r === 'suggest' ? 'Suggest' : 'Add')}</button>` : ''}</div>
+    ${v.length ? v.map((x) => `<div class="vnv"><i>${I.pin}</i><div><b>${esc(x.n)}</b>${tm(x.d, x.t)}${x.l && x.l.length ? `<div class="ls">${x.l.map((l, i) => { const y = (x.lt || [])[i] || {}; return `<span>${esc(l)}${y.d || y.t ? `<em>${esc(y.d && y.d !== x.d ? dF(y.d) + ' ' : '')}${esc(tmF(y.t))}</em>` : ''}</span>`; }).join('')}</div>` : ''}</div></div>`).join('') : '<div style="color:#64748b;font-size:13.5px;margin-top:8px">Not added yet</div>'}
+    ${e.when ? `<div class="wbx">${I.clock}<span>Warn ${e.alert || 4} h before the start if files are open</span>${e.canAlert ? `<button onclick="evAlertApp('${esc(e.key)}')">Change</button>` : ''}</div>` : ''}
+    ${p ? `<div class="vnp"><b>${p.mine ? 'Your change is waiting for the Project Head' : `${esc(nice(p.by))} asked to change it`}</b><div style="margin-top:4px">${p.v.map((x) => esc(x.n) + (x.l.length ? ' – ' + esc(x.l.join(', ')) : '')).join(' · ') || 'No venue'}</div>${p.ok ? `<div class="fl2"><button class="btn ghost" onclick="venOkApp('${esc(e.key)}',false)">Not Approve</button><button class="btn" onclick="venOkApp('${esc(e.key)}',true)">Approve</button></div>` : ''}</div>` : ''}</div>`;
+  const co = e.co || [], can = e.canCo === 'all' || e.canCo === 'one';
+  const cob = (co.length || can) && !e.doneAt && !e.auto ? `<div class="cobox"><div class="h">${I.users} Added Coordinators${can ? `<button onclick="coPickApp('${esc(e.key)}')">+ Add</button>` : ''}</div>
+    <div class="ls">${co.length ? co.map((c) => { const rm = e.canCo === 'all' || c.mine; return `<span class="${rm ? '' : 'f'}">${esc(nice(c.n))}${rm ? `<button onclick="coSetApp('${esc(e.key)}','${esc(c.n)}',true)" aria-label="Remove">×</button>` : ''}</span>`; }).join('') : '<span class="f" style="background:none;color:#64748b;font-weight:600;padding-left:0">None yet</span>'}</div></div>` : '';
+  return ven + cob;
+};
+function evAlertApp(key) {
+  const e = FEED.events.find((x) => x.key === key); if (!e) return;
+  const b = sheet(`<h3>Warn Before The Start</h3><div class="muted" style="margin:-4px 0 12px;font-size:13px">${esc(e.client)}</div><label class="fl">Hours before the first event<input type="number" id="al-h" min="1" max="72" value="${e.alert || 4}"></label><div class="wk-btns"><button class="btn ghost" id="al-no">Cancel</button><button class="btn" data-ok>Save</button></div>`, async (bb, ok) => {
+    const h = Math.round(+bb.querySelector('#al-h').value); if (!(h >= 1 && h <= 72)) { toast('1 to 72 hours'); return; } ok.disabled = true;
+    try { await call('ev_venue', { ekey: e.key, startDay: e.startDay, alertOnly: 1, alert: h }); e.alert = h; toast('Saved'); bb.remove(); render(); if (SUB && SUB.key === e.key) openEvent(e.key, true); } catch (er) { toast(er.message); ok.disabled = false; }
+  });
+  b.querySelector('#al-no').onclick = () => b.remove();
+}
+function coPickApp(key) {
+  const e = FEED.events.find((x) => x.key === key); if (!e) return;
+  const have = new Set([...(e.co || []).map((c) => c.n), ...(e.coordinators || [])]), RN = { coordinator: 'Coordinator', projecthead: 'Project Head' };
+  const list = (e.team || []).filter((t) => !have.has(t.n));
+  const b = sheet(`<h3>Add Coordinator</h3><div class="muted" style="margin:-4px 0 10px;font-size:13px">${esc(e.client)}${e.canCo === 'one' ? ' · you can add one' : ''}</div><input id="cp-q" placeholder="Search name" style="width:100%;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;box-sizing:border-box;margin-bottom:6px"><div id="cp-l" style="max-height:52vh;overflow:auto"></div>`);
+  const draw = () => { const q = b.querySelector('#cp-q').value.toLowerCase(); b.querySelector('#cp-l').innerHTML = list.filter((t) => !q || t.n.toLowerCase().includes(q)).map((t) => `<div class="copk"><b>${esc(nice(t.n))}<small>${esc(RN[t.r] || DEPT_L[t.r] || 'Team Member')}</small></b><button data-n="${esc(t.n)}">Add</button></div>`).join('') || '<div class="muted" style="padding:12px 4px">No one to add</div>';
+    b.querySelectorAll('[data-n]').forEach((x) => { x.onclick = async (ev) => { ev.stopPropagation(); x.disabled = true; if (await coSetApp(key, x.dataset.n, false)) b.remove(); else x.disabled = false; }; }); };
+  const q = b.querySelector('#cp-q'); q.oninput = draw; q.onclick = (ev) => ev.stopPropagation(); draw();
+}
+async function coSetApp(key, name, remove) {
+  const e = FEED.events.find((x) => x.key === key); if (!e) return false;
+  if (remove && !(await ask(`Remove ${nice(name)} from this event?`, 'Remove'))) return false;
+  try { await call('ev_coord', { ekey: e.key, startDay: e.startDay, name, remove: remove ? 1 : 0 }); e.co = remove ? (e.co || []).filter((c) => c.n !== name) : [...(e.co || []), { n: name, by: FEED.name, mine: true }]; if (!remove && e.canCo === 'one') e.canCo = 'mine'; toast(remove ? 'Removed' : `${nice(name)} added`); render(); if (SUB && SUB.key === e.key) openEvent(e.key, true); return true; }
+  catch (er) { toast(er.message); return false; }
+}
+venEditApp = function (key) {
+  const e = FEED.events.find((x) => x.key === key); if (!e) return;
+  const times = e.venRole === 'edit';
+  let V = JSON.parse(JSON.stringify(e.venues || [])); if (!V.length) V = [{ n: '', l: [] }];
+  V.forEach((x) => { x.lt = (x.l || []).map((_, i) => ((x.lt || [])[i] || { d: '', t: '' })); });
+  const b = sheet(`<h3>Venue, Date & Time</h3><div class="muted" style="margin:-4px 0 10px;font-size:13px">${esc(e.client)}${e.venRole === 'suggest' ? ' · the Project Head approves your change' : ''}</div><div id="vn-l"></div>
+    <button class="btn ghost" id="vn-more" style="margin:2px 0 10px">+ Add Another Venue</button><div class="fl2"><button class="btn ghost" id="vn-no">Cancel</button><button class="btn" id="vn-ok">${e.venRole === 'suggest' ? 'Send For Approval' : 'Save'}</button></div>`);
+  const flush = () => b.querySelectorAll('[data-al]').forEach((x) => { const t = x.value.trim(); if (t) { const v = V[+x.dataset.al]; for (const y of t.split(',').map((z) => z.trim()).filter(Boolean)) { v.l.push(y); v.lt.push({ d: v.d || '', t: '' }); } x.value = ''; } });
+  const stop = (x) => { x.onclick = (ev) => ev.stopPropagation(); };
+  const draw = () => {
+    b.querySelector('#vn-l').innerHTML = V.map((x, i) => `<div class="vne"><input placeholder="Venue (e.g. Marriott)" value="${esc(x.n)}" data-n="${i}" maxlength="80">
+      ${times ? `<div class="tm2"><input type="date" value="${esc(x.d || '')}" data-vd="${i}" aria-label="Event date"><input type="time" value="${esc(x.t || '')}" data-vt="${i}" aria-label="Start time"></div>` : ''}
+      ${times ? x.l.map((l, j) => `<div class="lr"><b>${esc(l)}</b><input type="date" value="${esc(x.lt[j].d || '')}" data-ld="${i}:${j}"><input type="time" value="${esc(x.lt[j].t || '')}" data-lt="${i}:${j}"><button data-dl="${i}:${j}" aria-label="Remove">×</button></div>`).join('') : `<div class="ls">${x.l.map((l, j) => `<span>${esc(l)}<button data-dl="${i}:${j}" aria-label="Remove">×</button></span>`).join('')}</div>`}
+      <div class="addl"><input placeholder="Location (e.g. Ruby Hall)" data-al="${i}" maxlength="60" enterkeyhint="done"><button data-ab="${i}">Add</button></div>${V.length > 1 ? `<button class="rm" data-rm="${i}">Remove venue</button>` : ''}</div>`).join('');
+    b.querySelectorAll('[data-n]').forEach((x) => { x.oninput = () => { V[+x.dataset.n].n = x.value; }; stop(x); });
+    b.querySelectorAll('[data-vd]').forEach((x) => { x.onchange = () => { V[+x.dataset.vd].d = x.value; }; stop(x); });
+    b.querySelectorAll('[data-vt]').forEach((x) => { x.onchange = () => { V[+x.dataset.vt].t = x.value; }; stop(x); });
+    b.querySelectorAll('[data-ld]').forEach((x) => { x.onchange = () => { const [i, j] = x.dataset.ld.split(':').map(Number); V[i].lt[j].d = x.value; }; stop(x); });
+    b.querySelectorAll('[data-lt]').forEach((x) => { x.onchange = () => { const [i, j] = x.dataset.lt.split(':').map(Number); V[i].lt[j].t = x.value; }; stop(x); });
+    b.querySelectorAll('[data-al]').forEach((x) => { stop(x); x.onkeydown = (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); flush(); draw(); b.querySelector(`[data-al="${x.dataset.al}"]`)?.focus(); } }; });
+    b.querySelectorAll('[data-ab]').forEach((x) => { x.onclick = (ev) => { ev.stopPropagation(); flush(); draw(); }; });
+    b.querySelectorAll('[data-dl]').forEach((x) => { x.onclick = (ev) => { ev.stopPropagation(); const [i, j] = x.dataset.dl.split(':').map(Number); V[i].l.splice(j, 1); V[i].lt.splice(j, 1); draw(); }; });
+    b.querySelectorAll('[data-rm]').forEach((x) => { x.onclick = (ev) => { ev.stopPropagation(); V.splice(+x.dataset.rm, 1); draw(); }; });
+  };
+  draw();
+  b.querySelector('#vn-more').onclick = (ev) => { ev.stopPropagation(); flush(); V.push({ n: '', l: [], lt: [] }); draw(); };
+  b.querySelector('#vn-no').onclick = (ev) => { ev.stopPropagation(); b.remove(); };
+  b.querySelector('#vn-ok').onclick = async (ev) => {
+    ev.stopPropagation(); flush(); const out = V.map((x) => { const o = { n: x.n.trim(), l: x.l, d: x.d || '', t: x.t || '' }; if (x.lt.some((y) => y.d || y.t)) o.lt = x.lt; return o; }).filter((x) => x.n); ev.target.disabled = true;
+    try { const r = await call('ev_venue', { ekey: e.key, startDay: e.startDay, venues: out }); if (r.pending) { e.venPend = { v: out, by: FEED.name, mine: 1 }; toast('Sent to the Project Head'); } else { e.venues = out; e.venPend = null; e.when = appWhen(out); toast('Saved'); } b.remove(); render(); if (SUB && SUB.key === e.key) openEvent(e.key, true); }
+    catch (er) { toast(er.message); ev.target.disabled = false; }
+  };
+};
+function appWhen(v) { let best = null; for (const x of v || []) for (const z of [{ d: x.d, t: x.t, n: x.n, l: '' }, ...(x.l || []).map((ln, i) => { const y = (x.lt || [])[i] || {}; return { d: y.d || x.d, t: y.t || (y.d ? '' : x.t), n: x.n, l: ln }; })]) { if (!z.d) continue; const k = z.d + ' ' + (z.t || '99:99'); if (!best || k < best.k) best = { ...z, k }; } if (best) delete best.k; return best; }
 </script>
 </body>
 </html>
