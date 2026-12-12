@@ -214,6 +214,14 @@ nav.tabs.six button{font-size:10.5px;letter-spacing:-.15px}nav.tabs.six button s
 .flt select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:13.5px;color:#101828}
 .vst{margin-top:8px;padding:8px 10px;border-radius:10px;font-size:12.5px;line-height:1.4}.vst.rw{background:#fef3f2;color:#912018}.vst.p{background:#fffaeb;color:#93370d}
 .phmore .phc{font-size:12px;font-weight:800;color:#475569;background:#f1f5f9;border-radius:8px;padding:3px 8px;margin-right:8px}.phmore .phmx{font-size:12.5px;font-weight:700;color:#64748b}
+.pa{display:flex;flex-direction:column;gap:8px;margin-top:12px}.pa>.btn,.pa .btn{margin:0}
+.pa-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.pa-row .btn{min-height:56px;font-size:12.5px;padding:7px 4px;gap:4px;white-space:nowrap;min-width:0;border-radius:12px;flex-direction:column;line-height:1.15}.pa-row .btn span{overflow:hidden;text-overflow:ellipsis}.pa-row .btn svg{flex:none;width:17px;height:17px}
+.pa .addph{min-height:42px;font-size:13.5px;border-radius:12px}.pa .addph span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn.fin.off{background:#f1f5f9;color:#64748b;box-shadow:none}
+.donetag.warnt{background:#fef3c7;color:#92400e;margin-top:4px}
+@media (max-width:360px){.pa-row .btn{font-size:12px}.evd small{white-space:normal!important;line-height:1.2}}
+.evd small{font-size:9.5px!important;letter-spacing:.2px!important}
 .deptpill{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:20px;background:#eef4ff;color:#3538cd;font-size:11.5px;font-weight:700;white-space:nowrap}
 .segx{display:flex;gap:6px;overflow-x:auto;margin:4px 0 12px;padding-bottom:2px;scrollbar-width:none}.segx::-webkit-scrollbar{display:none}
 .segx button{flex:none;padding:7px 12px;border-radius:20px;background:#fff;border:1px solid var(--line);font-weight:700;font-size:12.5px;color:#475467;white-space:nowrap}
@@ -684,7 +692,7 @@ function render() {
   if (FEED && !tabsFor().some(([k]) => k === tab)) tab = tabsFor()[0][0];
   document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === tab));
   const titles = { today: 'Today', events: 'Live events', updates: 'Updates', me: 'My account', appr: 'Approvals', dash: 'Dashboard', activity: 'Activity', reports: 'Final Reports', mine: 'My Files', stock: 'Inventory', prod: 'Production', inv: 'Inventory' };
-  $('#tt').textContent = titles[tab];
+  $('#tt').textContent = tab === 'events' && evTab === 'past' ? 'Past events' : titles[tab];
   $('#ts').textContent = FEED ? `Updated ${ago(new Date(LS.get('feedAt', Date.now())).toISOString())}` : 'Loading…';
   const ab = $('#ab'); if (ab) { const n = (FEED?.approvals || []).length; ab.textContent = n; ab.classList.toggle('hidden', !n); }
   const rb = $('#rb'); if (rb && FEED) { const n = newFinals(); rb.textContent = n; rb.classList.toggle('hidden', !n); }
@@ -757,16 +765,19 @@ function vEvents() {
   if (evTab === 'past') return seg + (past.length ? past.map(pastCard).join('') : emptyBox('No past events yet. When an event is finished, open it and tap "Close Event".'));
   return seg + (FEED.events.length ? FEED.events.map(evCard).join('') : emptyBox('No live events right now. They appear here when files with your name (or your events) are shared.'));
 }
-const pastCard = (e) => `<div class="card ev past"><div class="h"><div class="av" style="background:#98a2b3">${esc(initials(e.client))}</div>
-  <div style="flex:1;min-width:0"><b>${esc(e.client)}</b><span class="donetag">${I.check} DONE · ${esc(new Date(e.doneAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }))}${e.doneBy ? ' · ' + esc(nice(e.doneBy)) : ''}</span>${e.openAtClose ? `<span class="donetag" style="background:#fef3c7;color:#92400e">CLOSED WITH ${e.openAtClose} PENDING</span>` : ''}</div></div>
+const pastCard = (e) => { // v2.30: one tidy card – details on top, all actions together at the bottom
+  const k = esc(e.key), d = esc(e.startDay), acts = [];
+  if ((e.items || []).length) acts.push(`<button class="btn sm ghost" onclick="openPastFiles('${k}','${d}')">${I.events}<span>Files</span></button>`);
+  if (evPhotos(e).length) acts.push(`<button class="btn sm ghost" onclick="sharePhotos('${k}','${d}')">${I.share}<span>Share</span></button>`);
+  if (e.pdfId) acts.push(`<button class="btn sm ghost" onclick="openPdf('${e.pdfId}','${esc(e.client).replace(/'/g, "\\'")}','${esc(e.doneAt)}')">${I.pdf}<span>Live Report</span></button>`);
+  return `<div class="card ev past"><div class="h"><div class="av" style="background:#98a2b3">${esc(initials(e.client))}</div>
+  <div style="flex:1;min-width:0"><b>${esc(e.client)}</b><span class="donetag">${I.check} DONE · ${esc(new Date(e.doneAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }))}${e.doneBy ? ' · ' + esc(nice(e.doneBy)) : ''}</span>${e.openAtClose ? `<span class="donetag warnt">CLOSED WITH ${e.openAtClose} PENDING</span>` : ''}</div></div>
   ${evDates(e)}
   <div class="st"><div><b>${e.files || 0}</b><span>Files</span></div><div><b>${(e.sqft || 0).toLocaleString('en-IN')}</b><span>Sq ft</span></div><div><b>${e.pending || 0}</b><span>Pending</span></div></div>
-  ${finalBtn(e)}
-  <div class="pact" style="margin-top:8px">${(e.items || []).length ? `<button class="btn sm ghost" onclick="openPastFiles('${esc(e.key)}','${esc(e.startDay)}')">${I.events} Files</button>` : ''}${evPhotos(e).length ? `<button class="btn sm ghost" onclick="sharePhotos('${esc(e.key)}','${esc(e.startDay)}')">${I.share} Share on WhatsApp</button>` : ''}</div>
-  ${(e.open || []).length ? `<button class="btn sm ghost addph" onclick="openPastPhotos('${esc(e.key)}','${esc(e.startDay)}')">${I.cam} Add missing photos · ${e.open.length} file${e.open.length === 1 ? '' : 's'}</button>` : ''}
-  ${e.pdfId ? `<div class="pact"><button class="btn sm ghost" onclick="openPdf('${e.pdfId}','${esc(e.client).replace(/'/g, "\\'")}','${esc(e.doneAt)}')">${I.pdf} Report</button></div>` : ''}</div>`; // v2.23: only the Admin reopens (on the Master)
+  <div class="pa">${finalBtn(e)}${acts.length ? `<div class="pa-row n${acts.length}">${acts.join('')}</div>` : ''}${(e.open || []).length ? `<button class="btn sm ghost addph" onclick="openPastPhotos('${k}','${d}')">${I.cam}<span>Add missing photos · ${e.open.length} file${e.open.length === 1 ? '' : 's'}</span></button>` : ''}</div></div>`; // v2.23: only the Admin reopens (on the Master)
+};
 // v2.4: the Final Report (every file with its print picture and completion photo) opens here, in the app
-const finalBtn = (e) => e.finalId ? `<button class="btn sm fin" onclick="openFinal('${esc(e.key)}','${esc(e.startDay)}')">${I.pdf}<span>Final Report</span></button>` : `<button class="btn sm fin" disabled>${I.clock}<span>Preparing Final Report…</span></button>`;
+const finalBtn = (e) => e.finalId ? `<button class="btn sm fin" onclick="openFinal('${esc(e.key)}','${esc(e.startDay)}')">${I.pdf}<span>Final Report</span></button>` : e.noFinal ? `<button class="btn sm fin off" disabled>${I.pdf}<span>No Final Report</span></button>` : `<button class="btn sm fin" disabled>${I.clock}<span>Preparing Final Report…</span></button>`;
 function openFinal(key, startDay) { const e = (FEED.past || []).find((x) => x.key === key && x.startDay === startDay); if (e?.finalId) openPdf(e.finalId, `${e.client} – Final Report`, e.finalAt || e.doneAt); }
 async function eventDone(key, startDay, undo = false, force = false) { // v2.27: open files -> asked first; closed -> Past at once (also offline)
   const e = FEED.events.find((x) => x.key === key && x.startDay === startDay);
@@ -828,7 +839,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.29</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.30</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -2427,7 +2438,7 @@ setTimeout(() => { invLoadSaved().then(() => { if (tab === 'inv') render(); }); 
   .tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch;margin:0 0 16px}
   .tgrid>.card.ev,.tgrid>.card.frc{display:flex;flex-direction:column;height:100%;box-sizing:border-box}
   .tgrid>.item,.tgrid>.card.nt,.tgrid>.ag,.tgrid>.iv-g,.tgrid>.iv-ev{height:100%;box-sizing:border-box}
-  .tgrid>.card.ev>.ev-done,.tgrid>.card.ev>:last-child{margin-top:auto}
+  .tgrid>.card.ev>.ev-done,.tgrid>.card.ev>.pa{margin-top:auto;padding-top:12px}
   .tgrid>.card.ev .prog{margin-top:12px}
   .tgrid.ti{gap:16px}
   .phs{flex-wrap:wrap;overflow:visible}
