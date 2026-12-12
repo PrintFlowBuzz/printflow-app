@@ -570,7 +570,7 @@ async function refresh(manual = false) {
     }
     if (first) LS.set('read', Date.now());
     if (manual) reRender(); else safeReRender();
-    prefetchThumbs(); prefetchPhotos(); runQueue(); setTimeout(prefetchPdfs, 4000); invSync();
+    prefetchThumbs(); prefetchPhotos(); runQueue(); setTimeout(prefetchPdfs, 4000); invSync(); if (typeof pqSync === 'function') pqSync();
     if (manual) toast('Up to date');
   } catch (e) { if (manual || !FEED) toast(e.message); }
   finally { busy = false; spinTop(false); }
@@ -839,7 +839,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.30</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.31</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -2047,7 +2047,7 @@ async function installApp() { if (!deferredInstall) return; deferredInstall.prom
   }
   try { await loadCfg(); } catch (e) { $('#app').innerHTML = `<div class="login"><h1>Print<span>Flow</span></h1><p>${esc(e.message)}</p></div>`; return; }
   if (!S) return loginView();
-  const h = location.hash.slice(1); if (['today', 'events', 'updates', 'me', 'reports', 'appr', 'dash', 'activity'].includes(h)) tab = h; // render() falls back if this person has no such tab
+  const h = location.hash.slice(1); if (['today', 'events', 'updates', 'me', 'reports', 'appr', 'dash', 'activity', 'inv', 'print'].includes(h)) tab = h; // render() falls back if this person has no such tab
   await loadSavedThumbs().catch(() => {});
   await loadSavedPhotos().catch(() => {});
   QUEUE = await qAll(); overlayQueue();
@@ -2496,6 +2496,158 @@ setTimeout(() => { invLoadSaved().then(() => { if (tab === 'inv') render(); }); 
   new MutationObserver(() => { if (TAB.matches && !raf) raf = requestAnimationFrame(run); }).observe(document.body, { childList: true, subtree: true });
   TAB.addEventListener?.('change', () => { if (TAB.matches) run(); else unwrap(); });
 })();
+/* v2.31: In-house Print Unit – Printing team works the queue (requests go to the Master), Management views it, everyone sees the print status of files */
+(function () { const st = document.createElement('style'); st.textContent = `
+.pq-c{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin:0 0 10px;display:flex;gap:12px;align-items:flex-start}
+.pq-c .th{width:58px;height:58px;border-radius:12px;background:#f1f5f9;flex:none;display:grid;place-items:center;color:#94a3b8;font-size:11px;font-weight:800;overflow:hidden}.pq-c .th img{width:100%;height:100%;object-fit:cover}
+.pq-c .m{flex:1;min-width:0}.pq-c b{display:block;font-size:15px;color:#0f172a}.pq-c small{display:block;color:#64748b;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pq-tags{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}.pq-tag{font-size:11.5px;font-weight:700;border-radius:8px;padding:2px 7px;background:#f1f5f9;color:#334155;white-space:nowrap}.pq-tag.red{background:#fee2e2;color:#991b1b}
+.pqs{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:3px 8px;background:#f1f5f9;color:#475569;white-space:nowrap}
+.pqs.waiting{background:#dbeafe;color:#1e40af}.pqs.onprint{background:#ede9fe;color:#5b21b6}.pqs.printing{background:#fef3c7;color:#92400e}.pqs.done,.pqs.indrive{background:#dcfce7;color:#166534}.pqs.handed{background:#e2e8f0;color:#334155}
+.pq-cp{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.pq-cp span{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:800;background:#f1f5f9;color:#94a3b8}.pq-cp span.d{background:#16a34a;color:#fff}.pq-cp span.r{background:#f59e0b;color:#fff}
+.pq-w{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}.pq-w button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 10px;text-align:left;font:inherit;color:#0f172a}.pq-w button b{display:block;font-size:15px}.pq-w button small{display:block;font-size:11.5px;color:#64748b}.pq-w button.on{border-color:#1d4ed8;background:#eff6ff}.pq-w button[disabled]{opacity:.45}
+.pq-sh select{background:#fff}.pq-w button.best b:after{content:' · least waste';font-size:11px;color:#15803d;font-weight:700}
+.pq-att{background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:10px 12px;margin:0 0 12px}.pq-att b{color:#92400e;font-size:13.5px}.pq-att div{font-size:13px;color:#78350f;padding:4px 0;border-top:1px solid #fde68a}.pq-att div:first-of-type{border-top:0}
+.pq-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 12px}.pq-k div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}.pq-k b{display:block;font-size:20px;color:#0f172a}.pq-k span{font-size:11.5px;color:#64748b;font-weight:700}
+.pq-roll{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-top:1px solid #eef2f7;font-size:14px}.pq-roll:first-child{border-top:0}.pq-roll small{color:#64748b}
+.pq-sel{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}.pq-sel select,.pq-sel input{flex:1;min-width:130px;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;background:#fff}
+.pq-rt{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:0 0 12px}.pq-rt div{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;border-top:1px solid #eef2f7;font-size:13.5px}.pq-rt div:first-child{border-top:0}.pq-rt span{color:#64748b}
+`; document.head.appendChild(st); })();
+I.print = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>';
+let PQD = null, PQS = { seg: 'queue', rp: 'daily', ev: '', day: '', from: '', to: '', month: '' }, PQST = {}, pqBusy = false, PQREQ = [];
+const pqOk = () => FEED && FEED.pqOn && (FEED.pqTeam || FEED.role === 'ceo' || FEED.role === 'director');
+const pqN = (n, d = 0) => Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: d });
+const pqDay = (d) => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : '';
+const pqSoon = (d) => { if (!d) return false; const t = new Date(); t.setHours(0, 0, 0, 0); return (new Date(d + 'T00:00:00') - t) / 864e5 <= 1; };
+{ const _t = tabsFor; tabsFor = function () { const t = _t(); if (pqOk() && FEED.pqTeam && !t.some(([k]) => k === 'print')) t.splice(0, 0, ['print', 'Print']); return t; }; } // the Printing team: own tab; Management: Print inside the Dashboard
+{ const _ds = dashSeg; dashSeg = function () { const h = _ds(); if (!pqOk() || FEED.pqTeam) return h; return h.replace(/<\/div>$/, `<button class="${DASHSEG === 'print' ? 'on' : ''}" onclick="DASHSEG='print';render()">Print</button></div>`); }; }
+{ const _vd = vDash; vDash = function () { if (DASHSEG === 'print' && pqOk() && !FEED.pqTeam) return dashSeg() + vPrint(); return _vd(); }; }
+async function pqSync(force) {
+  if (pqBusy || !FEED) return; pqBusy = true;
+  try {
+    if (FEED.pqOn) { const s = await call('pq_st').catch(() => null); if (s?.st) { PQST = s.st; document.querySelectorAll('.card.item[data-id]').forEach(pqChip); } }
+    if (!pqOk()) return;
+    if (!PQD) { try { const c = await caches.open('pf-pq'), r = await c.match('/pq/data'); if (r) PQD = await r.json(); } catch { /* */ } }
+    const r = await call('pq', { at: force ? 0 : PQD?._at || 0 });
+    PQREQ = r.reqs || [];
+    if (r.data) { PQD = { ...JSON.parse(r.data), _at: r.at }; try { await (await caches.open('pf-pq')).put('/pq/data', new Response(JSON.stringify(PQD), { headers: { 'content-type': 'application/json' } })); } catch { /* */ } }
+    if (tab === 'print' && !document.querySelector('.sheet-bg')) { const y = scrollY; render(); scrollTo({ top: y }); }
+  } catch (e) { if (force) toast(e.message); } finally { pqBusy = false; }
+}
+function pqChip(card) { const id = card.dataset.id, x = PQST[id]; if (!x || card.querySelector('.pqs')) return; const tg = card.querySelector('.tags'); if (tg) tg.insertAdjacentHTML('beforeend', `<span class="pqs ${esc(x.s)}">${esc(x.l)}</span>`); }
+new MutationObserver(() => { if (Object.keys(PQST).length) document.querySelectorAll('.card.item[data-id]').forEach(pqChip); }).observe(document.body, { childList: true, subtree: true });
+setInterval(() => { if (FEED && !document.hidden) pqSync(); }, 60000);
+setTimeout(() => pqSync(), 4000);
+const pqThumb = (f) => THUMB[f.rec] ? `<img src="${THUMB[f.rec]}" alt="">` : esc(f.ext || 'FILE');
+const pqPend = (f) => PQREQ.filter((r) => r.status === 'new' && r.args?.id === f.id).length;
+const pqCard = (f) => `<div class="pq-c" onclick="pqOpen('${esc(f.id)}')"><div class="th">${pqThumb(f)}</div><div class="m"><b>${esc(f.no)} · ${esc(f.product || f.name)}</b><small>${esc(f.client || '')}${f.eventDate ? ' · event ' + pqDay(f.eventDate) : ''}</small>
+  <div class="pq-tags">${f.w && f.h ? `<span class="pq-tag">${pqN(f.w, 1)} × ${pqN(f.h, 1)} in</span>` : '<span class="pq-tag red">Check size</span>'}<span class="pq-tag">${esc(f.media || 'Check media')}</span><span class="pq-tag">${f.done}/${f.need}</span>${pqSoon(f.eventDate) && ['waiting', 'onprint', 'printing'].includes(f.status) ? '<span class="pq-tag red">Event soon</span>' : ''}</div>
+  <div style="margin-top:6px"><span class="pqs ${esc(f.status)}">${esc(f.label)}</span>${pqPend(f) ? ' <span class="pq-tag">Sending…</span>' : ''}</div></div></div>`;
+function vPrint() {
+  if (!PQD) { pqSync(true); return `<div class="iv-empty">${FEED.pqOn ? 'Getting the print queue…' : 'The Print Unit is not set up yet.'}</div>`; }
+  const segs = [['queue', 'Queue'], ['done', 'Done'], ['stock', 'Stock'], ['reports', 'Reports']];
+  const seg = `<div class="seg2">${segs.map(([k, l]) => `<button class="${PQS.seg === k ? 'on' : ''}" onclick="PQS.seg='${k}';render()">${l}</button>`).join('')}</div>`;
+  if (PQS.seg === 'stock') return seg + pqStock();
+  if (PQS.seg === 'reports') return seg + pqReports();
+  const open = PQD.files.filter((f) => ['waiting', 'onprint', 'printing'].includes(f.status)), today = new Date().toISOString().slice(0, 10);
+  const att = (PQD.attention || []).slice(0, 6);
+  if (PQS.seg === 'done') { const L = PQD.files.filter((f) => ['done', 'indrive', 'handed'].includes(f.status)).sort((a, b) => String(b.upd).localeCompare(String(a.upd))); return seg + (L.length ? L.map(pqCard).join('') : '<div class="iv-empty">Nothing done yet.</div>'); }
+  open.sort((a, b) => (a.eventDate || '9999').localeCompare(b.eventDate || '9999') || String(a.at).localeCompare(String(b.at)));
+  const cps = PQD.files.reduce((a, f) => a + f.copies.filter((c) => c.at.slice(0, 10) === today).length, 0);
+  return `${seg}<div class="pq-k"><div><b>${open.length}</b><span>To Print</span></div><div><b>${open.filter((f) => f.status !== 'waiting').length}</b><span>Printing</span></div><div><b>${cps}</b><span>Copies Today</span></div></div>
+    ${att.length ? `<div class="pq-att"><b>Things Need Attention</b>${att.map((a) => `<div>${esc(a.text)}</div>`).join('')}</div>` : ''}
+    ${open.length ? open.map(pqCard).join('') : '<div class="iv-empty">No files waiting.</div>'}`;
+}
+function pqStock() {
+  return (PQD.media || []).map((m) => `<div class="iv-g"><div class="iv-gh"><i style="width:12px;height:12px;border-radius:4px;background:${esc(m.colour || '#ddd')};border:1px solid #cbd5e1;display:inline-block"></i>${esc(m.name)}<small>${m.widths.reduce((a, w) => a + w.rolls, 0)} rolls</small></div><div class="iv-gl">${m.widths.map((w) => `<div class="pq-roll"><div><b>${w.ft} ft</b> <small>${w.printIn} in printable</small></div><div style="text-align:right"><b style="${w.rolls < (w.min || 0) ? 'color:#b45309' : ''}">${w.rolls} roll${w.rolls === 1 ? '' : 's'}</b><br><small>open ${pqN(w.openFt, 1)} ft</small></div></div>`).join('') || '<div class="pq-roll"><small>No widths</small></div>'}</div></div>`).join('') || '<div class="iv-empty">No media yet.</div>';
+}
+function pqOpen(id) {
+  const f = PQD.files.find((x) => x.id === id); if (!f) return;
+  const team = FEED.pqTeam, live = team && !['handed', 'cancelled'].includes(f.status);
+  let w = f.width || f.best || '';
+  const cps = Array.from({ length: f.need }, (_, i) => { const c = f.copies[i]; return `<span class="${c ? (c.reprint ? 'r' : 'd') : ''}">${i + 1}</span>`; }).join('');
+  const kv = (l, v) => v ? `<div class="kv"><div><span>${l}</span><b>${esc(String(v))}</b></div></div>` : '';
+  const b = sheet(`<h3>${esc(f.no)} · ${esc(f.product || f.name)}</h3><div class="muted" style="margin:-4px 0 10px;font-size:13px">${esc(f.client || '')}${f.eventDate ? ' · event ' + pqDay(f.eventDate) : ''}</div>
+    <div class="iv-big" style="aspect-ratio:auto;min-height:120px">${THUMB[f.rec] ? `<img src="${THUMB[f.rec]}" alt="">` : I.print}</div>
+    <div><span class="pqs ${esc(f.status)}">${esc(f.label)}</span></div>
+    ${kv('Size', f.w && f.h ? `${pqN(f.w, 1)} × ${pqN(f.h, 1)} in` : '')}${kv('Media', f.media)}${kv('Quantity', f.need > f.qty ? `${f.qty} + ${f.need - f.qty} reprint` : f.qty)}${kv('Venue', f.venue)}${kv('Project Head', f.ph)}
+    ${(f.ch || []).map((c) => `<div class="iv-o"><b>Changed at print: ${esc(c.from || '–')} → ${esc(c.to)}</b><small>${esc(c.reason)}${c.note ? ' – ' + esc(c.note) : ''} · ${esc(c.byName || '')}</small></div>`).join('')}
+    <div style="font-weight:800;margin:12px 0 2px">Copies ${f.done} of ${f.need}</div><div class="pq-cp">${cps}</div>
+    ${live && f.done < f.need ? `<div style="font-weight:800;margin:10px 0 2px">Roll Width</div><div class="pq-w">${(f.opts || []).map((o) => `<button class="${o.item === w ? 'on' : ''} ${o.item === f.best ? 'best' : ''}" ${o.ok ? '' : 'disabled'} data-w="${o.item}"><b>${o.ft} ft</b><small>${o.printIn} in · ${o.lenFt != null ? pqN(o.lenFt, 2) + ' ft/copy' : 'does not fit'}</small><small>${o.noRoll ? 'No roll left' : o.waste != null ? 'waste ' + pqN(o.waste, 1) + ' sq ft' : ''}</small></button>`).join('') || '<div class="muted">No roll widths</div>'}</div>
+      ${(PQD.machines || []).length ? `<select id="pq-mc" style="background:#fff;width:100%;height:42px;border:1px solid var(--line);border-radius:10px;margin:4px 0 8px;padding:0 10px;font:inherit"><option value="">Machine</option>${PQD.machines.map((m) => `<option ${f.machine === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>` : ''}
+      <div class="fl2" style="margin-top:8px">${f.status === 'waiting' ? '<button class="btn" data-a="on">Put On Print</button>' : '<button class="btn" data-a="tick">Copy Done</button>'}${f.need - f.done > 1 && f.status !== 'waiting' ? `<button class="btn ghost" data-a="all">All ${f.need - f.done} Done</button>` : ''}</div>` : ''}
+    ${live && f.done ? `<div class="fl2" style="margin-top:8px"><button class="btn ghost" data-a="undo">Undo Last</button>${f.status === 'done' ? '<button class="btn" data-a="up">Upload To Drive</button>' : ''}</div>` : ''}
+    ${live ? `<div class="fl2" style="margin-top:8px"><button class="btn ghost" data-a="media">Change Media</button><button class="btn ghost" data-a="rp">Reprint</button></div>` : !team && FEED.pqOn ? '' : ''}
+    ${f.drive ? `<a class="btn ghost" style="margin-top:8px;display:flex;justify-content:center" href="${esc(f.drive)}" target="_blank" rel="noopener">Open In Drive</a>` : ''}
+    <div style="font-weight:800;margin:14px 0 4px">History</div>${[...(f.hist || [])].reverse().map((h) => `<div class="iv-o" style="border-color:var(--line);background:#fff"><b>${esc(h.act)}</b><small style="color:#64748b">${esc(h.name || '')} · ${tm(h.at)}${h.note ? ' · ' + esc(h.note) : ''}</small></div>`).join('')}
+    <button class="btn ghost" style="margin-top:12px" onclick="$('.sheet-bg')?.remove()">Close</button>`);
+  b.querySelectorAll('.pq-w button').forEach((x) => { x.onclick = (e) => { e.stopPropagation(); w = x.dataset.w; b.querySelectorAll('.pq-w button').forEach((y) => y.classList.toggle('on', y === x)); }; });
+  const mc = () => b.querySelector('#pq-mc')?.value || '';
+  b.querySelectorAll('[data-a]').forEach((x) => { x.onclick = async (e) => {
+    e.stopPropagation(); const a = x.dataset.a;
+    if (a === 'on') { if (!w) return toast('Choose the roll width'); return pqSend(f, 'putOnPrint', { id, width: w, machine: mc() }, 'Put on print', () => { f.status = 'onprint'; f.label = 'On Print'; f.width = w; }); }
+    if (a === 'tick') return pqSend(f, 'tick', { id, width: w, machine: mc() }, `Copy ${f.done + 1} done`, () => { f.done++; f.copies.push({ at: new Date().toISOString() }); f.status = f.done >= f.need ? 'done' : 'printing'; f.label = f.done >= f.need ? 'Done' : `Printing (Done ${f.done} of ${f.need})`; });
+    if (a === 'all') { if (!(await ask(`Mark all ${f.need - f.done} copies done?`, 'Yes'))) return; return pqSend(f, 'tick', { id, width: w, machine: mc(), all: true }, 'All copies done', () => { f.done = f.need; f.status = 'done'; f.label = 'Done'; }); }
+    if (a === 'undo') { if (!(await ask('Undo the last copy?', 'Undo'))) return; return pqSend(f, 'undo', { id }, 'Undo', () => { f.done = Math.max(0, f.done - 1); f.copies.pop(); f.status = f.done ? 'printing' : 'onprint'; f.label = f.done ? `Printing (Done ${f.done} of ${f.need})` : 'On Print'; }); }
+    if (a === 'up') return pqSend(f, 'upload', { id }, 'Upload to Drive');
+    if (a === 'media') return pqMedia(f);
+    if (a === 'rp') return pqReprint(f);
+  }; });
+}
+async function pqSend(f, fn, args, label, local) {
+  try {
+    await call('pq_do', { fn, args, cid: Math.random().toString(36).slice(2) + Date.now().toString(36), label: `${f.no} · ${label}` });
+    local?.(); PQREQ.push({ status: 'new', args: { id: f.id } }); $('.sheet-bg')?.remove(); render(); toast(`${label} – sent`);
+    setTimeout(() => pqSync(), 70000);
+  } catch (e) { toast(e.message); }
+}
+function pqMedia(f) {
+  const b = sheet(`<h3>Change Media – ${esc(f.no)}</h3><label class="fl">New media<select id="cm-m" style="width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit">${PQD.media.filter((m) => m.id !== f.mediaId).map((m) => `<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select></label>
+    <label class="fl" style="margin-top:8px;display:block">Why<select id="cm-r" style="width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit">${(PQD.reasons || []).map((r) => `<option>${esc(r)}</option>`).join('')}</select></label>
+    <textarea id="cm-n" placeholder="Note" style="width:100%;margin-top:8px;min-height:70px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;box-sizing:border-box"></textarea>
+    <div class="fl2" style="margin-top:12px"><button class="btn ghost" onclick="$('.sheet-bg')?.remove()">Cancel</button><button class="btn" id="cm-ok">Change</button></div>`);
+  b.querySelector('#cm-ok').onclick = (e) => { e.stopPropagation(); const m = PQD.media.find((x) => x.id === b.querySelector('#cm-m').value); pqSend(f, 'changeMedia', { id: f.id, media: m.id, reason: b.querySelector('#cm-r').value, note: b.querySelector('#cm-n').value }, 'Media changed', () => { f.media = m.name; f.mediaId = m.id; }); };
+}
+function pqReprint(f) {
+  const b = sheet(`<h3>Reprint – ${esc(f.no)}</h3><input id="rp-n" type="number" min="1" value="1" style="width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;box-sizing:border-box">
+    <select id="rp-r" style="width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;margin-top:8px">${['Print fault', 'Damaged in handling', 'Damaged at site', 'Client change'].map((r) => `<option>${r}</option>`).join('')}</select>
+    <textarea id="rp-o" placeholder="Note" style="width:100%;margin-top:8px;min-height:70px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;box-sizing:border-box"></textarea>
+    <div class="fl2" style="margin-top:12px"><button class="btn ghost" onclick="$('.sheet-bg')?.remove()">Cancel</button><button class="btn" id="rp-ok">Send For Approval</button></div>`);
+  b.querySelector('#rp-ok').onclick = (e) => { e.stopPropagation(); pqSend(f, 'addReprint', { id: f.id, n: b.querySelector('#rp-n').value, reason: b.querySelector('#rp-r').value, note: b.querySelector('#rp-o').value }, 'Reprint asked'); };
+}
+/* five reports, worked out on the phone from the published copies (no money in the app) */
+function pqRep() {
+  const k = PQS.rp, today = new Date().toISOString().slice(0, 10), d0 = (iso) => { const t = new Date(iso); return new Date(t.getTime() - t.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+  let from = '', to = '', title = { event: 'Event Wise', date: 'Date Wise', daily: 'Daily', custom: 'Custom', monthly: 'Monthly' }[k] + ' Print Report', sub = '';
+  if (k === 'daily') { from = to = PQS.day || today; sub = dmy(from); }
+  if (k === 'date' || k === 'custom') { from = PQS.from || today.slice(0, 8) + '01'; to = PQS.to || today; sub = `${dmy(from)} to ${dmy(to)}`; }
+  if (k === 'monthly') { const m = PQS.month || today.slice(0, 7); from = m + '-01'; to = m + '-31'; sub = new Date(m + '-01T00:00:00').toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }); }
+  if (k === 'event') sub = PQS.ev || 'Choose an event';
+  const rows = [], t = { files: 0, copies: 0, sqft: 0, len: 0, waste: 0, ink: 0 };
+  for (const f of PQD.files) {
+    if (k === 'event' && f.client !== PQS.ev) continue;
+    const cs = f.copies.filter((c) => k === 'event' || (d0(c.at) >= from && d0(c.at) <= to)); if (!cs.length) continue;
+    const r = { no: f.no, event: f.client, product: f.product, media: f.media, copies: cs.length, sqft: cs.reduce((a, c) => a + (c.sqft || 0), 0), len: cs.reduce((a, c) => a + (c.lenFt || 0), 0), waste: cs.reduce((a, c) => a + (c.wasteSqft || 0), 0), ink: cs.reduce((a, c) => a + (c.inkMl || 0), 0), status: f.label };
+    rows.push(r); t.files++; t.copies += r.copies; t.sqft += r.sqft; t.len += r.len; t.waste += r.waste; t.ink += r.ink;
+  }
+  return { title, sub, rows, t, wastePct: t.sqft + t.waste ? Math.round((t.waste / (t.sqft + t.waste)) * 100) : 0 };
+}
+function pqReports() {
+  const today = new Date().toISOString().slice(0, 10), k = PQS.rp, evs = [...new Set(PQD.files.map((f) => f.client).filter(Boolean))].sort();
+  const prm = k === 'event' ? `<select onchange="PQS.ev=this.value;render()"><option value="">Choose event</option>${evs.map((e) => `<option ${PQS.ev === e ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select>`
+    : k === 'daily' ? `<input type="date" value="${esc(PQS.day || today)}" onchange="PQS.day=this.value;render()">` : k === 'monthly' ? `<input type="month" value="${esc(PQS.month || today.slice(0, 7))}" onchange="PQS.month=this.value;render()">`
+    : `<input type="date" value="${esc(PQS.from || today.slice(0, 8) + '01')}" onchange="PQS.from=this.value;render()"><input type="date" value="${esc(PQS.to || today)}" onchange="PQS.to=this.value;render()">`;
+  const r = pqRep();
+  return `<div class="pq-sel"><select onchange="PQS.rp=this.value;render()">${[['event', 'Event Wise'], ['date', 'Date Wise'], ['daily', 'Daily'], ['custom', 'Custom'], ['monthly', 'Monthly']].map(([v, l]) => `<option value="${v}" ${k === v ? 'selected' : ''}>${l}</option>`).join('')}</select>${prm}</div>
+    <div class="pq-k"><div><b>${r.t.copies}</b><span>Copies</span></div><div><b>${pqN(r.t.sqft, 1)}</b><span>Sq Ft</span></div><div><b>${r.wastePct}%</b><span>Waste</span></div></div>
+    <div class="pq-rt">${r.rows.map((x) => `<div><b style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.no)} · ${esc(x.product)}</b><span>${x.copies} · ${pqN(x.sqft, 1)} sq ft</span></div>`).join('') || '<div><span>Nothing printed in this period.</span></div>'}</div>
+    <div class="fl2"><button class="btn" onclick="pqPdf()">Share PDF</button><button class="btn ghost" onclick="pqCopy()">Copy Summary</button></div>`;
+}
+function pqText(r) { return [`*${r.title}*`, r.sub, '', `Files: ${r.t.files} · Copies: ${r.t.copies}`, `Printed: ${pqN(r.t.sqft, 1)} sq ft · Roll used: ${pqN(r.t.len, 1)} ft`, `Waste: ${pqN(r.t.waste, 1)} sq ft (${r.wastePct}%)`, `Ink: ${pqN(r.t.ink)} ml`].join('\n'); }
+function pqCopy() { const r = pqRep(); navigator.clipboard?.writeText(pqText(r).replace(/\*/g, '')).then(() => toast('Summary copied'), () => toast('Could not copy')); }
+function pqPdf() { const r = pqRep(); sendPdf(tablePdf({ title: r.title.toUpperCase(), head: r.sub, sub: `${r.t.files} files · ${r.t.copies} copies · ${pqN(r.t.sqft, 1)} sq ft · waste ${r.wastePct}%`, cols: [['File / Product', 0.46], ['Media', 0.2], ['Copies', 0.1, 'r'], ['Sq ft', 0.12, 'r'], ['Roll ft', 0.12, 'r']], rows: [...r.rows.map((x) => ({ cells: [`${x.no} · ${x.product}`, x.media || '', String(x.copies), pqN(x.sqft, 1), pqN(x.len, 1)] })), { bold: true, total: 1, cells: ['Total', '', String(r.t.copies), pqN(r.t.sqft, 1), pqN(r.t.len, 1)] }] }), `${r.title} - ${r.sub}`); }
+{ const _r = render; render = function () { if (tab === 'print' && FEED && !pqOk()) tab = tabsFor()[0][0]; if (tab === 'print' && FEED && $('#main')) { if (FEED && SHELL_ROLE !== null && (SHELL_ROLE !== (FEED.role || 'coordinator') || SHELL_TABS !== tabsFor().length)) return _r(); document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === tab)); $('#tt').textContent = 'Print Unit'; $('#main').innerHTML = `<div class="view">${syncBar()}${vPrint()}</div>`; return; } _r(); }; }
+
 </script>
 </body>
 </html>
