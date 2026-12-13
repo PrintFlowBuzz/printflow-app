@@ -839,7 +839,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.36</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.37</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -2048,7 +2048,7 @@ async function installApp() { if (!deferredInstall) return; deferredInstall.prom
   }
   try { await loadCfg(); } catch (e) { $('#app').innerHTML = `<div class="login"><h1>Print<span>Flow</span></h1><p>${esc(e.message)}</p></div>`; return; }
   if (!S) return loginView();
-  const h = location.hash.slice(1); if (['today', 'events', 'updates', 'me', 'reports', 'appr', 'dash', 'activity', 'inv', 'print'].includes(h)) tab = h; // render() falls back if this person has no such tab
+  const h = location.hash.slice(1); if (['today', 'events', 'updates', 'me', 'reports', 'appr', 'dash', 'activity', 'inv', 'print', 'ers'].includes(h)) tab = h; // render() falls back if this person has no such tab
   await loadSavedThumbs().catch(() => {});
   await loadSavedPhotos().catch(() => {});
   QUEUE = await qAll(); overlayQueue();
@@ -3004,6 +3004,222 @@ venEditApp = function (key) {
   };
 };
 function appWhen(v) { let best = null; for (const x of v || []) for (const z of [{ d: x.d, t: x.t, n: x.n, l: '' }, ...(x.l || []).map((ln, i) => { const y = (x.lt || [])[i] || {}; return { d: y.d || x.d, t: y.t || (y.d ? '' : x.t), n: x.n, l: ln }; })]) { if (!z.d) continue; const k = z.d + ' ' + (z.t || '99:99'); if (!best || k < best.k) best = { ...z, k }; } if (best) delete best.k; return best; }
+
+/* v2.37: Event Sheets – Sales makes the Event Requirement Sheet and the Proforma Invoice, Finance keeps the records and makes the Tax Invoice,
+   every department sees only its own lines (no rates). PDF and Excel in the company format: download or share. */
+(function () { const st = document.createElement('style'); st.textContent = `
+.er-c{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}.er-c b{color:#0f172a}.er-c small{display:block;color:#64748b;font-size:12.5px;margin-top:2px}
+.er-row{display:flex;gap:8px;align-items:center}.er-row .sp{flex:1}
+.er-p{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:3px 8px;background:#f1f5f9;color:#475569;white-space:nowrap;margin:4px 4px 0 0}.er-p.ok{background:#dcfce7;color:#166534}.er-p.w{background:#fef3c7;color:#92400e}.er-p.b{background:#fee2e2;color:#991b1b}.er-p.bl{background:#dbeafe;color:#1e40af}
+.er-sec{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}.er-sh{display:flex;gap:8px;align-items:center;padding:10px 12px;background:#dbe7f8}.er-sh .l{width:24px;height:24px;border-radius:7px;background:#1d4ed8;color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}.er-sh b{flex:1;min-width:0}.er-sh small{color:#475569;font-size:12px}
+.er-ln{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-top:1px solid #eef2f7;font-size:14px}.er-ln:first-of-type{border-top:0}.er-ln .m{flex:1;min-width:0}.er-ln .m small{display:block;color:#64748b;font-size:12px;margin-top:2px}.er-ln .a{text-align:right;font-weight:700;white-space:nowrap}.er-ln.chg{background:#fffbeb}
+.er-tot{display:flex;justify-content:space-between;padding:9px 12px;background:#f8fafc;font-weight:800;font-size:14px}
+.er-g{display:grid;grid-template-columns:1fr auto;gap:5px 12px;font-size:14px}.er-g b{text-align:right}.er-g .big{font-size:16px;color:#0f172a}
+.er-al{background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:10px 12px;margin:0 0 10px;font-size:13px;color:#78350f}.er-al b{color:#92400e}
+.er-f{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.er-f .btn{margin:0;min-height:42px;font-size:14px}
+.er-pd{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:8px 12px;font-size:13px;color:#1e40af;margin:0 0 10px}
+`; document.head.appendChild(st); })();
+I.ers = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>';
+let ERD = null, ERQ = [], ERX = { sel: null, tab: 'sheet', draft: null, busy: false };
+const erOk = () => FEED && FEED.ersOn && FEED.ersMode;
+const erN = (x) => (x === '' || x == null || isNaN(+x) ? 0 : +x);
+const erInr = (x) => erN(x).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const erDmy = (d) => (d ? String(d).slice(0, 10).split('-').reverse().join('/') : '');
+const erSq = (l) => (l.unit === 'sqft' ? Math.round(erN(l.w) * erN(l.h) * erN(l.qty) * 100) / 100 : 0);
+const erAmt = (l) => (l.unit === 'sqft' ? erSq(l) * erN(l.rate) : l.unit === 'lump' ? erN(l.rate) * Math.max(1, erN(l.days) || 1) : l.unit === 'rft' ? erN(l.w) * erN(l.qty) * erN(l.rate) : erN(l.qty) * erN(l.rate) * (l.unit === 'day' ? Math.max(1, erN(l.days) || 1) : 1));
+const erPk = (s) => s.pkg !== '' && s.pkg != null;
+const erSecT = (s) => (erPk(s) ? erN(s.pkg) : s.lines.reduce((a, l) => a + erAmt(l), 0));
+const erM = () => ERD?.meta || { units: {}, frames: [], depts: [], states: [], myState: '08', gst: 18 };
+function erTot(sh) { const M = erM(), g = sh.secs.reduce((a, s) => a + erSecT(s), 0) - erN(sh.disc), r = erN(M.gst) / 100, inter = (sh.client?.code || M.myState) !== M.myState, tx = Math.round(g * r * 100) / 100; return { gross: g, inter, igst: inter ? tx : 0, cgst: inter ? 0 : tx / 2, sgst: inter ? 0 : tx / 2, net: Math.round(g + tx), rate: erN(M.gst) }; }
+const erDL = (k) => (erM().labels || {})[k] || (FEED?.deptL || {})[k] || k;
+const erDeptsOf = (s, l) => { const d = new Set([s.dept]); if (s.dept === 'creative') d.add('printing'); if (l.fr) d.add('fabrication'); return [...d]; };
+const erId = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const erSize = (l) => (l.w && l.h ? `${l.w} × ${l.h} ft` : l.w ? `${l.w} ft` : '');
+{ const _t = tabsFor; tabsFor = function () { const t = _t(); if (erOk() && !t.some(([k]) => k === 'ers')) t.splice(1, 0, ['ers', 'Sheets']); return t; }; }
+{ const _r = render; render = function () {
+  if (tab === 'ers' && FEED && !erOk()) tab = tabsFor()[0][0];
+  if (tab === 'ers' && FEED && $('#main')) { if (SHELL_ROLE !== null && (SHELL_ROLE !== (FEED.role || 'coordinator') || SHELL_TABS !== tabsFor().length)) return _r();
+    document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === tab)); $('#tt').textContent = FEED.ersMode === 'finance' ? 'Invoices & Payments' : 'Event Sheets'; $('#main').innerHTML = `<div class="view">${syncBar()}${vErs()}</div>`; erBadge(); return; }
+  _r(); erBadge(); }; }
+function erBadge() { const b = document.querySelector('nav.tabs button[data-t="ers"]'); if (!b || !ERD) return; let i = b.querySelector('.dotb'); if (!i) { b.insertAdjacentHTML('beforeend', '<i class="dotb hidden"></i>'); i = b.querySelector('.dotb'); } const n = erUnseen().length; i.textContent = n || ''; i.classList.toggle('hidden', !n); }
+const erSeen = () => LS.get('ersSeen', {});
+const erUnseen = () => (FEED?.ersMode === 'dept' ? (ERD?.sheets || []).filter((s) => (erSeen()[s.id] ?? -1) < s.rev) : []);
+async function erSync(force) {
+  if (ERX.busy || !erOk()) return; ERX.busy = true;
+  try {
+    if (!ERD) { try { const c = await caches.open('pf-ers'), r = await c.match('/ers/data'); if (r) ERD = await r.json(); } catch { /* */ } }
+    const r = await call('ers', { at: force ? 0 : ERD?._at || 0 }); ERQ = r.reqs || [];
+    if (r.off) { ERD = { sheets: [], meta: erM(), off: true }; }
+    else if (r.data) { ERD = { ...JSON.parse(r.data), _at: r.at }; try { await (await caches.open('pf-ers')).put('/ers/data', new Response(JSON.stringify(ERD), { headers: { 'content-type': 'application/json' } })); } catch { /* */ } }
+    erBadge();
+    if (!document.querySelector('.sheet-bg')) { if (tab === 'ers') { const y = scrollY; render(); scrollTo({ top: y }); } erAlert(); }
+  } catch (e) { if (force) toast(e.message); } finally { ERX.busy = false; }
+}
+setInterval(() => { if (FEED && !document.hidden) erSync(); }, 45000);
+setTimeout(() => erSync(), 5000);
+/* a department: a message box when Sales changed its lines (stays until OK) */
+function erAlert() {
+  const L = erUnseen(); if (!L.length || document.querySelector('.sheet-bg')) return;
+  const s = L[0], first = (erSeen()[s.id] ?? -1) < 0 && s.rev === 0;
+  const b = sheet(`<h3>${first ? 'New Event Sheet' : 'Event Sheet Changed'}</h3><div class="er-al"><b>${esc(s.ev.name)} · ${esc(s.client.name)}</b><br>${first ? `${s.secs.reduce((c, x) => c + x.lines.length, 0)} line(s) for ${esc(s.deptName)}${s.ev.setup ? ' · setup ' + erDmy(s.ev.setup) : ''}` : `Rev ${s.rev}:<br>${s.lastCh.map((x) => `${esc(x.p)} – ${esc(x.txt)}`).join('<br>') || 'Changes for your department'}`}</div>
+    <div class="wk-btns"><button class="btn ghost" id="er-ok">OK</button><button class="btn" id="er-op">Open</button></div>`);
+  b.onclick = null;
+  const seen = () => { const m = erSeen(); m[s.id] = s.rev; LS.set('ersSeen', m); erBadge(); };
+  b.querySelector('#er-ok').onclick = () => { seen(); b.remove(); setTimeout(erAlert, 300); };
+  b.querySelector('#er-op').onclick = () => { seen(); b.remove(); ERX.sel = s.id; go('ers'); };
+}
+const erPend = () => ERQ.filter((r) => r.status === 'new');
+const erFail = () => ERQ.filter((r) => r.status === 'failed' && Date.parse(r.doneAt || r.at) > Date.now() - 3600e3);
+function vErs() {
+  if (!ERD) { erSync(true); return '<div class="iv-empty">Getting the event sheets…</div>'; }
+  if (ERD.off) return '<div class="iv-empty">Event Sheets are not ready yet – the Master PC publishes them.</div>';
+  const pd = erPend(), fl = erFail();
+  const top = `${pd.length ? `<div class="er-pd">Sending to PrintFlow: ${pd.map((r) => esc(r.label || r.fn)).join(', ')}</div>` : ''}${fl.map((r) => `<div class="er-al"><b>Not done:</b> ${esc(r.label || r.fn)} – ${esc(r.res || '')}</div>`).join('')}`;
+  if (FEED.ersMode === 'dept') return top + (ERX.sel ? erDeptOne() : erDeptList());
+  if (ERX.draft) return top + erEditor();
+  return top + (ERX.sel ? erOne() : erList());
+}
+// ---------------------------------------------------------------- Sales / Finance
+function erList() {
+  const L = ERD.sheets || [], sales = FEED.ersMode === 'sales';
+  return `${sales ? '<button class="btn" style="margin-bottom:12px" onclick="erNew()">+ New Event Sheet</button>' : ''}${L.length ? L.map((s) => { const ex = (s.extras || []).filter((x) => x.st === 'wait').length, paid = (s.pays || []).reduce((a, p) => a + p.amt, 0), base = ((s.docs || []).filter((d) => d.kind === 'TI').slice(-1)[0] || (s.docs || []).filter((d) => d.kind === 'PI').slice(-1)[0] || {}).total || 0;
+    return `<div class="er-c" onclick="ERX.sel='${esc(s.id)}';ERX.tab='${sales ? 'sheet' : 'rec'}';render()"><div class="er-row"><b>${esc(s.ev.name)}</b><span class="sp"></span><b>₹ ${erInr(s.totals.net)}</b></div><small>${esc(s.no)} · ${esc(s.client.name)}${s.ev.from ? ' · ' + erDmy(s.ev.from) : ''}</small>
+      <div>${s.rev >= 0 ? `<span class="er-p ok">Rev ${s.rev}</span>` : '<span class="er-p w">Not shared</span>'}${s.pending && s.rev >= 0 ? `<span class="er-p w">${s.pending} not shared</span>` : ''}${ex ? `<span class="er-p b">${ex} extra</span>` : ''}${(s.docs || []).map((d) => `<span class="er-p bl">${d.kind} ${esc(d.no)}</span>`).join('')}${!sales && base ? `<span class="er-p ${base - paid > 0 ? 'b' : 'ok'}">Due ₹ ${erInr(Math.max(0, base - paid))}</span>` : ''}</div></div>`; }).join('') : '<div class="iv-empty">No event sheet yet.</div>'}`;
+}
+const erSheet = () => (ERD.sheets || []).find((x) => x.id === ERX.sel);
+function erOne() {
+  const s = erSheet(); if (!s) { ERX.sel = null; return erList(); }
+  const sales = FEED.ersMode === 'sales', T = sales ? [['sheet', 'Sheet'], ['docs', 'Invoices'], ['rec', 'Records']] : [['rec', 'Records'], ['docs', 'Invoices'], ['sheet', 'Sheet']];
+  if (!T.some(([k]) => k === ERX.tab)) ERX.tab = T[0][0];
+  const seg = `<div class="seg2">${T.map(([k, l]) => `<button class="${ERX.tab === k ? 'on' : ''}" onclick="ERX.tab='${k}';render()">${l}</button>`).join('')}</div>`;
+  const head = `<button class="btn ghost sm" style="margin-bottom:10px" onclick="ERX.sel=null;render()">‹ All Sheets</button><div class="er-c"><b>${esc(s.ev.name)}</b><small>${esc(s.no)} · ${esc(s.client.name)}${s.client.gstin ? ' · ' + esc(s.client.gstin) : ''}</small><small>${[s.ev.setup ? 'Setup ' + erDmy(s.ev.setup) : '', s.ev.from ? 'Event ' + erDmy(s.ev.from) : '', s.ev.venue].filter(Boolean).map(esc).join(' · ')}</small></div>`;
+  return head + seg + (ERX.tab === 'sheet' ? erSheetView(s) : ERX.tab === 'docs' ? erDocs(s) : erRec(s));
+}
+function erSheetView(s) {
+  const sales = FEED.ersMode === 'sales', t = s.totals, ex = (s.extras || []).filter((x) => x.st === 'wait');
+  return `${ex.length ? `<div class="er-al"><b>Extras from site – confirm</b>${ex.map((x) => `<div style="margin-top:6px">${esc(erDL(x.dept))} · ${esc(x.p)} · +${x.qty}${x.why ? ' – ' + esc(x.why) : ''}${sales ? `<div class="wk-btns"><button class="btn ghost" onclick="erDo('decideExtra',{id:'${s.id}',ex:'${x.id}',ok:false},'Extra not confirmed')">Not Confirmed</button><button class="btn" onclick="erDo('decideExtra',{id:'${s.id}',ex:'${x.id}',ok:true},'Extra confirmed')">Confirm</button></div>` : ''}</div>`).join('')}</div>` : ''}
+    ${s.secs.map((x, si) => `<div class="er-sec"><div class="er-sh"><span class="l">${String.fromCharCode(65 + si)}</span><b>${esc(x.name)}</b><small>${esc(erDL(x.dept))}</small></div>${x.lines.map((l) => `<div class="er-ln"><div class="m"><b>${esc(l.p)}</b><small>${[l.mat, erSize(l), l.unit === 'lump' ? '' : `Qty ${l.qty}${l.unit === 'day' ? ' × ' + l.days + ' day' : ''}`, l.fr ? 'Framing: ' + (l.ft || 'type not set') : ''].filter(Boolean).map(esc).join(' · ')}</small></div><div class="a">${erPk(x) ? '' : '₹ ' + erInr(erAmt(l))}</div></div>`).join('')}<div class="er-tot"><span>${erPk(x) ? 'Package' : 'Total'}</span><span>₹ ${erInr(erSecT(x))}</span></div></div>`).join('')}
+    <div class="er-c"><div class="er-g"><span>Gross Amount</span><b>₹ ${erInr(t.gross)}</b>${t.inter ? `<span>IGST ${t.rate} %</span><b>${erInr(t.igst)}</b>` : `<span>CGST ${t.rate / 2} %</span><b>${erInr(t.cgst)}</b><span>SGST ${t.rate / 2} %</span><b>${erInr(t.sgst)}</b>`}<span class="big">Net Amount</span><b class="big">₹ ${erInr(t.net)}</b></div></div>
+    ${erFiles(s, 'sheet')}${sales ? `<div class="wk-btns"><button class="btn ghost" onclick="erEdit('${s.id}')">Edit Sheet</button><button class="btn" onclick="erShare('${s.id}')">${s.rev < 0 ? 'Share to Departments' : `Share Changes${s.pending ? ' (' + s.pending + ')' : ''}`}</button></div>` : ''}
+    ${s.shared ? `<div class="er-c" style="margin-top:10px"><b>Department Sheets</b>${[...new Set(s.shared.secs.flatMap((x) => x.lines.flatMap((l) => erDeptsOf(x, l))))].map((k) => `<div class="er-row" style="margin-top:8px"><span style="flex:1">${esc(erDL(k))}</span><button class="btn ghost sm" onclick="erFile('${s.id}','dept|${k}||pdf')">PDF</button><button class="btn ghost sm" onclick="erFile('${s.id}','dept|${k}||xlsx')">Excel</button></div>`).join('')}</div>` : ''}`;
+}
+function erFiles(s, kind, dk = '', doc = '') {
+  const k = `${kind}|${dk}|${doc}|`, ready = (s.files || {})[k + 'pdf'];
+  return `<div class="er-f"><button class="btn ghost" onclick="erFile('${s.id}','${k}pdf')">PDF${ready ? '' : ' …'}</button><button class="btn ghost" onclick="erFile('${s.id}','${k}xlsx')">Excel</button></div>`;
+}
+async function erFile(id, key) {
+  toast('Getting the file…');
+  try {
+    const r = await call('ers_file', { id, key }), bin = atob(r.b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const file = new File([u8], r.name, { type: r.mime });
+    const b = sheet(`<h3>${esc(r.name)}</h3><div class="wk-btns"><button class="btn ghost" id="er-dl">Download</button><button class="btn" id="er-sh">Share</button></div>`);
+    b.querySelector('#er-dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); b.remove(); toast('Saved'); };
+    b.querySelector('#er-sh').onclick = async () => { if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: r.name }); b.remove(); } catch (e) { if (e?.name !== 'AbortError') toast('Could not share'); } } else toast('Sharing files is not available on this phone – use Download'); };
+  } catch (e) { toast(e.message); }
+}
+async function erDo(fn, args, label) {
+  try { const r = await call('ers_do', { fn, args, cid: erId(), label }); ERQ.push({ id: r.id, fn, label, status: 'new', at: new Date().toISOString() }); $('.sheet-bg')?.remove(); toast('Sent – PrintFlow does it within a minute'); render(); setTimeout(() => erSync(true), 50000); return true; }
+  catch (e) { toast(e.message); return false; }
+}
+function erShare(id) {
+  const s = (ERD.sheets || []).find((x) => x.id === id); if (!s) return;
+  if (s.rev >= 0 && !s.pending) return toast(`Nothing changed since Rev ${s.rev}.`);
+  const to = [...new Set(s.secs.flatMap((x) => x.lines.flatMap((l) => erDeptsOf(x, l))))];
+  const b = sheet(`<h3>${s.rev < 0 ? 'Share to Departments?' : `Share Rev ${s.rev + 1}?`}</h3><div class="er-c">${s.rev < 0 ? to.map((k) => `<div>${esc(erDL(k))}: ${s.secs.reduce((c, x) => c + x.lines.filter((l) => erDeptsOf(x, l).includes(k)).length, 0)} line(s)</div>`).join('') : `${s.pending} change(s) go to the departments whose lines changed.`}</div><div class="wk-btns"><button class="btn ghost" onclick="$('.sheet-bg').remove()">Cancel</button><button class="btn" data-ok>Share</button></div>`, () => erDo('shareSheet', { id }, `Share ${s.ev.name}`));
+  return b;
+}
+function erDocs(s) {
+  const sales = FEED.ersMode === 'sales', docs = (s.docs || []).slice().reverse();
+  return `${docs.map((d) => `<div class="er-c"><div class="er-row"><b>${d.kind === 'PI' ? 'Proforma Invoice' : 'Tax Invoice'} ${esc(d.no)}</b><span class="sp"></span><b>₹ ${erInr(d.total)}</b></div><small>${esc(erDmy(d.at))} · by ${esc(d.by)}</small>${erFiles(s, d.kind, '', d.id)}</div>`).join('') || '<div class="iv-empty">No invoice yet.</div>'}
+    <div class="wk-btns">${sales ? `<button class="btn ghost" onclick="erMake('${s.id}','PI')">Make Proforma Invoice</button>` : ''}<button class="btn" onclick="erMake('${s.id}','TI')">Make Tax Invoice</button></div>`;
+}
+function erMake(id, kind) {
+  const s = (ERD.sheets || []).find((x) => x.id === id); if (!s) return;
+  sheet(`<h3>${kind === 'PI' ? 'Make Proforma Invoice?' : 'Make Tax Invoice?'}</h3><div class="er-c">${esc(s.ev.name)} · ₹ ${erInr(s.totals.net)}${s.pending ? `<br><span class="er-p w">${s.pending} change(s) not shared yet</span>` : ''}</div><label class="fl">${kind === 'PI' ? 'Order No.' : 'Work Order No.'}<input id="er-ord" value="By Mail"></label><div class="wk-btns"><button class="btn ghost" onclick="$('.sheet-bg').remove()">Cancel</button><button class="btn" data-ok>Make</button></div>`,
+    (b) => erDo('makeDoc', { id, kind, order: b.querySelector('#er-ord').value }, `${kind === 'PI' ? 'Proforma Invoice' : 'Tax Invoice'} – ${s.ev.name}`));
+}
+function erRec(s) {
+  const paid = (s.pays || []).reduce((a, p) => a + p.amt, 0), ti = (s.docs || []).filter((d) => d.kind === 'TI').slice(-1)[0], pi = (s.docs || []).filter((d) => d.kind === 'PI').slice(-1)[0], base = ti?.total || pi?.total || 0;
+  return `<div class="er-c"><div class="er-g"><span>Net on the sheet</span><b>₹ ${erInr(s.totals.net)}</b><span>${ti ? 'Tax Invoice ' + esc(ti.no) : pi ? 'Proforma ' + esc(pi.no) : 'No invoice yet'}</span><b>₹ ${erInr(base)}</b><span>Received</span><b>₹ ${erInr(paid)}</b><span class="big">Due</span><b class="big" style="color:${base - paid > 0 ? '#b42318' : '#067647'}">₹ ${erInr(Math.max(0, base - paid))}</b></div></div>
+    ${FEED.ersMode === 'finance' ? `<button class="btn" style="margin-bottom:10px" onclick="erPay('${s.id}')">Add Payment</button>` : ''}
+    <div class="er-c"><b>Payments</b>${(s.pays || []).slice().reverse().map((p) => `<small>₹ ${erInr(p.amt)} · ${esc(p.mode)} · ${esc(erDmy(p.date))}${p.ref ? ' · ' + esc(p.ref) : ''}</small>`).join('') || '<small>No payment yet.</small>'}</div>
+    <div class="er-c"><b>Sheet Versions</b>${(s.hist || []).slice().reverse().map((h) => `<small>Rev ${h.rev} · ${esc(erDmy(h.at))} · ${esc(h.by)} · ₹ ${erInr(h.total)}</small>`).join('') || '<small>Not shared yet.</small>'}</div>${erFiles(s, 'sheet')}`;
+}
+function erPay(id) {
+  sheet(`<h3>Add Payment</h3><label class="fl">Amount received<input id="er-pa" type="number" inputmode="decimal"></label><div class="fl2"><label class="fl">Mode<select id="er-pm"><option>NEFT / RTGS</option><option>UPI</option><option>Cheque</option><option>Cash</option></select></label><label class="fl">Date<input id="er-pd" type="date" value="${new Date().toLocaleDateString('en-CA')}"></label></div><label class="fl">Reference<input id="er-pr"></label><div class="wk-btns"><button class="btn ghost" onclick="$('.sheet-bg').remove()">Cancel</button><button class="btn" data-ok>Add</button></div>`,
+    (b) => { const v = (x) => b.querySelector(x).value; if (!(+v('#er-pa') > 0)) return toast('Enter the amount'); erDo('addPay', { id, amt: v('#er-pa'), mode: v('#er-pm'), date: v('#er-pd'), ref: v('#er-pr') }, `Payment ₹ ${v('#er-pa')}`); });
+}
+// ---------------------------------------------------------------- Sales: edit on the phone
+function erNew() { const M = erM(); ERX.draft = { id: erId(), client: { name: '', addr: '', gstin: '', code: M.myState }, ev: { name: '', setup: '', from: '', to: '', venue: '' }, secs: [{ id: erId(), name: 'Production', dept: 'production', pkg: '', lines: [] }, { id: erId(), name: 'Printing', dept: 'creative', pkg: '', lines: [] }], disc: 0, isNew: 1 }; render(); scrollTo({ top: 0 }); }
+function erEdit(id) { const s = (ERD.sheets || []).find((x) => x.id === id); if (!s) return; ERX.draft = JSON.parse(JSON.stringify({ id: s.id, client: s.client, ev: s.ev, secs: s.secs, disc: s.disc })); render(); scrollTo({ top: 0 }); }
+function erEditor() {
+  const d = ERX.draft, M = erM(), t = erTot(d), inp = (path, v, ph = '', ty = 'text') => `<input type="${ty}" value="${esc(v ?? '')}" placeholder="${esc(ph)}" oninput="erSet('${path}',this.value)">`;
+  return `<div class="wks"><div class="er-c"><b>${d.isNew ? 'New Event Sheet' : 'Edit Event Sheet'}</b>
+    <label class="fl" style="margin-top:8px">Client<input list="er-cl" value="${esc(d.client.name)}" oninput="erSet('client.name',this.value,1)"></label><datalist id="er-cl">${(ERD.clients || []).map((c) => `<option value="${esc(c.name)}">`).join('')}</datalist>
+    <div class="fl2"><label class="fl">GSTIN${inp('client.gstin', d.client.gstin, 'If registered')}</label><label class="fl">State<select onchange="erSet('client.code',this.value,1)">${M.states.map(([c, n]) => `<option value="${c}" ${d.client.code === c ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label></div>
+    <label class="fl">Address${inp('client.addr', d.client.addr)}</label><label class="fl">Event Name${inp('ev.name', d.ev.name)}</label>
+    <div class="fl2"><label class="fl">Setup Date${inp('ev.setup', d.ev.setup, '', 'date')}</label><label class="fl">Event Date${inp('ev.from', d.ev.from, '', 'date')}</label></div>
+    <div class="fl2"><label class="fl">Event To${inp('ev.to', d.ev.to, '', 'date')}</label><label class="fl">Discount ₹${inp('disc', d.disc || '', '', 'number')}</label></div><label class="fl">Venue${inp('ev.venue', d.ev.venue)}</label></div></div>
+    ${d.secs.map((x, si) => `<div class="er-sec"><div class="er-sh"><span class="l">${String.fromCharCode(65 + si)}</span><b>${esc(x.name)}</b><small>${esc(erDL(x.dept))}${erPk(x) ? ' · package ₹ ' + erInr(x.pkg) : ''}</small><button class="btn ghost sm" style="padding:6px 10px" onclick="erSecEd(${si})">Edit</button></div>
+      ${x.lines.map((l, li) => `<div class="er-ln" onclick="erLineEd(${si},${li})"><div class="m"><b>${esc(l.p || 'New line')}</b><small>${[l.mat, erSize(l), l.unit === 'lump' ? '' : 'Qty ' + l.qty, l.fr ? 'Framing: ' + (l.ft || 'type?') : ''].filter(Boolean).map(esc).join(' · ')}</small></div><div class="a">${erPk(x) ? '' : '₹ ' + erInr(erAmt(l))}</div></div>`).join('')}
+      <div class="er-tot"><button class="btn ghost sm" style="padding:6px 12px" onclick="erLineEd(${si},-1)">+ Line</button><span>₹ ${erInr(erSecT(x))}</span></div></div>`).join('')}
+    <button class="btn ghost" style="margin-bottom:10px" onclick="erSecEd(-1)">+ Add Section</button>
+    <div class="er-c"><div class="er-g"><span>Gross Amount</span><b>₹ ${erInr(t.gross)}</b>${t.inter ? `<span>IGST ${t.rate} %</span><b>${erInr(t.igst)}</b>` : `<span>CGST + SGST ${t.rate} %</span><b>${erInr(t.cgst + t.sgst)}</b>`}<span class="big">Net Amount</span><b class="big">₹ ${erInr(t.net)}</b></div></div>
+    <div class="wk-btns"><button class="btn ghost" onclick="ERX.draft=null;render()">Cancel</button><button class="btn" onclick="erSave()">Save</button></div>`;
+}
+function erSet(path, v, re) {
+  const d = ERX.draft, [a, b] = path.split('.');
+  if (b) d[a][b] = v; else d[a] = a === 'disc' ? +v || 0 : v;
+  if (path === 'client.gstin' && /^\d{2}/.test(v)) d.client.code = v.slice(0, 2);
+  if (path === 'client.name') { const m = (ERD.clients || []).find((x) => x.name === v); if (m) { d.client.gstin = m.gstin || ''; d.client.addr = m.addr || ''; if (m.gstin) d.client.code = m.gstin.slice(0, 2); } else re = 0; }
+  if (re) { const y = scrollY; render(); scrollTo({ top: y }); }
+}
+function erSecEd(si) {
+  const d = ERX.draft, M = erM(), x = si >= 0 ? d.secs[si] : { id: erId(), name: '', dept: 'events', pkg: '', lines: [] };
+  const b = sheet(`<h3>${si >= 0 ? 'Section' : 'New Section'}</h3><label class="fl">Name<input id="es-n" value="${esc(x.name)}"></label><label class="fl">Department<select id="es-d">${M.depts.map(([k, l]) => `<option value="${k}" ${x.dept === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+    <label class="fl">Package price (leave empty for rates per line)<input id="es-p" type="number" value="${esc(x.pkg ?? '')}"></label><div class="wk-btns">${si >= 0 ? '<button class="btn ghost" id="es-x">Remove</button>' : '<button class="btn ghost" onclick="$(\'.sheet-bg\').remove()">Cancel</button>'}<button class="btn" data-ok>Done</button></div>`,
+  (bb) => { x.name = bb.querySelector('#es-n').value.trim() || 'Section'; x.dept = bb.querySelector('#es-d').value; const p = bb.querySelector('#es-p').value; x.pkg = p === '' ? '' : +p; if (si < 0) d.secs.push(x); bb.remove(); render(); });
+  const xb = b.querySelector('#es-x'); if (xb) xb.onclick = () => { if (!confirm(`Remove ${x.name} with ${x.lines.length} line(s)?`)) return; d.secs.splice(si, 1); b.remove(); render(); };
+}
+function erLineEd(si, li) {
+  const d = ERX.draft, M = erM(), sec = d.secs[si], l = li >= 0 ? { ...sec.lines[li] } : { id: erId(), p: '', mat: '', fr: false, ft: '', w: '', h: '', unit: sec.dept === 'creative' ? 'sqft' : 'pcs', qty: 1, days: 1, rate: '' };
+  const b = sheet(`<h3>${li >= 0 ? 'Line' : 'New Line'} – ${esc(sec.name)}</h3><label class="fl">Particular<input id="el-p" value="${esc(l.p)}"></label><label class="fl">Material<input id="el-m" value="${esc(l.mat)}"></label>
+    <label class="fl chk"><input id="el-f" type="checkbox" ${l.fr ? 'checked' : ''}> Framing</label><label class="fl" id="el-tw" style="${l.fr ? '' : 'display:none'}">Framing Type<select id="el-t"><option value="">Choose…</option>${M.frames.map((x) => `<option ${l.ft === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
+    <div class="fl2"><label class="fl">Unit<select id="el-u">${Object.entries(M.units).map(([k, v]) => `<option value="${k}" ${l.unit === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label><label class="fl">Qty<input id="el-q" type="number" inputmode="decimal" value="${esc(l.qty)}"></label></div>
+    <div class="fl2"><label class="fl">W (ft)<input id="el-w" type="number" inputmode="decimal" value="${esc(l.w)}"></label><label class="fl">H (ft)<input id="el-h" type="number" inputmode="decimal" value="${esc(l.h)}"></label></div>
+    <div class="fl2"><label class="fl">Days<input id="el-d" type="number" value="${esc(l.days)}"></label>${erPk(sec) ? '<span></span>' : `<label class="fl">Rate ₹<input id="el-r" type="number" inputmode="decimal" value="${esc(l.rate)}"></label>`}</div>
+    <div class="wk-btns">${li >= 0 ? '<button class="btn ghost" id="el-x">Remove</button>' : '<button class="btn ghost" onclick="$(\'.sheet-bg\').remove()">Cancel</button>'}<button class="btn" data-ok>Done</button></div>`,
+  (bb) => { const v = (x) => bb.querySelector(x)?.value ?? '', nv = (x) => (v(x) === '' ? '' : +v(x)); l.p = v('#el-p').trim(); if (!l.p) return toast('Write the particular'); l.mat = v('#el-m').trim(); l.fr = bb.querySelector('#el-f').checked; l.ft = l.fr ? v('#el-t') : ''; l.unit = v('#el-u'); l.qty = nv('#el-q'); l.w = nv('#el-w'); l.h = nv('#el-h'); l.days = nv('#el-d') || 1; if (!erPk(sec)) l.rate = nv('#el-r');
+    if (li >= 0) sec.lines[li] = l; else sec.lines.push(l); bb.remove(); const y = scrollY; render(); scrollTo({ top: y }); });
+  b.querySelector('#el-f').onchange = (e) => { b.querySelector('#el-tw').style.display = e.target.checked ? '' : 'none'; };
+  const xb = b.querySelector('#el-x'); if (xb) xb.onclick = () => { sec.lines.splice(li, 1); b.remove(); render(); };
+}
+async function erSave() {
+  const d = ERX.draft; if (!d.client.name.trim()) return toast('Write the client name'); if (!d.ev.name.trim()) return toast('Write the event name');
+  const sheetOut = { id: d.id, client: d.client, ev: d.ev, secs: d.secs, disc: d.disc };
+  if (await erDo('saveSheet', { sheet: sheetOut }, `Save ${d.ev.name}`)) { const s = (ERD.sheets || []).find((x) => x.id === d.id); if (s) Object.assign(s, sheetOut, { totals: erTot(d) }); ERX.draft = null; ERX.sel = s ? d.id : null; render(); }
+}
+// ---------------------------------------------------------------- a department
+function erDeptList() {
+  const L = ERD.sheets || []; if (!L.length) return '<div class="iv-empty">No event sheet for your department yet.</div>';
+  const seen = erSeen();
+  return L.map((s) => `<div class="er-c" onclick="ERX.sel='${esc(s.id)}';render()"><div class="er-row"><b>${esc(s.ev.name)}</b><span class="sp"></span>${(seen[s.id] ?? -1) < s.rev ? '<span class="er-p w">New</span>' : ''}</div><small>${esc(s.no)} · ${esc(s.client.name)}</small><small>${[s.ev.setup ? 'Setup ' + erDmy(s.ev.setup) : '', s.ev.from ? 'Event ' + erDmy(s.ev.from) : '', s.ev.venue].filter(Boolean).map(esc).join(' · ')}</small><div><span class="er-p bl">${s.secs.reduce((c, x) => c + x.lines.length, 0)} line(s)</span><span class="er-p">Rev ${s.rev}</span></div></div>`).join('');
+}
+function erDeptOne() {
+  const s = (ERD.sheets || []).find((x) => x.id === ERX.sel); if (!s) { ERX.sel = null; return erDeptList(); }
+  const m = erSeen(); if ((m[s.id] ?? -1) < s.rev) { m[s.id] = s.rev; LS.set('ersSeen', m); setTimeout(erBadge, 50); }
+  return `<button class="btn ghost sm" style="margin-bottom:10px" onclick="ERX.sel=null;render()">‹ All Sheets</button>
+    <div class="er-c"><b>${esc(s.ev.name)}</b><small>${esc(s.no)} · ${esc(s.client.name)} · Rev ${s.rev}</small><small>${[s.ev.setup ? 'Setup ' + erDmy(s.ev.setup) : '', s.ev.from ? 'Event ' + erDmy(s.ev.from) : '', s.ev.venue].filter(Boolean).map(esc).join(' · ')}</small></div>
+    ${s.lastCh.length && s.rev > 0 ? `<div class="er-al"><b>Changes in Rev ${s.rev}</b>${s.lastCh.map((x) => `<div>${esc(x.p)} – ${esc(x.txt)}</div>`).join('')}</div>` : ''}
+    ${s.secs.map((x) => `<div class="er-sec"><div class="er-sh"><b>${esc(x.name)}</b><small>${esc(erDL(x.dept))}</small></div>${x.lines.map((l) => `<div class="er-ln ${l.chg ? 'chg' : ''}"><div class="m"><b>${esc(l.p)}</b><small>${[l.mat, erSize(l), l.unit === 'lump' ? '' : `Qty ${l.qty}${l.unit === 'day' ? ' × ' + l.days + ' day' : ''}`, l.sqft ? l.sqft + ' sq ft' : '', l.fr ? 'Framing: ' + (l.ft || 'type not set') : ''].filter(Boolean).map(esc).join(' · ')}</small></div><button class="btn ghost sm" style="padding:6px 10px" onclick="erExtra('${s.id}','${l.id}','${esc(l.p).replace(/'/g, '')}')">Extra</button></div>`).join('')}</div>`).join('')}
+    ${erFiles({ ...s, files: s.files || {} }, 'dept', s.dept)}
+    ${(s.extras || []).length ? `<div class="er-c"><b>Extras You Reported</b>${s.extras.map((x) => `<small>${esc(x.p)} · +${x.qty} · ${x.st === 'ok' ? 'Confirmed by Sales' : x.st === 'no' ? 'Not confirmed' : 'Waiting for Sales'}</small>`).join('')}</div>` : ''}`;
+}
+function erExtra(id, line, p) {
+  sheet(`<h3>Report Extra – ${esc(p)}</h3><label class="fl">Extra quantity<input id="ex-q" type="number" inputmode="decimal" value="1"></label><label class="fl">Reason<input id="ex-w" placeholder="e.g. client asked at site"></label><div class="wk-btns"><button class="btn ghost" onclick="$('.sheet-bg').remove()">Cancel</button><button class="btn" data-ok>Send to Sales</button></div>`,
+    (b) => erDo('reportExtra', { id, line, qty: b.querySelector('#ex-q').value, why: b.querySelector('#ex-w').value }, `Extra: ${p}`));
+}
+try { navigator.serviceWorker?.addEventListener('message', (e) => { if (e.data?.type === 'push' && /sheet/i.test(String(e.data.title || ''))) setTimeout(() => erSync(true), 1500); }); } catch { /* */ }
 </script>
 </body>
 </html>
