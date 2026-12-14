@@ -839,7 +839,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.38</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.39</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -3035,11 +3035,11 @@ const erDL = (k) => (erM().labels || {})[k] || (FEED?.deptL || {})[k] || k;
 const erDeptsOf = (s, l) => { const d = new Set([s.dept]); if (s.dept === 'creative') d.add('printing'); if (l.fr) d.add('fabrication'); return [...d]; };
 const erId = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const erSize = (l) => (l.w && l.h ? `${l.w} × ${l.h} ft` : l.w ? `${l.w} ft` : '');
-{ const _t = tabsFor; tabsFor = function () { const t = _t(); if (erOk() && !t.some(([k]) => k === 'ers')) t.splice(1, 0, ['ers', 'Sheets']); return t; }; }
+{ const _t = tabsFor; tabsFor = function () { const t = _t(); if (erOk() && !t.some(([k]) => k === 'ers')) t.splice(1, 0, ['ers', 'Projects']); return t; }; }
 { const _r = render; render = function () {
   if (tab === 'ers' && FEED && !erOk()) tab = tabsFor()[0][0];
   if (tab === 'ers' && FEED && $('#main')) { if (SHELL_ROLE !== null && (SHELL_ROLE !== (FEED.role || 'coordinator') || SHELL_TABS !== tabsFor().length)) return _r();
-    document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === tab)); $('#tt').textContent = FEED.ersMode === 'finance' ? 'Invoices & Payments' : 'Event Sheets'; $('#main').innerHTML = `<div class="view">${syncBar()}${vErs()}</div>`; erBadge(); return; }
+    document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === tab)); $('#tt').textContent = FEED.ersMode === 'finance' ? 'Invoices & Payments' : 'Projects'; $('#main').innerHTML = `<div class="view">${syncBar()}${vErs()}</div>`; erBadge(); return; }
   _r(); erBadge(); }; }
 function erBadge() { const b = document.querySelector('nav.tabs button[data-t="ers"]'); if (!b || !ERD) return; let i = b.querySelector('.dotb'); if (!i) { b.insertAdjacentHTML('beforeend', '<i class="dotb hidden"></i>'); i = b.querySelector('.dotb'); } const n = erUnseen().length; i.textContent = n || ''; i.classList.toggle('hidden', !n); }
 const erSeen = () => LS.get('ersSeen', {});
@@ -3061,7 +3061,7 @@ setTimeout(() => erSync(), 5000);
 function erAlert() {
   const L = erUnseen(); if (!L.length || document.querySelector('.sheet-bg')) return;
   const s = L[0], first = (erSeen()[s.id] ?? -1) < 0 && s.rev === 0;
-  const b = sheet(`<h3>${first ? 'New Event Sheet' : 'Event Sheet Changed'}</h3><div class="er-al"><b>${esc(s.ev.name)} · ${esc(s.client.name)}</b><br>${first ? `${s.secs.reduce((c, x) => c + x.lines.length, 0)} line(s) for ${esc(s.deptName)}${s.ev.setup ? ' · setup ' + erDmy(s.ev.setup) : ''}` : `Rev ${s.rev}:<br>${s.lastCh.map((x) => `${esc(x.p)} – ${esc(x.txt)}`).join('<br>') || 'Changes for your department'}`}</div>
+  const b = sheet(`<h3>${first ? 'New Project' : 'Project Changed'}</h3><div class="er-al"><b>${esc(s.ev.name)} · ${esc(s.client.name)}</b><br>${first ? `${s.secs.reduce((c, x) => c + x.lines.length, 0)} line(s) for ${esc(s.deptName)}${s.ev.setup ? ' · setup ' + erDmy(s.ev.setup) : ''}` : `Rev ${s.rev}:<br>${s.lastCh.map((x) => `${esc(x.p)} – ${esc(x.txt)}`).join('<br>') || 'Changes for your department'}`}</div>
     <div class="wk-btns"><button class="btn ghost" id="er-ok">OK</button><button class="btn" id="er-op">Open</button></div>`);
   b.onclick = null;
   const seen = () => { const m = erSeen(); m[s.id] = s.rev; LS.set('ersSeen', m); erBadge(); };
@@ -3082,7 +3082,7 @@ function vErs() {
 // ---------------------------------------------------------------- Sales / Finance
 function erList() {
   const L = ERD.sheets || [], sales = FEED.ersMode === 'sales';
-  return `${sales ? '<button class="btn" style="margin-bottom:12px" onclick="erNew()">+ New Event Sheet</button>' : ''}${L.length ? L.map((s) => { const ex = (s.extras || []).filter((x) => x.st === 'wait').length, paid = (s.pays || []).reduce((a, p) => a + p.amt, 0), base = ((s.docs || []).filter((d) => d.kind === 'TI').slice(-1)[0] || (s.docs || []).filter((d) => d.kind === 'PI').slice(-1)[0] || {}).total || 0;
+  return `${sales ? '<button class="btn" style="margin-bottom:12px" onclick="erNew()">+ New Project</button>' : ''}${L.length ? L.map((s) => { const ex = (s.extras || []).filter((x) => x.st === 'wait').length, paid = (s.pays || []).reduce((a, p) => a + p.amt, 0), base = ((s.docs || []).filter((d) => d.kind === 'TI').slice(-1)[0] || (s.docs || []).filter((d) => d.kind === 'PI').slice(-1)[0] || {}).total || 0;
     return `<div class="er-c" onclick="ERX.sel='${esc(s.id)}';ERX.tab='${sales ? 'sheet' : 'rec'}';render()"><div class="er-row"><b>${esc(s.ev.name)}</b><span class="sp"></span><b>₹ ${erInr(s.totals.net)}</b></div><small>${esc(s.no)} · ${esc(s.client.name)}${s.ev.from ? ' · ' + erDmy(s.ev.from) : ''}</small>
       <div>${s.rev >= 0 ? `<span class="er-p ok">Rev ${s.rev}</span>` : '<span class="er-p w">Not shared</span>'}${s.pending && s.rev >= 0 ? `<span class="er-p w">${s.pending} not shared</span>` : ''}${ex ? `<span class="er-p b">${ex} extra</span>` : ''}${(s.docs || []).map((d) => `<span class="er-p bl">${d.kind} ${esc(d.no)}</span>`).join('')}${!sales && base ? `<span class="er-p ${base - paid > 0 ? 'b' : 'ok'}">Due ₹ ${erInr(Math.max(0, base - paid))}</span>` : ''}</div></div>`; }).join('') : '<div class="iv-empty">No event sheet yet.</div>'}`;
 }
@@ -3092,7 +3092,7 @@ function erOne() {
   const sales = FEED.ersMode === 'sales', T = sales ? [['sheet', 'Sheet'], ['docs', 'Invoices'], ['rec', 'Records']] : [['rec', 'Records'], ['docs', 'Invoices'], ['sheet', 'Sheet']];
   if (!T.some(([k]) => k === ERX.tab)) ERX.tab = T[0][0];
   const seg = `<div class="seg2">${T.map(([k, l]) => `<button class="${ERX.tab === k ? 'on' : ''}" onclick="ERX.tab='${k}';render()">${l}</button>`).join('')}</div>`;
-  const head = `<button class="btn ghost sm" style="margin-bottom:10px" onclick="ERX.sel=null;render()">‹ All Sheets</button><div class="er-c"><b>${esc(s.ev.name)}</b><small>${esc(s.no)} · ${esc(s.client.name)}${s.client.gstin ? ' · ' + esc(s.client.gstin) : ''}</small><small>${[s.ev.setup ? 'Setup ' + erDmy(s.ev.setup) : '', s.ev.from ? 'Event ' + erDmy(s.ev.from) : '', s.ev.venue].filter(Boolean).map(esc).join(' · ')}</small></div>`;
+  const head = `<button class="btn ghost sm" style="margin-bottom:10px" onclick="ERX.sel=null;render()">‹ All Projects</button><div class="er-c"><b>${esc(s.ev.name)}</b><small>${esc(s.no)} · ${esc(s.client.name)}${s.client.gstin ? ' · ' + esc(s.client.gstin) : ''}</small><small>${[s.ev.setup ? 'Setup ' + erDmy(s.ev.setup) : '', s.ev.from ? 'Event ' + erDmy(s.ev.from) : '', s.ev.venue].filter(Boolean).map(esc).join(' · ')}</small></div>`;
   return head + seg + (ERX.tab === 'sheet' ? erSheetView(s) : ERX.tab === 'docs' ? erDocs(s) : erRec(s));
 }
 function erSheetView(s) {
@@ -3201,17 +3201,17 @@ async function erSave() {
 }
 // ---------------------------------------------------------------- a department
 function erDeptList() {
-  const L = ERD.sheets || []; if (!L.length) return '<div class="iv-empty">No event sheet for your department yet.</div>';
+  const L = ERD.sheets || []; if (!L.length) return '<div class="iv-empty">No project for your department yet.</div>';
   const seen = erSeen();
-  return L.map((s) => `<div class="er-c" onclick="ERX.sel='${esc(s.id)}';render()"><div class="er-row"><b>${esc(s.ev.name)}</b><span class="sp"></span>${(seen[s.id] ?? -1) < s.rev ? '<span class="er-p w">New</span>' : ''}</div><small>${esc(s.no)} · ${esc(s.client.name)}</small><small>${[s.ev.setup ? 'Setup ' + erDmy(s.ev.setup) : '', s.ev.from ? 'Event ' + erDmy(s.ev.from) : '', s.ev.venue].filter(Boolean).map(esc).join(' · ')}</small><div><span class="er-p bl">${s.secs.reduce((c, x) => c + x.lines.length, 0)} line(s)</span><span class="er-p">Rev ${s.rev}</span></div></div>`).join('');
+  return L.map((s) => `<div class="er-c" onclick="ERX.sel='${esc(s.id + '|' + (s.dept || ''))}';render()"><div class="er-row"><b>${esc(s.ev.name)}</b><span class="sp"></span>${(seen[s.id] ?? -1) < s.rev ? '<span class="er-p w">New</span>' : ''}</div><small>${esc(s.no)} · ${esc(s.client.name)}</small><small>${[s.ev.setup ? 'Setup ' + erDmy(s.ev.setup) : '', s.ev.from ? 'Event ' + erDmy(s.ev.from) : '', s.ev.venue].filter(Boolean).map(esc).join(' · ')}</small><div><span class="er-p bl">${s.secs.reduce((c, x) => c + x.lines.length, 0)} line(s)</span><span class="er-p">Rev ${s.rev}</span></div></div>`).join('');
 }
 function erDeptOne() {
-  const s = (ERD.sheets || []).find((x) => x.id === ERX.sel); if (!s) { ERX.sel = null; return erDeptList(); }
+  const s = (ERD.sheets || []).find((x) => x.id + '|' + (x.dept || '') === ERX.sel || x.id === ERX.sel); if (!s) { ERX.sel = null; return erDeptList(); }
   const m = erSeen(); if ((m[s.id] ?? -1) < s.rev) { m[s.id] = s.rev; LS.set('ersSeen', m); setTimeout(erBadge, 50); }
-  return `<button class="btn ghost sm" style="margin-bottom:10px" onclick="ERX.sel=null;render()">‹ All Sheets</button>
+  return `<button class="btn ghost sm" style="margin-bottom:10px" onclick="ERX.sel=null;render()">‹ All Projects</button>
     <div class="er-c"><b>${esc(s.ev.name)}</b><small>${esc(s.no)} · ${esc(s.client.name)} · Rev ${s.rev}</small><small>${[s.ev.setup ? 'Setup ' + erDmy(s.ev.setup) : '', s.ev.from ? 'Event ' + erDmy(s.ev.from) : '', s.ev.venue].filter(Boolean).map(esc).join(' · ')}</small></div>
     ${s.lastCh.length && s.rev > 0 ? `<div class="er-al"><b>Changes in Rev ${s.rev}</b>${s.lastCh.map((x) => `<div>${esc(x.p)} – ${esc(x.txt)}</div>`).join('')}</div>` : ''}
-    ${s.secs.map((x) => `<div class="er-sec"><div class="er-sh"><b>${esc(x.name)}</b><small>${esc(erDL(x.dept))}</small></div>${x.lines.map((l) => `<div class="er-ln ${l.chg ? 'chg' : ''}"><div class="m"><b>${esc(l.p)}</b><small>${[l.mat, erSize(l), l.unit === 'lump' ? '' : `Qty ${l.qty}${l.unit === 'day' ? ' × ' + l.days + ' day' : ''}`, l.sqft ? l.sqft + ' sq ft' : '', l.fr ? 'Framing: ' + (l.ft || 'type not set') : ''].filter(Boolean).map(esc).join(' · ')}</small></div><button class="btn ghost sm" style="padding:6px 10px" onclick="erExtra('${s.id}','${l.id}','${esc(l.p).replace(/'/g, '')}')">Extra</button></div>`).join('')}</div>`).join('')}
+    ${s.secs.map((x) => `<div class="er-sec"><div class="er-sh"><b>${esc(x.name)}</b><small>${esc(erDL(x.dept))}</small></div>${x.lines.map((l) => `<div class="er-ln ${l.chg ? 'chg' : ''} ${(s.done || {})[l.id] ? 'dn' : ''}"><button class="er-dn ${(s.done || {})[l.id] ? 'on' : ''}" aria-label="Done" onclick="erLine('${s.id}','${l.id}','${esc(s.dept || '')}',${!(s.done || {})[l.id]},'${esc(l.p).replace(/'/g, '')}')">${I.check}</button><div class="m"><b>${esc(l.p)}</b><small>${[l.mat, erSize(l), l.unit === 'lump' ? '' : `Qty ${l.qty}${l.unit === 'day' ? ' × ' + l.days + ' day' : ''}`, l.sqft ? l.sqft + ' sq ft' : '', l.fr ? 'Framing: ' + (l.ft || 'type not set') : ''].filter(Boolean).map(esc).join(' · ')}</small></div><button class="btn ghost sm" style="padding:6px 10px" onclick="erExtra('${s.id}','${l.id}','${esc(l.p).replace(/'/g, '')}')">Extra</button></div>`).join('')}</div>`).join('')}
     ${erFiles({ ...s, files: s.files || {} }, 'dept', s.dept)}
     ${(s.extras || []).length ? `<div class="er-c"><b>Extras You Reported</b>${s.extras.map((x) => `<small>${esc(x.p)} · +${x.qty} · ${x.st === 'ok' ? 'Confirmed by Sales' : x.st === 'no' ? 'Not confirmed' : 'Waiting for Sales'}</small>`).join('')}</div>` : ''}`;
 }
@@ -3219,7 +3219,65 @@ function erExtra(id, line, p) {
   sheet(`<h3>Report Extra – ${esc(p)}</h3><label class="fl">Extra quantity<input id="ex-q" type="number" inputmode="decimal" value="1"></label><label class="fl">Reason<input id="ex-w" placeholder="e.g. client asked at site"></label><div class="wk-btns"><button class="btn ghost" onclick="$('.sheet-bg').remove()">Cancel</button><button class="btn" data-ok>Send to Sales</button></div>`,
     (b) => erDo('reportExtra', { id, line, qty: b.querySelector('#ex-q').value, why: b.querySelector('#ex-w').value }, `Extra: ${p}`));
 }
-try { navigator.serviceWorker?.addEventListener('message', (e) => { if (e.data?.type === 'push' && /sheet/i.test(String(e.data.title || ''))) setTimeout(() => erSync(true), 1500); }); } catch { /* */ }
+try { navigator.serviceWorker?.addEventListener('message', (e) => { if (e.data?.type === 'push' && /sheet|project/i.test(String(e.data.title || ''))) setTimeout(() => erSync(true), 1500); }); } catch { /* */ }
+
+/* v2.39 (PrintFlow v10.28): Projects – Done per line, department progress, Management Projects board, tasks to several departments */
+(function () { const st = document.createElement('style'); st.textContent = `
+.er-dn{flex:none;width:30px;height:30px;border-radius:9px;border:1.5px solid #cbd5e1;background:#fff;display:grid;place-items:center;color:transparent;padding:0}.er-dn svg{width:18px;height:18px}.er-dn.on{background:#12b76a;border-color:#12b76a;color:#fff}
+.er-ln.dn .m b{text-decoration:line-through;color:#64748b}
+.seg2:has(button:nth-child(4)) button{font-size:12.5px;padding:9px 2px;letter-spacing:-.1px}
+.pj-bar{height:6px;background:#eef2f7;border-radius:4px;overflow:hidden;margin:6px 0 2px}.pj-bar i{display:block;height:100%;background:var(--blue);border-radius:4px}.pj-bar i.ok{background:#12b76a}
+.pj-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.pj-chips span{font-size:11.5px;border:1px solid var(--line);border-radius:7px;padding:2px 7px;background:#fff;color:#344054;font-weight:600}.pj-chips span.g{background:#ecfdf3;border-color:#abefc6;color:#067647}.pj-chips span.r{background:#fef3f2;border-color:#fda29b;color:#b42318}
+.pj-w{font-size:11px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;color:#64748b;margin:14px 2px 6px}.pj-w.live{color:#067647}.pj-w.week{color:var(--blue)}
+.pj-c{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-bottom:8px}.pj-c .h{display:flex;gap:8px;align-items:baseline}.pj-c .h b{flex:1;font-size:15px}.pj-c .h span{font-size:12px;color:var(--mut);font-weight:700}.pj-c small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.wk-deps{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.wk-deps button{border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:7px 11px;font-weight:700;font-size:13px;color:#344054}.wk-deps button.on{border-color:var(--blue);background:#eef4ff;color:var(--blue)}`; document.head.appendChild(st); })();
+async function erLine(id, line, dept, done, p) { await erDo('lineDone', { id, line, dept, done }, `${done ? 'Done' : 'Not done'}: ${p}`); }
+{ const _l = erDeptList; erDeptList = function () {
+  return _l().replace(/<div class="er-c" onclick="ERX.sel='([^']+)';render\(\)">([\s\S]*?)<\/div>(?=<div class="er-c"|$)/g, (m, key) => { const s = (ERD.sheets || []).find((x) => x.id + '|' + (x.dept || '') === key); const p = s?.progress; if (!p || !p.total) return m;
+    return m.replace(/<\/div>$/, `<div class="pj-bar"><i class="${p.done >= p.total ? 'ok' : ''}" style="width:${Math.round((p.done / p.total) * 100)}%"></i></div><small>${(ERD.dks || []).length > 1 || (FEED.ersDks || []).length > 1 ? esc(erDL(s.dept)) + ' · ' : ''}${p.done} of ${p.total} done${s.status?.step ? ' · ' + esc(s.status.step) : ''}</small></div>`); });
+}; }
+const PJ_WHEN = { live: 'Live Now', week: 'This Week', later: 'Coming Up', nodate: 'No Date', over: 'Event Done' };
+function vProj() {
+  const w = WK(); if (!w || w.off) return emptyBox('Projects appear here when the Master is on the new version and the Google connector is updated.');
+  const P = w.projects || []; if (!P.length) return emptyBox('No open project.');
+  const live = P.filter((e) => e.when === 'live').length, wk = P.filter((e) => e.when === 'week').length, late = P.reduce((a, e) => a + e.depts.reduce((b, d) => b + (d.late || 0), 0), 0), left = P.reduce((a, e) => a + e.depts.reduce((b, d) => b + (d.total - d.done), 0), 0);
+  let last = '';
+  return `<div class="wk-act"><button class="btn" onclick="wkNewTask('')">${I.plus} Assign Task</button></div>
+    <div class="kpi4">${[[live, 'Live now', 'g'], [wk, 'This week', 'b'], [left, 'Lines left', 'v'], [late, 'Late tasks', 'r']].map(([v, l, cl]) => `<div class="kp ${cl}"><b>${v}</b><span>${esc(l)}</span></div>`).join('')}</div>
+    ${P.map((e) => { const g = e.when !== last ? `<div class="pj-w ${e.when}">${PJ_WHEN[e.when] || ''}</div>` : ''; last = e.when;
+      return `${g}<div class="pj-c"><div class="h"><b>${esc(e.name)}</b><span>${e.pct}%</span></div><small>${esc([e.no, e.client, e.from ? dmy(e.from) + (e.to && e.to !== e.from ? ' – ' + dmy(e.to) : '') : '', e.venue].filter(Boolean).join(' · '))}</small>
+        <div class="pj-bar"><i class="${e.pct >= 100 ? 'ok' : ''}" style="width:${e.pct}%"></i></div><small><b style="color:#101828">${esc(e.step)}</b>${e.ph ? ' · Project Head ' + esc(nice(e.ph)) : ''}</small>
+        <div class="pj-chips">${e.depts.map((d) => `<span class="${d.total && d.done >= d.total ? 'g' : d.late ? 'r' : ''}" onclick="openDept('${esc(d.k)}')">${esc(dLabel(d.k))} ${d.done}/${d.total}${d.open ? ` · ${d.open} task${d.open === 1 ? '' : 's'}` : ''}</span>`).join('') || '<span>Not shared yet</span>'}</div></div>`; }).join('')}`;
+}
+dashSeg = function () {
+  if (!isBoss()) return '';
+  const n = (WK()?.approvals || []).filter((a) => a.status === 'pending').length;
+  return `<div class="seg2">${[['events', 'Events'], ['proj', 'Projects'], ['work', 'Departments' + (n ? ` <b>${n}</b>` : '')], ['act', 'Activity']].map(([k, l]) => `<button class="${DASHSEG === k ? 'on' : ''}" onclick="DASHSEG='${k}';render()">${l}</button>`).join('')}</div>`;
+};
+{ const _v = vDash; vDash = function () { if (isBoss() && DASHSEG === 'proj') return dashSeg() + vProj(); return _v(); }; }
+/* tasks to one, several or all departments */
+wkNewTask = function (k) {
+  const w = WK(); if (!w) return; const on = (w.depts || []).filter((d) => d.on), pick = new Set(k ? [k] : []);
+  const peopleOpts = (dk) => `<option value="">Whole department</option>${((on.find((d) => d.k === dk) || {}).people || []).map((p) => `<option value="${esc(p.u)}">${esc(nice(p.n))}</option>`).join('')}`;
+  const b = sheet(`<h3>${k ? 'New Task' : 'Assign Task'}</h3>
+    <div class="fl" style="margin-bottom:2px">Departments</div><div class="wk-deps" id="wk-ds">${on.map((d) => `<button type="button" data-k="${esc(d.k)}" class="${pick.has(d.k) ? 'on' : ''}">${esc(d.label)}</button>`).join('')}<button type="button" data-all="1">All</button></div>
+    <label class="fl">What has to be done<input id="wk-t" maxlength="160" placeholder="e.g. Print 2 more standees for CII"></label>
+    <label class="fl">Note<textarea id="wk-n" rows="2" maxlength="1000"></textarea></label>
+    <div class="fl2"><label class="fl">Assign to<select id="wk-a">${peopleOpts(k)}</select></label><label class="fl">Due date<input id="wk-due" type="date"></label></div>
+    <label class="fl chk"><input id="wk-u" type="checkbox"> Urgent</label>
+    <div class="row2"><button class="btn ghost" onclick="this.closest('.sheet-bg').remove()">Cancel</button><button class="btn" data-ok>Send Task</button></div>`, async (bb, ok) => {
+    const deps = [...pick], base = { title: $('#wk-t').value.trim(), note: $('#wk-n').value.trim(), assignee: deps.length === 1 ? $('#wk-a').value : '', due: $('#wk-due').value, urgent: $('#wk-u').checked };
+    if (base.title.length < 2) return toast('Write what has to be done'); if (!deps.length) return toast('Pick a department');
+    ok.disabled = true;
+    try { for (const dept of deps) await call('work_task', { ...base, dept, label: base.title, cid: Math.random().toString(36).slice(2) }); bb.remove(); toast(deps.length > 1 ? `Task sent to ${deps.length} departments` : `Task sent to ${dLabel(deps[0])}`); wkSoon(); }
+    catch (e) { ok.disabled = false; toast(e.message); }
+  });
+  const sync = () => { b.querySelectorAll('#wk-ds [data-k]').forEach((x) => x.classList.toggle('on', pick.has(x.dataset.k))); const a = b.querySelector('#wk-a'); a.disabled = pick.size !== 1; a.innerHTML = pick.size === 1 ? peopleOpts([...pick][0]) : '<option value="">Whole department</option>'; b.querySelector('[data-ok]').textContent = pick.size > 1 ? `Send ${pick.size} Tasks` : 'Send Task'; };
+  b.querySelectorAll('#wk-ds button').forEach((x) => (x.onclick = () => { if (x.dataset.all) { if (pick.size === on.length) pick.clear(); else on.forEach((d) => pick.add(d.k)); } else if (pick.has(x.dataset.k)) pick.delete(x.dataset.k); else pick.add(x.dataset.k); sync(); }));
+  sync(); setTimeout(() => b.querySelector('#wk-t')?.focus(), 250);
+};
+/* the Jobs list in Departments is now Projects */
+{ const _w = vWork; vWork = function () { return _w().replace(/<div class="sec"><h3>Jobs<\/h3>[\s\S]*?(?=<div class="muted" style="font-size:11.5px)/, (WK()?.projects || []).length ? `<button class="btn ghost" style="margin-top:12px" onclick="DASHSEG='proj';render()">See Projects (${WK().projects.length})</button>` : ''); }; }
 </script>
 </body>
 </html>
