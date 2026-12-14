@@ -839,7 +839,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.39</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.40</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -3278,6 +3278,15 @@ wkNewTask = function (k) {
 };
 /* the Jobs list in Departments is now Projects */
 { const _w = vWork; vWork = function () { return _w().replace(/<div class="sec"><h3>Jobs<\/h3>[\s\S]*?(?=<div class="muted" style="font-size:11.5px)/, (WK()?.projects || []).length ? `<button class="btn ghost" style="margin-top:12px" onclick="DASHSEG='proj';render()">See Projects (${WK().projects.length})</button>` : ''); }; }
+
+/* v2.40 (PrintFlow v10.28.1): Management sees each person's Notepad (today) in Dashboard › Departments */
+{ const _w = vWork; vWork = function () {
+  const h = _w(), N = WK()?.notepad || []; if (!N.length) return h;
+  const box = `<div class="sec"><h3>Team Notepad Today</h3><span style="color:var(--mut);font-size:12.5px">${N.length} ${N.length === 1 ? 'person' : 'people'}</span></div>${N.map((p) => { const d = p.items.filter((x) => x.s === 'done').length, w = p.items.filter((x) => x.s === 'progress').length, t = p.items.length - d - w;
+    return `<div class="pj-c"><div class="h"><b>${esc(nice(p.name))}</b><span>${d} done · ${w} working · ${t} to do</span></div><div class="pj-bar"><i class="${d >= p.items.length ? 'ok' : ''}" style="width:${p.items.length ? Math.round((d / p.items.length) * 100) : 0}%"></i></div>
+      ${p.items.slice(0, 8).map((x) => `<small>${x.s === 'done' ? '<b style="color:#067647">Done</b>' : x.s === 'progress' ? '<b style="color:var(--blue)">Working</b>' : 'To do'} · ${esc(x.t)}${x.d ? ' · ' + esc(dLabel(x.d)) : ''}${x.p ? ' · ' + esc(x.p) : ''}</small>`).join('')}</div>`; }).join('')}`;
+  return h.replace('<div class="muted" style="font-size:11.5px;text-align:center;margin:14px 0 4px">', box + '<div class="muted" style="font-size:11.5px;text-align:center;margin:14px 0 4px">');
+}; }
 </script>
 </body>
 </html>
