@@ -33,40 +33,40 @@ h1{margin:14px 0 4px;font-size:24px}h1 span{color:#0ea5e9}
   <h1>Print<span>Flow</span></h1>
   <p class="co">SAM MOVIES ENTERTAINMENT PVT. LTD.</p>
   <div class="ph" id="ph"><b>Open this link on your computer.</b> PrintFlow is installed on a Windows PC (WhatsApp Desktop or WhatsApp Web).</div>
-  <button class="go" id="go" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Install PrintFlow</button>
-  <div class="steps" id="steps"><b>The file "PrintFlow Setup" is downloading.</b><ol style="margin:8px 0 6px;padding-left:20px">
-    <li>Open it (Downloads), click <b>Extract all</b> › <b>Extract</b>.</li>
-    <li>In the folder that opens, double-click <b>INSTALL PrintFlow</b>.<br><span style="color:#667085">If Windows shows "Windows protected your PC": click <b>More info</b> › <b>Run anyway</b>.</span></li>
-    <li>Wait about 5 minutes – PrintFlow installs in <b>Documents\PrintFlow</b> and opens. Log in with the Login ID and password from your WhatsApp message.</li></ol></div>
-  <div class="alt">Problem? <a id="alt">Install with the Run box instead</a></div>
-  <div class="cmd" id="cmd"></div>
+  <button class="go" id="go" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span id="gol">Copy Install Line</span></button>
+  <div class="steps on" id="steps"><ol style="margin:0 0 4px;padding-left:20px">
+    <li>Click <b>Copy Install Line</b> above.</li>
+    <li>Press the <b>Windows key + R</b> together (the Run box opens).</li>
+    <li>Paste with <b>Ctrl + V</b> and press <b>Enter</b>.</li>
+    <li>A setup window opens – wait about 5 minutes. PrintFlow installs in <b>Documents\PrintFlow</b> and opens. Log in with the Login ID and password from your WhatsApp message.</li></ol>
+    <span style="color:#667085">No file to open, so Windows "Smart App Control" does not block it.</span></div>
+  <div class="cmd" id="cmd" style="display:block"></div>
+  <div class="alt">Other way: <a id="alt">download the setup ZIP</a></div>
+  <div class="steps" id="zsteps"><b>The file "PrintFlow Setup" is downloading.</b><ol style="margin:8px 0 6px;padding-left:20px">
+    <li>Right-click it (Downloads) › <b>Properties</b> › tick <b>Unblock</b> › <b>OK</b>.</li>
+    <li>Right-click it again › <b>Extract all</b> › <b>Extract</b>.</li>
+    <li>In the folder that opens, double-click <b>INSTALL PrintFlow</b>.</li></ol>
+    <span style="color:#667085">Without step 1, Windows Smart App Control blocks the installer.</span></div>
 </div>
 <script>
 (function () {
   var h = location.hash.slice(1), q = {};
   h.split('&').forEach(function (kv) { var p = kv.split('='); if (p.length === 2) q[p[0]] = p[1].replace(/[^\w-]/g, ''); });
-  var zip = q.z || '', ps1 = q.s || (h.indexOf('=') < 0 ? h.replace(/[^\w-]/g, '') : '');
+  var zip = q.z || '';
   var go = document.getElementById('go');
-  if (!zip && !ps1) { go.disabled = true; go.style.opacity = .5; document.querySelector('.co').innerHTML += '<br><span class="bad">This install link is not complete – ask the Admin for a new one.</span>'; return; }
+  if (!zip) { go.disabled = true; go.style.opacity = .5; document.querySelector('.co').innerHTML += '<br><span class="bad">This install link is old or not complete – ask the Admin for a new one.</span>'; document.getElementById('steps').style.display = 'none'; document.querySelector('.alt').style.display = 'none'; return; }
   if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) document.getElementById('ph').style.display = 'block';
-  var u = function (id) { return 'https://drive.usercontent.google.com/download?id=' + id + '&export=download&confirm=t'; };
-  var line = ps1 ? 'powershell -ep Bypass -c "[Net.ServicePointManager]::SecurityProtocol=3072;$f=$env:TEMP+\'\\pf.ps1\';try{iwr -useb \'https://drive.usercontent.google.com/download?id=' + ps1 + '&export=download\' -OutFile $f;& $f}catch{echo $_;pause}"' : '';
+  var u = 'https://drive.usercontent.google.com/download?id=' + zip + '&export=download&confirm=t';
+  // v10.25: only Windows' own programs (cmd, curl, tar) – nothing downloaded by the browser is opened, so Smart App Control has nothing to block
+  var line = 'cmd /s /c "cd /d %TEMP%&&curl -fsSLo pfs.zip "' + u + '"&&tar -xf pfs.zip&&"PrintFlow Setup\\INSTALL PrintFlow.bat"||pause"';
+  var c = document.getElementById('cmd'); c.textContent = line;
+  var copied = function () { document.getElementById('gol').textContent = 'Copied – now Windows key + R, Ctrl + V, Enter'; setTimeout(function () { document.getElementById('gol').textContent = 'Copy Install Line'; }, 6000); };
   go.onclick = function () {
-    if (zip) { location.href = u(zip); }
-    else { // older links: small installer file
-      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['@echo off\r\n' + line + '\r\npause\r\n'], { type: 'application/octet-stream' })); a.download = 'Install PrintFlow.cmd'; document.body.appendChild(a); a.click(); a.remove();
-    }
-    document.getElementById('steps').classList.add('on');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(line).then(copied, function () { sel(); });
+    else sel();
   };
-  if (!zip) document.getElementById('steps').innerHTML = '<b>Almost done:</b> open the downloaded file <b>Install PrintFlow</b>. If Windows asks, choose <b>More info › Run anyway</b>.';
-  var alt = document.getElementById('alt');
-  if (!line) alt.parentNode.style.display = 'none';
-  alt.onclick = function () {
-    var c = document.getElementById('cmd');
-    c.innerHTML = 'Press <b>Windows key + R</b>, paste this line and press <b>Enter</b>:<br><br>' + line.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    c.style.display = 'block';
-    if (navigator.clipboard) navigator.clipboard.writeText(line).catch(function () {});
-  };
+  function sel() { var r = document.createRange(); r.selectNodeContents(c); var s2 = window.getSelection(); s2.removeAllRanges(); s2.addRange(r); try { document.execCommand('copy'); copied(); } catch (e) { document.getElementById('gol').textContent = 'Press Ctrl + C to copy the line below'; } }
+  document.getElementById('alt').onclick = function () { location.href = u; document.getElementById('zsteps').classList.add('on'); };
 })();
 </script>
 </body>
