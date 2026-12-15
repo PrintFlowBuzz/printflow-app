@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.53">
+<meta name="pf-ver" content="2.54">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -864,7 +864,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.53</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.54</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -2189,7 +2189,7 @@ function vWork() {
     <div class="muted" style="font-size:11.5px;text-align:center;margin:14px 0 4px">Departments updated ${esc(ago(w.at))}</div>`;
 }
 const taskRow = (t) => `<div class="card wkt ${t.urgent ? 'urg' : ''}" onclick="wkTask('${esc(t.id)}')"><div class="wkt-h"><b>${esc(t.title)}</b><span class="wst ${esc(t.status)}">${esc(WST[t.status] || t.status)}</span></div>
-  <div class="wkt-s">${DPF.k ? '' : `<span class="dtag">${esc(dLabel(t.dept))}</span>`}${t.urgent ? '<span class="dtag r">Urgent</span>' : ''}${t.jobNo ? `<span class="dtag">${esc(t.jobNo)}</span>` : ''}<span>${t.assigneeName ? esc(nice(t.assigneeName)) : 'Whole department'}</span>${t.due ? `<span class="${wkLate(t) ? 'late' : ''}">Due ${esc(dmy(t.due))}</span>` : ''}</div>
+  <div class="wkt-s">${DPF.k && DPF.k === t.dept ? '' : `<span class="dtag">${esc(dLabel(t.dept))}</span>`}${appOff(t.dept) ? `<span class="dtag o">${esc(appOff(t.dept))}</span>` : ''}${t.urgent ? '<span class="dtag r">Urgent</span>' : ''}${t.jobNo ? `<span class="dtag">${esc(t.jobNo)}</span>` : ''}<span>${t.assigneeName ? esc(nice(t.assigneeName)) : 'Whole department'}</span>${t.due ? `<span class="${wkLate(t) ? 'late' : ''}">Due ${esc(dmy(t.due))}</span>` : ''}</div>
   ${t.last ? `<div class="wkt-l">${esc(t.last.act)} · ${esc(nice(t.last.name || ''))} · ${tm(t.last.at)}</div>` : ''}</div>`;
 const apprCard = (a) => `<div class="card wka"><div class="wkt-h"><b>${esc(a.title)}</b><span class="wst ${esc(a.status)}">${esc(WST[a.status] || a.status)}</span></div>
   <div class="wkt-s"><span class="dtag">${esc(dLabel(a.dept))}</span><span class="dtag">${esc(AK[a.kind] || 'Request')}</span><span>By ${esc(nice(a.byName || ''))} · ${tm(a.at)}</span></div>
@@ -2749,7 +2749,7 @@ async function venOkApp(key, ok) {
 .ivdg-h small{margin-left:auto;color:#64748b;font-weight:600;font-size:12px}.ivdg-h svg{width:16px;height:16px;color:#94a3b8;transition:transform .15s}.ivdg.shut .ivdg-h svg{transform:rotate(-90deg)}
 .ivdg-b{padding:10px 0 0 6px}.ivdg.shut .ivdg-b{display:none}
 `; document.head.appendChild(st); })();
-const DEPT_L = { administration: 'Administration', sales: 'Sales', custservice: 'Customer Service', events: 'Events', creative: 'Creative', printing: 'Printing', fabrication: 'Fabrication', inventory: 'Inventory', production: 'Production', av: 'AV (Audio Visuals)', logistics: 'Logistics', finance: 'Finance' };
+const DEPT_L = { administration: 'Administration', sales: 'Sales', custservice: 'Customer Service', events: 'Events', creative: 'Creative', printing: 'Printing', fabrication: 'Fabrication', fabiron: 'Iron Fabrication', fabwood: 'Wooden Fabrication', inventory: 'Inventory', production: 'Production', av: 'AV (Audio Visuals)', logistics: 'Logistics', finance: 'Finance' };
 { const _od = openDept; openDept = function (k, again) {
     const keep = again && DPF.k === k ? DPF.pq : false; _od(k, again); DPF.pq = keep;
     if (k !== 'printing' || !pqOk()) return;
@@ -2788,7 +2788,7 @@ IVS.dshut = IVS.dshut || {}; IVS.dopen = IVS.dopen || {}; // v2.36: every depart
     for (const d of depts) {
       const L = all.filter((x) => (x.dept || '') === d); ivItems = () => L; const inner = _il(); ivItems = _it;
       const shut = !IVS.dopen[d] && !IVS.q, tot = L.reduce((a, x) => a + (x.n.total || 0), 0);
-      out += `<div class="ivdg ${shut ? 'shut' : ''}"><div class="ivdg-h" onclick="IVS.dopen['${d}']=!IVS.dopen['${d}'];this.parentNode.classList.toggle('shut')"><i class="ivdg-i">${I.inv}</i><span class="ivdg-n">${esc(d ? DEPT_L[d] || (FEED?.deptL || {})[d] || d : 'Inventory (Store)')}</span><small>${L.length} item${L.length === 1 ? '' : 's'} · ${ivN(tot)}</small><svg class="ivdg-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg></div><div class="ivdg-b">${inner}</div></div>`;
+      out += `<div class="ivdg ${shut ? 'shut' : ''} ${APP_SUBP[d] ? 'subd' : ''}"><div class="ivdg-h" onclick="IVS.dopen['${d}']=!IVS.dopen['${d}'];this.parentNode.classList.toggle('shut')"><i class="ivdg-i">${I.inv}</i><span class="ivdg-n">${esc(d ? DEPT_L[d] || (FEED?.deptL || {})[d] || d : 'Inventory (Store)')}</span><small>${L.length} item${L.length === 1 ? '' : 's'} · ${ivN(tot)}</small><svg class="ivdg-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg></div><div class="ivdg-b">${inner}</div></div>`;
     }
     return out;
   }; }
@@ -3057,7 +3057,8 @@ const erSecT = (s) => (erPk(s) ? erN(s.pkg) : s.lines.reduce((a, l) => a + erAmt
 const erM = () => ERD?.meta || { units: {}, frames: [], depts: [], states: [], myState: '08', gst: 18 };
 function erTot(sh) { const M = erM(), g = sh.secs.reduce((a, s) => a + erSecT(s), 0) - erN(sh.disc), r = erN(M.gst) / 100, inter = (sh.client?.code || M.myState) !== M.myState, tx = Math.round(g * r * 100) / 100; return { gross: g, inter, igst: inter ? tx : 0, cgst: inter ? 0 : tx / 2, sgst: inter ? 0 : tx / 2, net: Math.round(g + tx), rate: erN(M.gst) }; }
 const erDL = (k) => (erM().labels || {})[k] || (FEED?.deptL || {})[k] || k;
-const erDeptsOf = (s, l) => { const d = new Set([s.dept]); if (s.dept === 'creative') d.add('printing'); if (l.fr) d.add('fabrication'); return [...d]; };
+const pfFabOf = (ft) => { const s = String(ft || '').toLowerCase(); return /wood|ply|mdf/.test(s) ? 'fabwood' : /iron|\bms\b|m\.s|alumin|steel/.test(s) ? 'fabiron' : 'fabrication'; }; /* v10.46 */
+const erDeptsOf = (s, l) => { const d = new Set([s.dept]); if (s.dept === 'creative') d.add('printing'); if (l.fr) d.add(l.fd || pfFabOf(l.ft)); return [...d]; };
 const erId = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const erSize = (l) => (l.w && l.h ? `${l.w} × ${l.h} ft` : l.w ? `${l.w} ft` : '');
 { const _t = tabsFor; tabsFor = function () { const t = _t(); if (erOk() && !t.some(([k]) => k === 'ers')) t.splice(1, 0, ['ers', 'Projects']); return t; }; }
@@ -3236,7 +3237,7 @@ function erDeptOne() {
   return `<button class="btn ghost sm" style="margin-bottom:10px" onclick="ERX.sel=null;render()">‹ All Projects</button>
     <div class="er-c"><b>${esc(s.ev.name)}</b><small>${esc(s.no)} · ${esc(s.client.name)} · Rev ${s.rev}</small><small>${[s.ev.setup ? 'Setup ' + erDmy(s.ev.setup) : '', s.ev.from ? 'Event ' + erDmy(s.ev.from) : '', s.ev.venue].filter(Boolean).map(esc).join(' · ')}</small></div>
     ${s.lastCh.length && s.rev > 0 ? `<div class="er-al"><b>Changes in Rev ${s.rev}</b>${s.lastCh.map((x) => `<div>${esc(x.p)} – ${esc(x.txt)}</div>`).join('')}</div>` : ''}
-    ${s.secs.map((x) => `<div class="er-sec"><div class="er-sh"><b>${esc(x.name)}</b><small>${esc(erDL(x.dept))}</small></div>${x.lines.map((l) => `<div class="er-ln ${l.chg ? 'chg' : ''} ${(s.done || {})[l.id] ? 'dn' : ''}"><button class="er-dn ${(s.done || {})[l.id] ? 'on' : ''}" aria-label="Done" onclick="erLine('${s.id}','${l.id}','${esc(s.dept || '')}',${!(s.done || {})[l.id]},'${esc(l.p).replace(/'/g, '')}')">${I.check}</button><div class="m"><b>${esc(l.p)}</b><small>${[l.mat, erSize(l), l.unit === 'lump' ? '' : `Qty ${l.qty}${l.unit === 'day' ? ' × ' + l.days + ' day' : ''}`, l.sqft ? l.sqft + ' sq ft' : '', l.fr ? 'Framing: ' + (l.ft || 'type not set') : ''].filter(Boolean).map(esc).join(' · ')}</small></div><button class="btn ghost sm" style="padding:6px 10px" onclick="erExtra('${s.id}','${l.id}','${esc(l.p).replace(/'/g, '')}')">Extra</button></div>`).join('')}</div>`).join('')}
+    ${s.secs.map((x) => `<div class="er-sec"><div class="er-sh"><b>${esc(x.name)}</b><small>${esc(erDL(x.dept))}</small></div>${x.lines.map((l) => `<div class="er-ln ${l.chg ? 'chg' : ''} ${(s.done || {})[l.id] ? 'dn' : ''}"><button class="er-dn ${(s.done || {})[l.id] ? 'on' : ''}" aria-label="Done" onclick="erLine('${s.id}','${l.id}','${esc(s.dept || '')}',${!(s.done || {})[l.id]},'${esc(l.p).replace(/'/g, '')}')">${I.check}</button><div class="m"><b>${esc(l.p)}</b><small>${[l.mat, erSize(l), l.unit === 'lump' ? '' : `Qty ${l.qty}${l.unit === 'day' ? ' × ' + l.days + ' day' : ''}`, l.sqft ? l.sqft + ' sq ft' : '', l.fr ? 'Framing: ' + (l.ft || 'type not set') : ''].filter(Boolean).map(esc).join(' · ')}</small></div>${s.dept === 'fabrication' && l.fr && pfFabOf(l.ft) === 'fabrication' ? `<button class="btn ghost sm" style="padding:6px 10px" onclick="erFab('${s.id}','${l.id}','${esc(l.p).replace(/'/g, '')}')">Pass To</button>` : ''}<button class="btn ghost sm" style="padding:6px 10px" onclick="erExtra('${s.id}','${l.id}','${esc(l.p).replace(/'/g, '')}')">Extra</button></div>`).join('')}</div>`).join('')}
     ${erFiles({ ...s, files: s.files || {} }, 'dept', s.dept)}
     ${(s.extras || []).length ? `<div class="er-c"><b>Extras You Reported</b>${s.extras.map((x) => `<small>${esc(x.p)} · +${x.qty} · ${x.st === 'ok' ? 'Confirmed by Sales' : x.st === 'no' ? 'Not confirmed' : 'Waiting for Sales'}</small>`).join('')}</div>` : ''}`;
 }
@@ -3403,7 +3404,7 @@ function clTasks(m) {
   const today = clTod(), open = m.tasks.filter((t) => t.s === 'open' || t.s === 'progress'), done = m.tasks.filter((t) => t.s === 'done');
   const pend = new Set(clPend().filter((r) => r.kind === 'me_task').map((r) => r.args?.id));
   const card = (t) => `<div class="mt-c ${t.u ? 'urg' : ''}"><div class="h"><b>${esc(t.t)}</b><span class="wst ${esc(t.s)}">${esc(WST[t.s] || t.s)}</span></div>
-    <small>${esc([clDL(t.d), t.p, t.mine ? 'Given to you' : 'Whole department', t.due ? 'Due ' + dmy(t.due) : ''].filter(Boolean).join(' · '))}${t.due && t.due < today && t.s !== 'done' ? ' · <b style="display:inline;color:#b42318;font-size:12px">Late</b>' : ''}</small>
+    <small>${esc([clDL(t.d), appOff(t.d), t.p, t.mine ? 'Given to you' : 'Whole department', t.due ? 'Due ' + dmy(t.due) : ''].filter(Boolean).join(' · '))}${t.due && t.due < today && t.s !== 'done' ? ' · <b style="display:inline;color:#b42318;font-size:12px">Late</b>' : ''}</small>
     ${t.n ? `<small style="color:#344054;margin-top:6px">${esc(t.n)}</small>` : ''}${t.last ? `<small>${esc(t.last.a)} · ${esc(nice(t.last.n || ''))} · ${tm(t.last.at)}</small>` : ''}
     ${pend.has(t.id) ? '<small style="color:#b54708;margin-top:8px">Sent – the Master adds it within a minute</small>' : `<div class="b">${t.s === 'open' ? `<button class="btn ghost" onclick="mtDo('${esc(t.id)}','start')">Start</button>` : ''}${t.s !== 'done' ? `<button class="btn ok" onclick="mtDo('${esc(t.id)}','done')">${I.check} Done</button>` : `<button class="btn ghost" onclick="mtDo('${esc(t.id)}','reopen')">Open Again</button>`}<button class="btn ghost" onclick="mtNote('${esc(t.id)}')">Note</button></div>`}</div>`;
   return `${open.length ? open.map(card).join('') : emptyBox('No open tasks for you.')}${done.length ? `<div class="cl-sec">Done This Week</div>${done.slice(0, 20).map(card).join('')}` : ''}`;
@@ -3687,7 +3688,7 @@ function vMHome() {
     <div class="mk4"><button onclick="evTab='live';go('events')"><b>${FEED.events.length}</b><span>Live Events</span></button><button onclick="DPF.k='';wkAll('live')"><b>${tot('open') + tot('progress')}</b><span>Open Tasks</span></button><button class="r" onclick="wkAll('late')"><b>${tot('late')}</b><span>Late</span></button><button class="a" onclick="document.getElementById('mh-ok')?.scrollIntoView({behavior:'smooth'})"><b>${ok.n}</b><span>For Your OK</span></button></div>
     ${ok.n ? `<div class="mh-sec" id="mh-ok"><h3>Needs Your OK</h3>${ok.more ? `<button onclick="wkAll('appr')">See all ›</button>` : ''}</div>${ok.html}` : ''}
     <div class="mh-sec"><h3>Departments</h3><button onclick="go('depts')">All ${on.length} ›</button></div>
-    <div class="mdg">${on.map((d) => `<button class="mdc" onclick="mgDept('${esc(d.k)}')"><div class="h"><i class="dt" style="background:${mgDot(d)}"></i><b>${esc(d.label)}</b></div><small>${d.heads.length ? 'Head: ' + esc(d.heads.map(nice).join(', ')) : 'No Head picked'}</small>
+    <div class="mdg">${on.map((d) => `<button class="mdc ${d.parent ? 'subd' : ''}" onclick="mgDept('${esc(d.k)}')"><div class="h"><i class="dt" style="background:${mgDot(d)}"></i><b>${esc(d.label)}</b></div>${d.parent ? `<span class="mdc-p">Under ${esc(mgLabel(d.parent))}</span>` : ''}<small>${d.heads.length ? 'Head: ' + esc(d.heads.map(nice).join(', ')) : 'No Head picked'}</small>${d.office ? `<span class="mdc-o">${I.pin}${esc(d.office)}</span>` : ''}
       <div class="n"><span>${d.open + d.progress} open</span>${d.late ? `<span class="l">${d.late} late</span>` : ''}${d.appr ? `<span class="o">${d.appr} for OK</span>` : ''}<span class="d">${d.doneToday || 0} done</span></div><div class="last">${mgLast(d)}</div></button>`).join('')}</div>
     <div class="muted" style="font-size:11.5px;text-align:center;margin:14px 0 4px">Departments updated ${esc(ago(WK().at))}</div>`;
 }
@@ -3695,7 +3696,7 @@ function vMDepts() {
   const on = mgOn(), tot = (f) => on.reduce((a, d) => a + (d[f] || 0), 0);
   return `<div class="mh-top"><span class="d">${on.length} departments</span><button class="btn ghost" onclick="wkReport('')">${I.pdf} Report</button><button class="btn" onclick="wkAssign()">${I.plus} Assign Task</button></div>
     <div class="mk4"><button onclick="DPF.k='';wkAll('live')"><b>${tot('open') + tot('progress')}</b><span>Open</span></button><button class="r" onclick="wkAll('late')"><b>${tot('late')}</b><span>Late</span></button><button class="a" onclick="wkAll('appr')"><b>${tot('appr')}</b><span>For OK</span></button><button onclick="wkAll('done')"><b>${tot('doneWeek')}</b><span>Done (week)</span></button></div>
-    <div class="mdl">${on.map((d) => { const all = d.open + d.progress + d.doneWeek, pct = all ? Math.round((d.doneWeek / all) * 100) : 0; return `<button class="mdc" onclick="mgDept('${esc(d.k)}')"><div class="h"><i class="dt" style="background:${mgDot(d)}"></i><b>${esc(d.label)}</b><span style="color:#98a2b3">${I.chev}</span></div><small>${d.heads.length ? 'Head: ' + esc(d.heads.map(nice).join(', ')) : 'No Head picked'} · ${(d.people || []).length} ${(d.people || []).length === 1 ? 'person' : 'people'}</small>
+    <div class="mdl">${on.map((d) => { const all = d.open + d.progress + d.doneWeek, pct = all ? Math.round((d.doneWeek / all) * 100) : 0; return `<button class="mdc ${d.parent ? 'subd' : ''}" onclick="mgDept('${esc(d.k)}')"><div class="h"><i class="dt" style="background:${mgDot(d)}"></i><b>${esc(d.label)}</b><span style="color:#98a2b3">${I.chev}</span></div>${d.parent ? `<span class="mdc-p">Under ${esc(mgLabel(d.parent))}</span>` : ''}<small>${d.heads.length ? 'Head: ' + esc(d.heads.map(nice).join(', ')) : 'No Head picked'} · ${(d.people || []).length} ${(d.people || []).length === 1 ? 'person' : 'people'}</small>${d.office ? `<span class="mdc-o">${I.pin}${esc(d.office)}</span>` : ''}
       <div class="n"><span>${d.open + d.progress} open</span>${d.late ? `<span class="l">${d.late} late</span>` : ''}${d.appr ? `<span class="o">${d.appr} for OK</span>` : ''}<span class="d">${d.doneToday || 0} done today</span><span>${d.doneWeek} this week</span></div><div class="last">${mgLast(d)}</div><div class="bar2"><i style="width:${pct}%"></i></div></button>`; }).join('')}</div>`;
 }
 // ---------- one department: Pending · Updates · Activity · Events · Stock
@@ -3705,9 +3706,10 @@ function mgDept(k, again = false) {
   const w = WK(); if (!w) return; const d = (w.depts || []).find((x) => x.k === k); if (!d) return;
   if (!again) { closeSub(); MGD = { k, tab: MGD.k === k ? MGD.tab : 'pend' }; }
   SUB = { mg: k };
-  const tasks = (w.tasks || []).filter((t) => t.dept === k), live = tasks.filter((t) => t.status === 'open' || t.status === 'progress').sort((a, b) => (wkLate(b) - wkLate(a)) || (b.urgent - a.urgent)), appr = (w.approvals || []).filter((a) => a.dept === k && a.status === 'pending');
-  const acts = (FEED.activity || []).filter((a) => mgActDept(a, d)), projs = (w.projects || []).filter((p) => (p.depts || []).some((x) => x.k === k && x.total));
-  const stock = typeof IVD !== 'undefined' && IVD ? IVD.items.filter((x) => (x.dept || 'inventory') === k || (k === 'inventory' && !x.dept)) : null;
+  const subs = (w.depts || []).filter((x) => x.parent === k), fam = [k, ...subs.map((x) => x.k)]; /* v10.46: Fabrication shows Iron + Wooden too */
+  const tasks = (w.tasks || []).filter((t) => fam.includes(t.dept)), live = tasks.filter((t) => t.status === 'open' || t.status === 'progress').sort((a, b) => (wkLate(b) - wkLate(a)) || (b.urgent - a.urgent)), appr = (w.approvals || []).filter((a) => fam.includes(a.dept) && a.status === 'pending');
+  const acts = (FEED.activity || []).filter((a) => mgActDept(a, d)), projs = (w.projects || []).filter((p) => (p.depts || []).some((x) => fam.includes(x.k) && x.total));
+  const stock = typeof IVD !== 'undefined' && IVD ? IVD.items.filter((x) => fam.includes(x.dept || 'inventory') || (k === 'inventory' && !x.dept)) : null;
   if (!stock && typeof invSync === 'function' && FEED.invAt !== undefined) invSync().then(() => { if (SUB?.mg === k) mgDept(k, true); }).catch(() => {});
   const tabs = [['pend', 'Pending', live.length + appr.length], ['upd', 'Updates', (d.ev || []).length], ['act', 'Activity', acts.length], ['ev', 'Events', projs.length], ['stock', 'Stock', stock ? stock.length : 0]];
   let body;
@@ -3719,9 +3721,10 @@ function mgDept(k, again = false) {
   const box = again ? $('#sub') : document.createElement('div'); if (!box) return;
   if (!again) { box.className = 'sub'; box.id = 'sub'; }
   const y = box.scrollTop; DPF.k = k;
-  box.innerHTML = `<header class="top"><button class="icon-btn" onclick="closeSub()" aria-label="Back">${I.back}</button><div class="tt"><b>${esc(d.label)}</b><small>${d.heads.length ? 'Head: ' + esc(d.heads.map(nice).join(', ')) : 'No Head picked'} · ${(d.people || []).length} ${(d.people || []).length === 1 ? 'person' : 'people'}</small></div><button class="btn" style="width:auto;padding:8px 12px;font-size:13px;margin-left:auto" onclick="wkNewTask('${esc(k)}')">${I.plus} New Task</button></header>
+  box.innerHTML = `<header class="top"><button class="icon-btn" onclick="closeSub()" aria-label="Back">${I.back}</button><div class="tt"><b>${esc(d.label)}</b><small>${d.heads.length ? 'Head: ' + esc(d.heads.map(nice).join(', ')) : 'No Head picked'}${d.office ? ' · ' + esc(d.office) : ''}</small></div><button class="btn" style="width:auto;padding:8px 12px;font-size:13px;margin-left:auto" onclick="wkNewTask('${esc(k)}')">${I.plus} New Task</button></header>
     <main style="padding-bottom:40px"><div class="view">
       <div class="mk4"><button onclick="MGD.tab='pend';mgDept('${esc(k)}',true)"><b>${d.open + d.progress}</b><span>Open</span></button><button class="r" onclick="MGD.tab='pend';mgDept('${esc(k)}',true)"><b>${d.late}</b><span>Late</span></button><button onclick="MGD.tab='upd';mgDept('${esc(k)}',true)"><b>${d.doneToday || 0}</b><span>Done Today</span></button><button class="a" onclick="MGD.tab='pend';mgDept('${esc(k)}',true)"><b>${appr.length}</b><span>For OK</span></button></div>
+      ${subs.length ? `<div class="mg-subs">${subs.map((x) => `<button onclick="mgDept('${esc(x.k)}')"><b>${esc(x.label)}</b><small>${x.heads.length ? esc(x.heads.map(nice).join(', ')) : 'No Head picked'}${x.office ? ' · ' + esc(x.office) : ''}</small><span>${x.open + x.progress} open${x.late ? ` · <i>${x.late} late</i>` : ''}</span></button>`).join('')}</div>` : ''}${d.parent ? `<button class="mg-up" onclick="mgDept('${esc(d.parent)}')">${I.back} ${esc(mgLabel(d.parent))}</button>` : ''}
       <div class="mg-tabs">${tabs.map(([x, l, n]) => `<button class="${MGD.tab === x ? 'on' : ''}" onclick="MGD.tab='${x}';mgDept('${esc(k)}',true)">${l}${n ? `<b>${n}</b>` : ''}</button>`).join('')}</div>
       ${body}</div></main>`;
   if (!again) { document.body.appendChild(box); try { window.history.pushState({ sub: 1 }, ''); } catch {} } else box.scrollTop = y;
@@ -3922,7 +3925,7 @@ vMHome = function () { try {
 vMDepts = function () {
   const on = mgOn();
   return `<div class="mh-top"><span class="d">${on.length} departments · tap one to open</span><button class="btn ghost" onclick="wkReport('')">${I.pdf} Report</button></div>
-    <div class="mdl">${on.map((d) => { const all = d.open + d.progress + d.doneWeek, pct = all ? Math.round((d.doneWeek / all) * 100) : 0; return `<button class="mdc" onclick="mgDept('${esc(d.k)}')"><div class="h"><i class="dt" style="background:${mgDot(d)}"></i><b>${esc(d.label)}</b><span style="color:#98a2b3">${I.chev}</span></div><small>${d.heads.length ? 'Head: ' + esc(d.heads.map(nice).join(', ')) : 'No Head picked'}</small>
+    <div class="mdl">${on.map((d) => { const all = d.open + d.progress + d.doneWeek, pct = all ? Math.round((d.doneWeek / all) * 100) : 0; return `<button class="mdc ${d.parent ? 'subd' : ''}" onclick="mgDept('${esc(d.k)}')"><div class="h"><i class="dt" style="background:${mgDot(d)}"></i><b>${esc(d.label)}</b><span style="color:#98a2b3">${I.chev}</span></div>${d.parent ? `<span class="mdc-p">Under ${esc(mgLabel(d.parent))}</span>` : ''}<small>${d.heads.length ? 'Head: ' + esc(d.heads.map(nice).join(', ')) : 'No Head picked'}</small>${d.office ? `<span class="mdc-o">${I.pin}${esc(d.office)}</span>` : ''}
       <div class="n"><span>${d.open + d.progress} open</span>${d.late ? `<span class="l">${d.late} late</span>` : ''}${d.appr ? `<span class="o">${d.appr} for OK</span>` : ''}<span class="d">${d.doneWeek} done this week</span></div><div class="last">${mgLast(d)}</div><div class="bar2"><i style="width:${pct}%"></i></div></button>`; }).join('')}</div>`;
 };
 // tabs: Projects goes inside Events; Updates / Overview / Calendar / Me are not in the bar (Calendar from Home, Me from the top)
@@ -3936,6 +3939,27 @@ vMDepts = function () {
 // Me: a round button with the person's initials at the top
 { const _s = shell; shell = function () { _s(); try { if (!MG() || document.getElementById('mme')) return; const rf = document.getElementById('rf'); const nm = nice(FEED?.name || S?.name || ''); if (rf) rf.insertAdjacentHTML('afterend', `<button class="mme" id="mme" style="background:${color(nm)}" onclick="go('me')" aria-label="My account">${esc(initials(nm))}</button>`); } catch { /* */ } }; }
 { const _r = render; render = function () { _r(); try { if (MG() && tab === 'events') { const t = $('#tt'); if (t) t.textContent = 'Events'; } } catch { /* */ } }; }
+
+/* ============================================================ v10.46 Iron / Wooden Fabrication + office location */
+const APP_SUBP = { fabiron: 'fabrication', fabwood: 'fabrication' };
+I.pin = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+function appOff(k) { if (!k) return ''; try { return (ME()?.offices || {})[k] || (WK()?.offices || {})[k] || ((WK()?.depts || []).find((x) => x.k === k) || {}).office || ''; } catch { return ''; } }
+const mgLabel = (k) => ((WK()?.depts || []).find((x) => x.k === k) || {}).label || DEPT_L[k] || k;
+async function erFab(id, line, p) {
+  const b = sheet(`<h3>Pass To</h3><div class="er-c" style="font-size:13px;color:#475467">${esc(p)}</div><div style="display:grid;gap:8px;margin-top:12px"><button class="btn" data-to="fabiron">Iron Fabrication</button><button class="btn" data-to="fabwood">Wooden Fabrication</button><button class="btn ghost" data-to="x">Cancel</button></div>`);
+  b.querySelectorAll('[data-to]').forEach((x) => (x.onclick = async () => { b.remove(); if (x.dataset.to === 'x') return; await erDo('fabRoute', { id, line, to: x.dataset.to }, `Passed to ${DEPT_L[x.dataset.to]}: ${p}`); }));
+}
+(function () { const st = document.createElement('style'); st.textContent = `
+  .mdc.subd{margin-left:14px;width:calc(100% - 14px)!important;box-sizing:border-box;border-left:3px solid #d9d6fe}
+  .mdc .mdc-p{display:block;font-size:10.5px;font-weight:700;color:#7a5af8;text-transform:uppercase;letter-spacing:.02em;margin:2px 0 0}
+  .mdc .mdc-o{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:#475467;margin-top:4px}
+  .dtag.o{background:#f4f3ff;color:#5925dc}
+  .mg-subs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:0 0 12px}
+  .mg-subs button{all:unset;box-sizing:border-box;background:#fff;border:1px solid #eaecf0;border-radius:12px;padding:10px 12px;display:grid;gap:3px;cursor:pointer;min-width:0}
+  .mg-subs b{font-size:13.5px;color:#101828}.mg-subs small{font-size:11.5px;color:#667085;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mg-subs span{font-size:12px;color:#344054;font-weight:600}.mg-subs i{font-style:normal;color:#b42318}
+  .sub header.top .tt{min-width:0}.sub header.top .tt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ivdg.subd{margin-left:14px;width:calc(100% - 14px)!important;box-sizing:border-box;border-left:3px solid #d9d6fe}
+  .mg-up{all:unset;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#1d4ed8;margin:0 0 10px;cursor:pointer}.mg-up svg{width:16px;height:16px}`; document.head.appendChild(st); })();
 </script>
 </body>
 </html>
