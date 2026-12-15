@@ -839,7 +839,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.44</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.46</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -3519,6 +3519,98 @@ async function fdaOpen(id) {
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
   } catch (e) { toast(e.message); }
 }
+
+/* v2.45 (PrintFlow v10.37): live welcome on every first screen (name, day, time), My Work (Pending / Updates / Activity),
+   live events as dropdowns with their files inside (photos, status) for every department and team member */
+(function () { const st = document.createElement('style'); st.textContent = `
+.hero.wh .wh-top{display:flex;align-items:flex-start;gap:12px;position:relative;z-index:1}.hero.wh .wh-top>div:first-child{flex:1;min-width:0}
+.hero.wh h2{margin:0;font-size:21px}.wh-clock{font-size:19px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);font-weight:800;letter-spacing:.5px;font-variant-numeric:tabular-nums;line-height:1.1;text-align:right;white-space:nowrap}.wh-clock small{display:block;font-size:11px;font-weight:700;opacity:.75;letter-spacing:.6px;text-transform:uppercase}
+.wh-pill{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;position:relative;z-index:1}
+.wk2{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;margin-top:12px}
+.wk2-s{display:flex;gap:4px;background:#f2f4f7;border-radius:12px;padding:3px}.wk2-s button{flex:1;padding:8px 0;border-radius:9px;font-size:12.5px;font-weight:700;color:#475467;display:flex;align-items:center;justify-content:center;gap:5px}
+.wk2-s button.on{background:#fff;color:#101828;box-shadow:0 1px 2px rgba(16,24,40,.1)}.wk2-s button i{font-style:normal;min-width:18px;height:18px;border-radius:9px;background:#e4e7ec;color:#344054;font-size:10.5px;display:inline-grid;place-items:center;padding:0 5px}.wk2-s button.on i{background:var(--blue);color:#fff}
+.wk2-r{display:flex;gap:10px;align-items:flex-start;padding:10px 2px;border-top:1px solid #f2f4f7}.wk2-r:first-of-type{border-top:0}.wk2-r .m{flex:1;min-width:0}.wk2-r b{display:block;font-size:14px}.wk2-r small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.wk2-r .dt{width:8px;height:8px;border-radius:50%;margin-top:6px;flex:none;background:var(--blue)}.wk2-r .dt.late{background:var(--bad)}.wk2-r .dt.pr{background:#12b76a}
+.wk2-l{margin-top:6px}.wk2-more{display:block;width:100%;margin-top:6px;padding:9px;border-radius:10px;font-weight:700;color:var(--blue);font-size:13px}
+.evx{background:#fff;border:1px solid var(--line);border-radius:18px;margin-bottom:10px;overflow:hidden}
+.evx-h{display:flex;gap:10px;align-items:center;padding:12px;cursor:pointer}.evx-h .av{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;flex:none}
+.evx-h .m{flex:1;min-width:0}.evx-h b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.evx-h small{display:block;color:var(--mut);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evx-h .cv{transition:transform .15s;color:#98a2b3;flex:none}.evx.open .evx-h .cv{transform:rotate(90deg)}
+.evx-n{display:flex;gap:6px;padding:0 12px 10px;flex-wrap:wrap}.evx-n span{font-size:11.5px;font-weight:700;border-radius:8px;padding:3px 8px;background:#f2f4f7;color:#475467}.evx-n span.ok{background:#ecfdf3;color:#067647}.evx-n span.w{background:#fffaeb;color:#b54708}.evx-n span.bad{background:#fef3f2;color:#b42318}
+.evx .prog{margin:0 12px 10px}.evx-b{display:none;border-top:1px solid #f2f4f7;padding:10px 10px 4px;background:#fafbfc}.evx.open .evx-b{display:block}
+.evx-a{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.evx-a .btn{flex:1;min-width:120px;padding:9px 10px;font-size:13px}.evx-b .ev-done{margin:0 0 8px;width:100%}`; document.head.appendChild(st); })();
+const whGreet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
+const whTime = () => new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }).toUpperCase();
+const whDay = () => new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const whRole = () => FEED?.dept || ({ ceo: 'CEO', director: 'Director', projecthead: 'Project Head', coordinator: 'Coordinator', designer: 'Creative', accounts: 'Finance', print: 'Printing', inventory: 'Inventory', production: 'Production' })[FEED?.role] || '';
+function welcome(extra = '') {
+  const nm = nice(FEED?.name || S?.name || ''); /* v2.46: no designation, time plain next to the day */
+  return `<div class="hero wh"><div class="wh-top"><div><h2><span class="wh-g">${whGreet()}</span>, ${esc(nm.split(' ')[0] || nm)}</h2><div class="d"><span class="wh-day">${esc(whDay())}</span> · <span class="wh-t">${whTime()}</span></div></div></div>${extra}</div>`;
+}
+setInterval(() => { document.querySelectorAll('.hero.wh').forEach((h) => { const t = h.querySelector('.wh-t'); if (t) t.textContent = whTime(); const g = h.querySelector('.wh-g'); if (g && g.textContent !== whGreet()) g.textContent = whGreet(); const d = h.querySelector('.wh-day'); if (d && d.textContent !== whDay()) d.textContent = whDay(); }); }, 1000);
+// ---------- My Work: Pending / Updates / Activity
+const WK2 = { seg: LS.get('wk2seg', 'pend') };
+function wk2Set(k) { WK2.seg = k; LS.set('wk2seg', k); const c = document.getElementById('wk2'); if (c) c.outerHTML = workCard(); }
+function workCard() {
+  const m = ME(), today = new Date().toISOString().slice(0, 10);
+  const pend = m ? (m.tasks || []).filter((t) => t.s === 'open' || t.s === 'progress').sort((a, b) => String(a.due || '9').localeCompare(String(b.due || '9'))) : [];
+  const notes = m ? (m.notes || []).filter((n) => n.s !== 'done' && n.day && n.day <= today) : [];
+  const upd = m ? (m.upd || []).slice().sort((a, b) => String(b.at).localeCompare(String(a.at))) : [];
+  const act = FEED.activity || [];
+  if (!m && !act.length) return '';
+  const fresh = upd.filter((u) => Date.now() - Date.parse(u.at) < 2 * 864e5).length;
+  const segs = [['pend', 'Pending', pend.length + notes.length], ['upd', 'Updates', fresh], ['act', 'Activity', 0]];
+  let body;
+  if (WK2.seg === 'upd') body = upd.length ? upd.slice(0, 6).map((u) => `<div class="wk2-r"><i class="dt"></i><div class="m"><b>${esc(u.t)}</b><small>${u.x ? esc(u.x) + ' · ' : ''}${esc(ago(u.at))}</small></div></div>`).join('') + `<button class="wk2-more" onclick="CLA.seg='cal';go('cal')">See all updates</button>` : '<div class="muted" style="padding:12px 4px">No updates from other departments yet.</div>';
+  else if (WK2.seg === 'act') body = act.length ? `<div class="wk2-l">${act.slice(0, 5).map(actRow).join('')}</div>` + (tabsFor().some(([k]) => k === 'activity') ? `<button class="wk2-more" onclick="go('activity')">See all activity</button>` : `<button class="wk2-more" onclick="go('updates')">See all updates</button>`) : '<div class="muted" style="padding:12px 4px">No activity yet.</div>';
+  else body = pend.length || notes.length ? [...pend.slice(0, 5).map((t) => { const late = t.due && t.due < today; return `<div class="wk2-r" onclick="CLA.seg='task';go('cal')"><i class="dt ${late ? 'late' : t.s === 'progress' ? 'pr' : ''}"></i><div class="m"><b>${esc(t.t)}</b><small>${esc(clDL(t.d))}${t.p ? ' · ' + esc(t.p) : ''} · ${t.s === 'progress' ? 'In progress' : 'To do'}${t.due ? ' · due ' + esc(dmy(t.due)) : ''}${late ? ' · Late' : ''}${t.u ? ' · Urgent' : ''}</small></div></div>`; }),
+    ...notes.slice(0, 3).map((n) => `<div class="wk2-r" onclick="CLA.seg='note';CLA.nf='open';go('cal')"><i class="dt"></i><div class="m"><b>${esc(n.t)}</b><small>Notepad${n.d ? ' · ' + esc(clDL(n.d)) : ''}${n.day ? ' · ' + esc(dmy(n.day)) : ''}</small></div></div>`)].join('') + `<button class="wk2-more" onclick="CLA.seg='task';go('cal')">Open My Tasks</button>`
+    : '<div class="muted" style="padding:12px 4px">Nothing pending. Well done.</div>';
+  return `<div class="wk2" id="wk2"><div class="wk2-s">${segs.map(([k, l, n]) => `<button class="${WK2.seg === k ? 'on' : ''}" onclick="wk2Set('${k}')">${l}${n ? `<i>${n}</i>` : ''}</button>`).join('')}</div>${body}</div>`;
+}
+// ---------- live events as dropdowns (files inside, with the person's own buttons: status, photos, view only for departments)
+const EVO = new Set(LS.get('evOpen', []));
+const evId = (e) => e.key + '|' + e.startDay;
+function evxBody(e) {
+  const its = (e.items || []).filter((x) => x.status !== 'deleted'), k = esc(e.key), d = esc(e.startDay);
+  const acts = [`<button class="btn ghost" onclick="openEvent('${k}')">${I.events} Open Event</button>`];
+  if (e.pdfId) acts.push(`<button class="btn ghost" onclick="openPdf('${e.pdfId}','${esc(e.client).replace(/'/g, "\\'")}','${esc(e.updatedAt || '')}')">${I.pdf} Live Report</button>`);
+  if (typeof evPhotos === 'function' && evPhotos(e).length) acts.push(`<button class="btn ghost" onclick="sharePhotos('${k}','${d}')">${I.share} Share</button>`);
+  return `<div class="evx-a">${acts.join('')}</div>${typeof venLine === 'function' ? venLine(e) : ''}${doneBtn(e)}${its.slice(0, 40).map((it) => itemCard(it)).join('')}${its.length > 40 ? `<button class="wk2-more" onclick="openEvent('${k}')">See all ${its.length} files</button>` : ''}${its.length ? '' : '<div class="muted" style="padding:10px">No files yet.</div>'}`;
+}
+function evDrop(e) {
+  const m = marks(e), id = evId(e), open = EVO.has(id), w = typeof whenOf === 'function' ? whenOf(e) : null;
+  return `<div class="evx ${open ? 'open' : ''}" data-ev="${esc(id)}"><div class="evx-h" onclick="evTog('${esc(id).replace(/'/g, "\\'")}')"><div class="av" style="background:${color(e.client)}">${esc(initials(e.client))}</div><div class="m"><b>${esc(e.client)}</b><small><span class="live" style="display:inline-flex"><i></i>LIVE</span> · ${esc(dmy(e.startDay))} – ${e.doneAt ? esc(dmy(e.endDay || e.doneAt)) : 'Ongoing'} · updated ${esc(ago(e.updatedAt))}</small></div><span class="cv">${I.chev}</span></div>
+    <div class="evx-n"><span>${e.files} Files</span><span class="ok">${m.ap}/${m.n} Done</span>${m.sb ? `<span>${m.sb} For OK</span>` : ''}${m.p ? `<span class="w">${m.p} Pending</span>` : ''}${m.rw ? `<span class="bad">${m.rw} Rework</span>` : ''}${m.left ? `<span>${m.left} Open</span>` : ''}</div>${evProg(e)}
+    <div class="evx-b">${open ? evxBody(e) : ''}</div></div>`;
+}
+function evTog(id) {
+  const el = document.querySelector(`.evx[data-ev="${CSS.escape(id)}"]`); if (!el) return;
+  const on = !el.classList.contains('open'); if (on) EVO.add(id); else EVO.delete(id); LS.set('evOpen', [...EVO].slice(-40));
+  if (on) { const e = FEED.events.find((x) => evId(x) === id); const b = el.querySelector('.evx-b'); if (e && b) b.innerHTML = evxBody(e); try { loadThumbs((e?.items || []).filter((x) => x.status !== 'deleted').slice(0, 40)); } catch { /* */ } }
+  el.classList.toggle('open', on);
+}
+const evDrops = (list) => list.map(evDrop).join('');
+// Today: new welcome + My Work + live events as dropdowns (the rest of Today stays)
+{ const _vt = vToday; vToday = function () {
+  const box = document.createElement('div'); box.innerHTML = _vt();
+  const hero = box.querySelector('.hero'); let extra = '';
+  if (hero) { const k = hero.querySelector('.kpis'); extra = (k ? k.outerHTML : '') + [...hero.querySelectorAll(':scope > .btn, :scope > .d:not(:first-of-type)')].map((x) => x.outerHTML).join(''); hero.remove(); }
+  [...box.querySelectorAll('.sec')].forEach((sc) => { if (/Live events/i.test(sc.textContent)) { let n = sc.nextElementSibling; while (n && n.classList.contains('ev')) { const x = n.nextElementSibling; n.remove(); n = x; } sc.remove(); } });
+  const live = FEED.events.length ? `<div class="sec"><h3>Live events</h3><span class="live"><i></i>${FEED.events.length}</span></div>${evDrops(FEED.events)}` : '';
+  return welcome(extra) + workCard() + live + box.innerHTML;
+}; }
+// Events tab: live events as dropdowns
+{ const _ve = vEvents; vEvents = function () { if (evTab === 'past') return _ve(); const box = document.createElement('div'); box.innerHTML = _ve(); const seg = box.querySelector('.seg2'); return (seg ? seg.outerHTML : '') + (FEED.events.length ? evDrops(FEED.events) : emptyBox('No live events right now. They appear here when files with your name (or your events) are shared.')); }; }
+// every other first screen (Dashboard, Print, My Files, Production, Inventory): the same welcome + My Work on top
+{ const _r = render; render = function () {
+  _r(); try {
+    if (!FEED || tab !== tabsFor()[0][0] || tab === 'today') return;
+    const v = document.querySelector('#main > .view'); if (!v || v.querySelector('.hero.wh')) return;
+    v.querySelectorAll(':scope > .hero').forEach((h) => { if (/Good (morning|afternoon|evening)/.test(h.textContent)) h.remove(); });
+    const sb = v.querySelector(':scope > .syncbar, :scope > .sync'); const html = welcome() + workCard();
+    if (sb) sb.insertAdjacentHTML('afterend', html); else v.insertAdjacentHTML('afterbegin', html);
+  } catch { /* */ } }; }
 </script>
 </body>
 </html>
