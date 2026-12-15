@@ -1,12 +1,12 @@
 // PrintFlow phone app - works offline, shows notifications.
-const VERSION = 'pf-app-v64';
+const VERSION = 'pf-app-v66';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/badge-96.png', './vendor/pdf.min.mjs', './vendor/pdf.worker.min.mjs'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('pf-app-') && k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('pf-app-') && k !== VERSION) /* only the old app copy is swapped – your data stays */.map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
@@ -14,7 +14,7 @@ self.addEventListener('fetch', (e) => {
   if (u.pathname.endsWith('install.html') || u.pathname.endsWith('pc-setup.html')) return; // v9.8.3: the install page always comes fresh from the web
   const fresh = u.pathname.endsWith('/') || u.pathname.endsWith('index.html') || u.pathname.endsWith('config.json');
   if (fresh) { // network first: new version / settings reach the phone
-    e.respondWith(fetch(e.request).then((r) => { const cp = r.clone(); caches.open(VERSION).then((c) => c.put(e.request, cp)); return r; }).catch(() => caches.match(e.request)));
+    e.respondWith(fetch(new Request(e.request.url, { cache: 'no-store', credentials: 'same-origin' })).then((r) => { /* v2.51: never the phone's old copy */ const cp = r.clone(); caches.open(VERSION).then((c) => c.put(e.request, cp)); return r; }).catch(() => caches.match(e.request)));
     return;
   }
   e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request).then((r) => { const cp = r.clone(); caches.open(VERSION).then((c) => c.put(e.request, cp)); return r; })));

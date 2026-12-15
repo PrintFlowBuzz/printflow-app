@@ -8,6 +8,31 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
+<meta name="pf-ver" content="2.52">
+<script>
+/* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
+   login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
+(function () {
+  if (/[?&]as=/.test(location.search) || window.PF_PREVIEW) return;
+  var cur = (document.querySelector('meta[name="pf-ver"]') || {}).content || '';
+  var KEY = 'pf.updTry';
+  function open(to) {
+    try { var t = JSON.parse(localStorage.getItem(KEY) || '{}'); if (t.v === to && Date.now() - t.at < 120000) return; localStorage.setItem(KEY, JSON.stringify({ v: to, at: Date.now() })); } catch (e) {}
+    var up = navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration().then(function (r) { return r && r.update(); }).catch(function () {}) : Promise.resolve();
+    var done = false, go = function () { if (done) return; done = true; location.replace(location.pathname + '?v=' + encodeURIComponent(to) + location.hash); };
+    up.then(go); setTimeout(go, 2500);
+  }
+  function check() {
+    if (!navigator.onLine) return;
+    fetch('./index.html?vc=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      var m = /<meta name="pf-ver" content="([^"]+)"/.exec(t || ''); if (m && m[1] && m[1] !== cur) open(m[1]);
+    }).catch(function () {});
+  }
+  window.pfVerCheck = check;
+  setTimeout(check, 1500); setInterval(check, 5 * 60000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') check(); });
+})();
+</script>
 <title>PrintFlow</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -839,7 +864,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.50</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.52</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -3830,6 +3855,45 @@ function ivPName(it) { if (it.roll || it.sheet) { const mid = (it.roll || it.she
   };
   try { return _il(); } finally { ivRow = _row; }
 }; }
+
+/* v2.52 (PrintFlow v10.44): "My Files" is now "Home"; the files are arranged event wise or date wise in dropdowns */
+(function () { const st = document.createElement('style'); st.textContent = `
+.mfv{display:flex;gap:4px;background:#e9edf3;border-radius:12px;padding:3px;margin:0 0 10px}.mfv button{flex:1;padding:8px 0;border-radius:9px;font-size:13px;font-weight:800;color:#475467}.mfv button.on{background:#fff;color:#101828;box-shadow:0 1px 2px rgba(16,24,40,.1)}
+.mfk{display:flex;gap:8px;margin:0 0 10px;font-size:12.5px;color:var(--mut);font-weight:700}.mfk b{color:#101828}
+.mfg{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}.mfg-h{display:flex;align-items:center;gap:10px;padding:12px;cursor:pointer}.mfg-h .av{width:36px;height:36px;border-radius:11px;color:#fff;font-weight:800;display:grid;place-items:center;font-size:12.5px;flex:none}
+.mfg-h .m{flex:1;min-width:0}.mfg-h b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mfg-h small{display:block;font-size:12px;color:var(--mut);margin-top:2px}.mfg-h .cv{color:#98a2b3;transition:transform .15s;flex:none}.mfg.open .mfg-h .cv{transform:rotate(90deg)}
+.mfg-t{display:flex;gap:5px;flex-wrap:wrap;padding:0 12px 10px}.mfg-t span{font-size:11px;font-weight:800;border-radius:7px;padding:2px 7px;background:#f2f4f7;color:#475467}.mfg-t .ok{background:#ecfdf3;color:#067647}.mfg-t .rw{background:#fef3f2;color:#b42318}.mfg-t .wt{background:#f4f3ff;color:#5925dc}
+.mfg-b{display:none;border-top:1px solid #f2f4f7;padding:10px 8px 2px;background:#fafbfc}.mfg.open .mfg-b{display:block}`; document.head.appendChild(st); })();
+I.mine = I.home; BAR_NAMES.mine = 'Home';
+{ const _t = tabsFor; tabsFor = function () { return _t().map(([k, l]) => (k === 'mine' ? ['mine', 'Home'] : [k, l])); }; }
+MF.v = LS.get('mfView', 'event'); const MFO = new Set(LS.get('mfOpen', []));
+function mfTog(k) { const el = document.querySelector(`.mfg[data-k="${CSS.escape(k)}"]`); if (!el) return; const on = !el.classList.contains('open'); if (on) MFO.add(k); else MFO.delete(k); LS.set('mfOpen', [...MFO].slice(-60)); if (on) { const b = el.querySelector('.mfg-b'); const g = (MF.groups || []).find((x) => x.k === k); if (b && g && !b.innerHTML) { b.innerHTML = g.items.map((it) => itemCard(it)).join(''); loadThumbs(g.items.slice(0, 60)); } } el.classList.toggle('open', on); }
+const mfDay = (iso) => { const d = new Date(iso || 0); if (isNaN(d)) return 'Earlier'; const t = new Date(); const k = (x) => x.toDateString(); if (k(d) === k(t)) return 'Today'; if (k(d) === k(new Date(Date.now() - 864e5))) return 'Yesterday'; return d.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }); };
+vMine = function () {
+  const all = myFiles(), c = { rework: 0, wait: 0, work: 0, done: 0 }; all.forEach((it) => c[mfKind(it)]++);
+  const list = MF.f === 'all' ? all : all.filter((it) => mfKind(it) === MF.f);
+  const chip = (k, l, n) => `<button class="${MF.f === k ? 'on' : ''}" onclick="MF.f='${k}';render()">${l}${n != null ? ` <b>${n}</b>` : ''}</button>`;
+  const by = new Map();
+  for (const it of [...list].sort((a, b) => String(b.at).localeCompare(String(a.at)))) {
+    let k, name, sub, color0;
+    if (MF.v === 'date') { k = 'd:' + new Date(it.at || 0).toDateString(); name = mfDay(it.at); sub = ''; }
+    else { const e = eventOf(it.id); k = 'e:' + (e ? e.key + '|' + e.startDay : String(it.client || 'Other').toLowerCase()); name = e?.client || it.client || 'Other'; sub = e ? `${dmy(e.startDay)} – ${e.doneAt ? dmy(e.endDay || e.doneAt) : 'Ongoing'}${(FEED.events || []).includes(e) ? ' · LIVE' : ' · Finished'}` : ''; color0 = name; }
+    if (!by.has(k)) by.set(k, { k, name, sub, color: color0, items: [] }); by.get(k).items.push(it);
+  }
+  const groups = [...by.values()]; MF.groups = groups;
+  if (groups.length && !groups.some((g) => MFO.has(g.k)) && !LS.get('mfOpenSet', 0)) { MFO.add(groups[0].k); }
+  const head = (g) => { const n = { rework: 0, wait: 0, work: 0, done: 0 }; g.items.forEach((it) => n[mfKind(it)]++); const sq = g.items.reduce((a, it) => a + sqfOf(it), 0);
+    return `<div class="mfg ${MFO.has(g.k) ? 'open' : ''}" data-k="${esc(g.k)}"><div class="mfg-h" onclick="LS.set('mfOpenSet',1);mfTog('${esc(g.k).replace(/'/g, "\\'")}')">${MF.v === 'date' ? `<div class="av" style="background:#1d4ed8">${I.cal}</div>` : `<div class="av" style="background:${color(g.color || g.name)}">${esc(initials(g.name))}</div>`}<div class="m"><b>${esc(g.name)}</b><small>${g.sub ? esc(g.sub) + ' · ' : ''}${g.items.length} file${g.items.length === 1 ? '' : 's'} · ${n0(sq)} sq ft</small></div><span class="cv">${I.chev}</span></div>
+      <div class="mfg-t"><span class="ok">${n.done} done</span>${n.work ? `<span>${n.work} in work</span>` : ''}${n.wait ? `<span class="wt">${n.wait} for approval</span>` : ''}${n.rework ? `<span class="rw">${n.rework} rework</span>` : ''}</div>
+      <div class="mfg-b">${MFO.has(g.k) ? g.items.map((it) => itemCard(it)).join('') : ''}</div></div>`; };
+  setTimeout(() => loadThumbs(groups.filter((g) => MFO.has(g.k)).flatMap((g) => g.items).slice(0, 60)), 50);
+  return `<div class="mfk"><span><b>${all.length}</b> files</span><span>·</span><span><b>${n0(all.reduce((a, it) => a + sqfOf(it), 0))}</b> sq ft</span><span>· last 30 days</span></div>
+    ${c.rework ? `<div class="lvl">Rework required (${c.rework}) – see the remarks inside</div>` : ''}
+    <div class="mfv"><button class="${MF.v === 'event' ? 'on' : ''}" onclick="MF.v='event';LS.set('mfView','event');render()">By Event</button><button class="${MF.v === 'date' ? 'on' : ''}" onclick="MF.v='date';LS.set('mfView','date');render()">By Date</button></div>
+    <div class="segx">${chip('all', 'All', all.length)}${chip('rework', 'Rework', c.rework)}${chip('wait', 'Approval', c.wait)}${chip('work', 'In work', c.work)}${chip('done', 'Done', c.done)}</div>
+    ${list.length ? `<button class="btn ghost" style="margin:0 0 12px" onclick="myFilesPdf()">${I.dl} Download this list (PDF)</button>` + groups.map(head).join('') : emptyBox(all.length ? 'No files here.' : 'No files shared from your PC in the last 30 days.')}`;
+};
+{ const _r = render; render = function () { _r(); try { if (FEED && tab === 'mine') { const t = $('#tt'); if (t) t.textContent = 'Home'; } } catch { /* */ } }; }
 </script>
 </body>
 </html>
