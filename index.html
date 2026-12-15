@@ -659,7 +659,7 @@ function shell() {
     <nav class="tabs ${tabsFor().length > 5 ? 'six' : ''}">${tabsFor().map(([k, l]) => `<button data-t="${k}" onclick="go('${k}')">${I[k]}<span>${l}</span>${k === 'updates' ? '<i class="dotb hidden" id="ub"></i>' : k === 'appr' ? '<i class="dotb hidden" id="ab"></i>' : k === 'reports' ? '<i class="dotb hidden" id="rb"></i>' : ''}</button>`).join('')}</nav>`;
   SHELL_ROLE = FEED?.role || 'coordinator'; SHELL_TABS = tabsFor().length;
   window.addEventListener('scroll', () => $('#top')?.classList.toggle('sc', scrollY > 4), { passive: true });
-  render();
+  try { render(); } catch (e) { console.warn('render', e); setTimeout(() => { try { render(); } catch { /* */ } }, 300); } // v2.50: a screen error never leaves the bottom bar half made
 }
 function go(t) {
   tab = t; closeSub();
@@ -839,7 +839,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.49</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.50</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -3794,7 +3794,8 @@ BAR_NAMES.reports = 'Reports';
 { const _s = shell; shell = function () { _s(); if (MG()) document.querySelectorAll('nav.tabs .more-b').forEach((x) => x.remove()); }; }
 { const _m = barMark; barMark = function () { if (MG()) return; _m(); }; }
 const mgHas = (k) => tabsFor().some(([x]) => x === k);
-vMHome = function () {
+vMHome = function () { try { return vMHome0(); } catch (e) { console.warn(e); return emptyBox('Could not show Home – pull down to refresh.'); } };
+function vMHome0() {
   const w = WK(), on = mgOn(), tot = (f) => on.reduce((a, d) => a + (d[f] || 0), 0), ok = mgOkList();
   const day = new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
   const quick = [['cal', 'Calendar', I.cal || I.events], ['ers', 'Projects', I.events], ['updates', 'Updates', I.upd], ['dash', 'Overview', I.dash], ['me', 'Me', I.me || I.dash]].filter(([k]) => mgHas(k));
@@ -3808,7 +3809,7 @@ vMHome = function () {
     <div class="mh-sec"><h3>Latest Updates</h3><button onclick="go('depts')">Departments ›</button></div>
     ${ups.length ? `<div class="mlu">${ups.map((u) => `<button onclick="MGD.tab='upd';mgDept('${esc(u.d.k)}')"><span class="dg">${esc(u.d.label)}</span><div class="m"><b>${esc(u.a)}: ${esc(u.t)}</b><small>${esc(nice(u.n || ''))} · ${esc(ago(u.at))}</small></div></button>`).join('')}</div>` : emptyBox('No updates from the departments in the last 4 days.')}
     <div class="muted" style="font-size:11.5px;text-align:center;margin:10px 0 4px">Departments updated ${esc(ago(w.at))}</div>`;
-};
+}
 // Reports (Management): every Final Report, event wise
 { const _r = render; render = function () { _r(); try { if (MG() && tab === 'reports') { const t = $('#tt'); if (t) t.textContent = 'Final Reports'; } } catch { /* */ } }; }
 // ---------- Inventory (everyone): one product = one heading, its sizes inside
