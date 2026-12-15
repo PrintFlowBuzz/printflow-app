@@ -839,7 +839,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.46</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.47</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -2298,7 +2298,7 @@ function openPastFiles(key, startDay, again = false) {
 .iv-sb input{flex:1;border:0;outline:0;background:transparent;font-size:16px;padding:12px 0;min-width:0}.iv-sb svg{width:18px;height:18px;color:#94a3b8;flex:none}.iv-sb button{color:#94a3b8;font-size:20px;line-height:1;padding:4px}
 .iv-ch{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.iv-ch::-webkit-scrollbar{display:none}
 .iv-ch button{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:#334155;white-space:nowrap}.iv-ch button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
-.iv-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 12px}.iv-sum div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}.iv-sum b{display:block;font-size:20px;color:#0f172a}.iv-sum span{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+.iv-sum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:4px 0 12px}.iv-sum div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}.iv-sum b{display:block;font-size:20px;color:#0f172a}.iv-sum span{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
 .iv-g{margin:0 0 12px}.iv-gh{display:flex;align-items:center;gap:8px;padding:8px 4px;font-weight:800;color:#0f172a;font-size:15px}.iv-gh small{color:#64748b;font-weight:600;font-size:12px;margin-left:auto;white-space:nowrap}.iv-gh svg{width:16px;height:16px;transition:transform .15s;color:#64748b}.iv-g.shut .iv-gh svg{transform:rotate(-90deg)}.iv-g.shut .iv-gl{display:none}
 .iv-gl{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}.iv-sub{padding:6px 14px;font-size:11.5px;font-weight:800;color:#475569;background:#f8fafc;border-top:1px solid #eef2f7;text-transform:uppercase;letter-spacing:.3px}
 .iv-it{display:flex;gap:12px;align-items:center;padding:10px 12px;border-top:1px solid #eef2f7}.iv-gl>.iv-it:first-child{border-top:0}
@@ -2357,8 +2357,8 @@ function vInv() {
   const cats = IVD.categories.filter((c) => !c.parent && IVD.items.some((x) => x.cat === c.id));
   const all = IVD.items, sum = (k) => all.reduce((a, x) => a + (x.n[k] || 0), 0);
   return `${seg}<div class="iv-sticky"><div class="iv-sb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="iv-q" type="search" enterkeyhint="search" placeholder="Search chair, kursi, code…" value="${esc(IVS.q)}" oninput="IVS.q=this.value;clearTimeout(IVS.t);IVS.t=setTimeout(ivPaint,90)">${IVS.q ? '<button onclick="IVS.q=\'\';$(\'#iv-q\').value=\'\';ivPaint()" aria-label="Clear">×</button>' : ''}</div>
-    <div class="iv-ch">${[['all', 'All'], ['avail', 'In Store'], ['event', 'At Events'], ['low', 'Low Stock']].map(([k, l]) => `<button class="${IVS.f === k ? 'on' : ''}" onclick="IVS.f='${k}';ivPaint(true)">${l}</button>`).join('')}${cats.length > 1 ? `<button class="${IVS.cat !== 'all' ? 'on' : ''}" onclick="ivCatPick()">${IVS.cat === 'all' ? 'Category' : esc(ivCat(IVS.cat)?.name || '')} ▾</button>` : ''}</div></div>
-    ${IVS.seg === 'stock' ? `<div class="iv-sum"><div><b>${ivN(sum('total'))}</b><span>Total</span></div><div><b>${ivN(sum('inStore'))}</b><span>In Store</span></div><div><b>${ivN(sum('atEvents'))}</b><span>At Events</span></div></div>` : ''}
+    <div class="iv-ch">${[['all', 'All'], ['avail', 'In-house'], ['event', 'At Events'], ['fix', 'Repair / Damaged'], ['low', 'Low Stock']].map(([k, l]) => `<button class="${IVS.f === k ? 'on' : ''}" onclick="IVS.f='${k}';ivPaint(true)">${l}</button>`).join('')}${cats.length > 1 ? `<button class="${IVS.cat !== 'all' ? 'on' : ''}" onclick="ivCatPick()">${IVS.cat === 'all' ? 'Category' : esc(ivCat(IVS.cat)?.name || '')} ▾</button>` : ''}</div></div>
+    ${IVS.seg === 'stock' ? `<div class="iv-sum"><div><b>${ivN(sum('total'))}</b><span>Total</span></div><div><b>${ivN(sum('inStore'))}</b><span>In-house</span></div><div><b>${ivN(sum('atEvents'))}</b><span>At Events</span></div><div><b>${ivN(sum('repair'))}</b><span>On Repair</span></div><div><b>${ivN(sum('damaged') + sum('lost'))}</b><span>Damaged</span></div></div>` : ''}
     <div id="iv-list">${ivListHtml()}</div>`;
 }
 function ivPaint(chips) { if (tab !== 'inv') return; if (chips || !$('#iv-list')) { const y = scrollY; render(); scrollTo({ top: y }); const q = $('#iv-q'); if (q && IVS.q && document.activeElement !== q) { /* keep */ } return; } $('#iv-list').innerHTML = ivListHtml(); }
@@ -2366,7 +2366,7 @@ function ivCatPick() {
   const cats = IVD.categories.filter((c) => !c.parent && IVD.items.some((x) => x.cat === c.id));
   sheet(`<h3>Category</h3>${[{ id: 'all', name: 'All Categories' }, ...cats].map((c) => `<button class="btn ghost" style="margin:6px 0;${IVS.cat === c.id ? 'border-color:#1d4ed8;color:#1d4ed8' : ''}" onclick="IVS.cat='${c.id}';$('.sheet-bg')?.remove();ivPaint(true)">${esc(c.name)}</button>`).join('')}`);
 }
-function ivItems() { return IVD.items.filter((it) => (IVS.cat === 'all' || it.cat === IVS.cat) && (IVS.f === 'all' || (IVS.f === 'avail' && it.n.inStore) || (IVS.f === 'event' && it.n.atEvents) || (IVS.f === 'low' && it.n.low)) && ivMatch(it, IVS.q)); }
+function ivItems() { return IVD.items.filter((it) => (IVS.cat === 'all' || it.cat === IVS.cat) && (IVS.f === 'all' || (IVS.f === 'avail' && it.n.inStore) || (IVS.f === 'event' && it.n.atEvents) || (IVS.f === 'low' && it.n.low) || (IVS.f === 'fix' && (it.n.repair || it.n.damaged || it.n.lost))) && ivMatch(it, IVS.q)); }
 function ivRow(it) {
   return `<div class="iv-it" onclick="ivOpen('${esc(it.id)}')">${ivThumb(it)}<div class="iv-m"><b>${esc(it.name)}</b><small>${esc([it.code, it.size, it.material, it.colour].filter(Boolean).join(' · '))}</small>
     <div class="iv-tags"><span class="iv-tag g">${ivN(it.n.inStore)} in store</span>${it.n.atEvents ? `<span class="iv-tag o">${ivN(it.n.atEvents)} at events</span>` : ''}${it.n.repair + it.n.damaged ? `<span class="iv-tag">${ivN(it.n.repair + it.n.damaged)} repair</span>` : ''}${it.n.low ? '<span class="iv-tag r">Low</span>' : ''}</div></div>
@@ -2453,7 +2453,7 @@ setTimeout(() => { invLoadSaved().then(() => { if (tab === 'inv') render(); }); 
   .tgrid.ti{grid-template-columns:minmax(0,1fr)}
   .kpi4{grid-template-columns:repeat(4,minmax(0,1fr))!important}
   .flt{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:none}
-  .iv-sum{grid-template-columns:repeat(3,minmax(0,200px))}
+  .iv-sum{grid-template-columns:repeat(5,minmax(0,180px))}
   .sub{max-width:none;left:96px}.sub main{max-width:1180px;margin:0 auto}.sub .top{padding-left:28px;padding-right:28px}
   .sheet-bg{align-items:center}.sheet{border-radius:22px;max-width:620px;max-height:88vh;overflow:auto;padding-bottom:20px}
   .toast{bottom:calc(28px + var(--safe-b))}
@@ -3433,7 +3433,7 @@ nav.tabs button.more-b .mdot{position:absolute;top:4px;left:calc(50% + 8px);widt
 .mr-g button i{position:absolute;top:6px;right:8px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:800;font-style:normal;display:flex;align-items:center;justify-content:center}`; document.head.appendChild(st); })();
 I.more = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>';
 // what matters most first; the person's own first tab (Dashboard / Today / Print / My Files / Production) always stays
-const BAR_PRI = ['appr', 'ers', 'events', 'cal', 'updates', 'inv', 'reports', 'activity', 'stock', 'today', 'me'];
+const BAR_PRI = ['appr', 'ers', 'events', 'inv', 'cal', 'updates', 'reports', 'activity', 'stock', 'today', 'me'];
 function barSplit() {
   const t = tabsFor(); if (t.length <= 5) return { main: t, more: [] };
   const first = t[0], rest = t.slice(1), main = [first];
@@ -3611,6 +3611,8 @@ const evDrops = (list) => list.map(evDrop).join('');
     const sb = v.querySelector(':scope > .syncbar, :scope > .sync'); const html = welcome() + workCard();
     if (sb) sb.insertAdjacentHTML('afterend', html); else v.insertAdjacentHTML('afterbegin', html);
   } catch { /* */ } }; }
+
+(function () { const st = document.createElement('style'); st.textContent = '.iv-sum div{padding:8px 6px!important}.iv-sum b{font-size:16px!important}.iv-sum span{font-size:9.5px!important;letter-spacing:.2px}'; document.head.appendChild(st); })();
 </script>
 </body>
 </html>
