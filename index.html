@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#f3f6fb">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -839,7 +839,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.48</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.49</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -1807,7 +1807,7 @@ function frGroups(list) { // Today / Yesterday / Fri, 05 Dec 2026
 function vReports() {
   const list = finals(), seen = LS.get('finSeen', ''), wait = (FEED.past || []).filter((e) => !e.finalId).length;
   return ``
-    + (list.length ? frGroups(list).map(([day, rows]) => `<div class="frd">${esc(day)}<span>${rows.length}</span></div>` + rows.map((e) => `<div class="card frc" onclick="openFinal('${esc(e.key)}','${esc(e.startDay)}')"><div class="ic">${I.pdf}</div><div class="m"><span class="k">FINAL REPORT</span>${seen && String(e.finalAt || '') > seen ? '<span class="nw">NEW</span>' : ''}<b>${esc(e.client)}</b><div class="s"><span class="by">Done by ${esc(nice(e.doneBy || ''))}</span><span class="dt">${esc(dmy(e.doneAt))} · ${e.files || 0} file${e.files === 1 ? '' : 's'}${e.pending ? ` · ${e.pending} pending` : ''}</span></div></div>${I.chev}</div>`).join('')).join('') : emptyBox('No final reports yet. They appear here when an event is marked Event Done.'))
+    + (list.length ? frGroups(list).map(([day, rows]) => `<div class="frd">${esc(day)}<span>${rows.length}</span></div>` + rows.map((e) => `<div class="card frc" onclick="openFinal('${esc(e.key)}','${esc(e.startDay)}')"><div class="ic">${I.pdf}</div><div class="m"><span class="k">FINAL REPORT</span>${seen && String(e.finalAt || '') > seen ? '<span class="nw">NEW</span>' : ''}<b>${esc(e.client)}</b><div class="s">${e.doneBy ? `<span class="by">Done by ${esc(nice(e.doneBy))}</span>` : ''}<span class="dt">${esc(dmy(e.doneAt))}${e.arch ? '' : ` · ${e.files || 0} file${e.files === 1 ? '' : 's'}`}${e.pending ? ` · ${e.pending} pending` : ''}</span></div></div>${I.chev}</div>`).join('')).join('') : emptyBox('No final reports yet. They appear here when an event is marked Event Done.'))
     + (wait ? `<div class="small-note" style="text-align:left">${wait} finished event${wait === 1 ? ' is' : 's are'} waiting for ${wait === 1 ? 'its' : 'their'} Final Report – the Master PC makes it within a minute.</div>` : '');
 }
 // v2.27: Activity = Pending / Done / Recent, each grouped Event → Department (only events that still exist)
@@ -3762,6 +3762,73 @@ function wkAssign() {
   b.querySelectorAll('#as-m button').forEach((x) => (x.onclick = () => { mode = x.dataset.m; b.querySelectorAll('#as-m button').forEach((y) => y.classList.toggle('on', y === x)); b.querySelector('#as-dw').style.display = mode === 'dept' ? '' : 'none'; b.querySelector('#as-pw').style.display = mode === 'person' ? '' : 'none'; }));
   setTimeout(() => b.querySelector('#as-t')?.focus(), 250);
 }
+
+/* v2.49 (PrintFlow v10.41): fixed screen (no zoom, no sideways move – only the inside scrolls); Management: Home without department
+   cards (Calendar + quick buttons, latest updates, live events), bar Home · Departments · Events · Reports · Inventory (no More, no Folder);
+   Inventory for everyone: one product = one heading with its sizes inside */
+(function () { const st = document.createElement('style'); st.textContent = `
+html,body{overflow-x:hidden;max-width:100%;touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior-x:none}
+#main,.sub main,.view{max-width:100%;overflow-x:hidden}
+.mdg{grid-template-columns:repeat(2,minmax(0,1fr))!important}.mdc{min-width:0;overflow:hidden}
+.mq{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 12px}.mq button{background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#344054;min-width:0}
+.mq button svg{width:20px;height:20px;color:var(--blue)}.mq button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mlu{background:#fff;border:1px solid var(--line);border-radius:14px;padding:2px 12px;margin-bottom:12px}.mlu button{display:flex;gap:9px;align-items:flex-start;width:100%;text-align:left;padding:9px 0;border-top:1px solid #f2f4f7}.mlu button:first-child{border-top:0}
+.mlu .dg{font-size:10px;font-weight:800;border-radius:6px;padding:2px 6px;background:#eff4ff;color:#1d4ed8;flex:none;margin-top:1px;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mlu .m{flex:1;min-width:0}.mlu b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mlu small{font-size:11.5px;color:var(--mut)}
+.mle{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:10px;width:100%;text-align:left}.mle .av{width:34px;height:34px;border-radius:11px;color:#fff;font-weight:800;display:grid;place-items:center;font-size:12.5px;flex:none}.mle .m{flex:1;min-width:0}.mle b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mle small{font-size:11.5px;color:var(--mut)}.mle .pc{font-weight:800;color:var(--blue);font-size:14px}
+.ivp{border:1px solid var(--line);border-radius:14px;margin:6px 0;overflow:hidden;background:#fff}.ivp-h{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer}.ivp-h .ic{width:40px;height:40px;border-radius:11px;background:#eff4ff;color:#1d4ed8;display:grid;place-items:center;flex:none}.ivp-h .ic svg{width:20px;height:20px}
+.ivp-h .m{flex:1;min-width:0}.ivp-h b{display:block;font-size:15px}.ivp-h small{display:block;font-size:12px;color:var(--mut);margin-top:2px}.ivp-h .t{text-align:right}.ivp-h .t b{font-size:18px}.ivp-h .t span{font-size:11px;color:var(--mut)}
+.ivp-h .cv{color:#98a2b3;transition:transform .15s}.ivp.open .ivp-h .cv{transform:rotate(90deg)}.ivp-b{display:none;border-top:1px solid #f2f4f7;padding:0 6px;background:#fafbfc}.ivp.open .ivp-b{display:block}`; document.head.appendChild(st); })();
+// no pinch / double-tap zoom (iPhone ignores user-scalable=no in some cases)
+['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', (e) => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+{ let last = 0; document.addEventListener('touchend', (e) => { const t = Date.now(); if (t - last < 320 && !e.target.closest('input,textarea,select,button,a,[onclick]')) e.preventDefault(); last = t; }, { passive: false }); }
+document.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+// ---------- Management: bar and Home
+BAR_NAMES.reports = 'Reports';
+{ const _t = tabsFor; tabsFor = function () {
+  const t = _t(); if (!MG()) return t;
+  const has = (k) => t.some(([x]) => x === k), rest = t.filter(([k]) => !['home', 'depts', 'events', 'reports', 'inv', 'folder', 'dash'].includes(k));
+  return [['home', 'Home'], ['depts', 'Departments'], ['events', 'Events'], ['reports', 'Reports'], ...(has('inv') ? [['inv', 'Inventory']] : []), ...rest, ['dash', 'Overview']];
+}; }
+{ const _b = barSplit; barSplit = function () { if (!MG()) return _b(); const t = tabsFor(); const main = t.filter(([k]) => ['home', 'depts', 'events', 'reports', 'inv'].includes(k)); return { main, more: t.filter((x) => !main.includes(x)) }; }; }
+{ const _s = shell; shell = function () { _s(); if (MG()) document.querySelectorAll('nav.tabs .more-b').forEach((x) => x.remove()); }; }
+{ const _m = barMark; barMark = function () { if (MG()) return; _m(); }; }
+const mgHas = (k) => tabsFor().some(([x]) => x === k);
+vMHome = function () {
+  const w = WK(), on = mgOn(), tot = (f) => on.reduce((a, d) => a + (d[f] || 0), 0), ok = mgOkList();
+  const day = new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+  const quick = [['cal', 'Calendar', I.cal || I.events], ['ers', 'Projects', I.events], ['updates', 'Updates', I.upd], ['dash', 'Overview', I.dash], ['me', 'Me', I.me || I.dash]].filter(([k]) => mgHas(k));
+  const ups = on.flatMap((d) => (d.ev || []).map((e) => ({ ...e, d }))).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 8);
+  const live = FEED.events || [];
+  return `<div class="mh-top"><span class="d">${esc(day)} · <span class="mh-t">${mgT()}</span></span><button class="btn" onclick="wkAssign()">${I.plus} Assign Task</button></div>
+    <div class="mq">${quick.map(([k, l, ic]) => `<button onclick="${k === 'cal' ? "CLA.seg='cal';" : ''}go('${k}')">${ic}<span>${l}</span></button>`).join('')}</div>
+    <div class="mk4"><button onclick="evTab='live';go('events')"><b>${live.length}</b><span>Live Events</span></button><button onclick="DPF.k='';wkAll('live')"><b>${tot('open') + tot('progress')}</b><span>Open Tasks</span></button><button class="r" onclick="wkAll('late')"><b>${tot('late')}</b><span>Late</span></button><button class="a" onclick="document.getElementById('mh-ok')?.scrollIntoView({behavior:'smooth'})"><b>${ok.n}</b><span>For Your OK</span></button></div>
+    ${ok.n ? `<div class="mh-sec" id="mh-ok"><h3>Needs Your OK</h3>${ok.more ? `<button onclick="wkAll('appr')">See all ›</button>` : ''}</div>${ok.html}` : ''}
+    ${live.length ? `<div class="mh-sec"><h3>Live Events</h3><button onclick="evTab='live';go('events')">All ${live.length} ›</button></div>${live.slice(0, 4).map((e) => { const p = mgProj(e), m = marks(e); return `<button class="mle" onclick="evTab='live';EVO.add('${esc(evId(e)).replace(/'/g, "\\'")}');go('events')"><div class="av" style="background:${color(e.client)}">${esc(initials(e.client))}</div><div class="m"><b>${esc(e.client)}</b><small>${esc(dmy(e.startDay))} – ${e.doneAt ? esc(dmy(e.endDay || e.doneAt)) : 'Ongoing'} · ${m.ap}/${m.n} done${p && p.depts.some((x) => x.late) ? ' · <span style="color:#b42318;font-weight:700">late</span>' : ''}</small></div>${p ? `<span class="pc">${p.pct || 0}%</span>` : ''}${I.chev}</button>`; }).join('')}` : ''}
+    <div class="mh-sec"><h3>Latest Updates</h3><button onclick="go('depts')">Departments ›</button></div>
+    ${ups.length ? `<div class="mlu">${ups.map((u) => `<button onclick="MGD.tab='upd';mgDept('${esc(u.d.k)}')"><span class="dg">${esc(u.d.label)}</span><div class="m"><b>${esc(u.a)}: ${esc(u.t)}</b><small>${esc(nice(u.n || ''))} · ${esc(ago(u.at))}</small></div></button>`).join('')}</div>` : emptyBox('No updates from the departments in the last 4 days.')}
+    <div class="muted" style="font-size:11.5px;text-align:center;margin:10px 0 4px">Departments updated ${esc(ago(w.at))}</div>`;
+};
+// Reports (Management): every Final Report, event wise
+{ const _r = render; render = function () { _r(); try { if (MG() && tab === 'reports') { const t = $('#tt'); if (t) t.textContent = 'Final Reports'; } } catch { /* */ } }; }
+// ---------- Inventory (everyone): one product = one heading, its sizes inside
+const IVPO = {};
+const ivStrip = (n) => String(n || '').replace(/\s*[-–(]?\s*\d+(\.\d+)?\s*[x×]\s*\d+(\.\d+)?\s*(ft|feet|in|inch|inches|mm|cm|m)?\)?(\s+\d+(\.\d+)?\s*mm)?\s*$/i, '').replace(/\s+\d+(\.\d+)?\s*(ft|feet|in|inch|inches|mm|cm|mtr|m)\b.*$/i, '').trim();
+function ivPKey(it) { return it.roll ? 'r:' + it.roll.media : it.sheet ? 's:' + it.sheet.media : 'n:' + ivStrip(it.name).toLowerCase(); }
+function ivPName(it) { if (it.roll || it.sheet) { const mid = (it.roll || it.sheet).media, m = (IVD.media || []).find((x) => x.id === mid); return m?.name || it.material || ivStrip(it.name); } return ivStrip(it.name) || it.name; }
+{ const _il = ivListHtml; ivListHtml = function () {
+  if (IVS.seg !== 'stock' || !IVD || IVS.q) return _il();
+  const all = ivItems(), by = {}; for (const it of all) (by[it.cat + '|' + (it.sub || '') + '|' + ivPKey(it)] ||= []).push(it);
+  const grp = new Map(); for (const [k, L] of Object.entries(by)) if (L.length > 1) L.forEach((it, i) => grp.set(it.id, { k, L, first: i === 0 }));
+  if (!grp.size) return _il();
+  const _row = ivRow;
+  ivRow = function (it) {
+    const g = grp.get(it.id); if (!g) return _row(it); if (!g.first) return '';
+    const L = g.L, tot = L.reduce((a, x) => a + (x.n.total || 0), 0), ins = L.reduce((a, x) => a + (x.n.inStore || 0), 0), ev = L.reduce((a, x) => a + (x.n.atEvents || 0), 0), low = L.filter((x) => x.n.low).length, open = IVPO[g.k];
+    return `<div class="ivp ${open ? 'open' : ''}"><div class="ivp-h" onclick="IVPO['${esc(g.k).replace(/'/g, "\\'")}']=!IVPO['${esc(g.k).replace(/'/g, "\\'")}'];this.parentNode.classList.toggle('open')"><div class="ic">${I.inv}</div><div class="m"><b>${esc(ivPName(L[0]))}</b><small>${L.length} sizes · ${ivN(ins)} in store${ev ? ` · ${ivN(ev)} at events` : ''}${low ? ` · ${low} low` : ''}</small></div><div class="t"><b>${ivN(tot)}</b><br><span>${esc(L[0].unit)}</span></div><span class="cv">${I.chev}</span></div><div class="ivp-b">${L.map(_row).join('')}</div></div>`;
+  };
+  try { return _il(); } finally { ivRow = _row; }
+}; }
 </script>
 </body>
 </html>
