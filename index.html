@@ -839,7 +839,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.47</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.48</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -2756,8 +2756,8 @@ function pastTog(h) {
 IVS.dshut = IVS.dshut || {}; IVS.dopen = IVS.dopen || {}; // v2.36: every department starts closed – open it to see its categories and items
 { const _il = ivListHtml; ivListHtml = function () {
     if (IVS.seg !== 'stock' || !IVD) return _il();
-    const all = ivItems(), depts = [...new Set(all.map((x) => x.dept || ''))];
-    if (depts.length < 2) return _il();
+    const all = ivItems().map((x) => (x.dept === 'inventory' ? { ...x, dept: '' } : x)), depts = [...new Set(all.map((x) => x.dept || ''))];
+    if (!depts.length) return _il(); /* v2.48: always department-wise, also when only one department has items */
     const order = Object.keys(DEPT_L); depts.sort((a, b) => (a === '' ? -1 : b === '' ? 1 : order.indexOf(a) - order.indexOf(b)));
     const _it = ivItems; let out = '';
     for (const d of depts) {
@@ -3613,6 +3613,155 @@ const evDrops = (list) => list.map(evDrop).join('');
   } catch { /* */ } }; }
 
 (function () { const st = document.createElement('style'); st.textContent = '.iv-sum div{padding:8px 6px!important}.iv-sum b{font-size:16px!important}.iv-sum span{font-size:9.5px!important;letter-spacing:.2px}'; document.head.appendChild(st); })();
+
+/* v2.48 (PrintFlow v10.40): Management app – Home (no welcome), Departments, Events (department progress), Inventory, More;
+   Assign Task to any department(s) or person; one tap from a department card to Pending · Updates · Activity · Events · Stock */
+(function () { const st = document.createElement('style'); st.textContent = `
+.mh-top{display:flex;align-items:center;gap:10px;margin:2px 0 10px}.mh-top .d{flex:1;color:var(--mut);font-size:13px;font-weight:600}.mh-top .btn{width:auto;padding:9px 14px;font-size:13.5px;flex:none}
+.mk4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:12px}.mk4 button{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:left}.mk4 b{display:block;font-size:20px;color:#101828}.mk4 span{font-size:9.5px;font-weight:800;letter-spacing:.3px;color:#667085;text-transform:uppercase;line-height:1.25;display:block}
+.mk4 .r b{color:#b42318}.mk4 .a b{color:#b54708}
+.mh-sec{display:flex;justify-content:space-between;align-items:center;margin:6px 2px 8px}.mh-sec h3{font-size:15.5px;margin:0}.mh-sec button{font-size:12.5px;font-weight:800;color:var(--blue)}
+.mok{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:7px;display:flex;gap:8px;align-items:center}.mok .m{flex:1;min-width:0}.mok b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mok small{font-size:11.5px;color:var(--mut)}
+.mok .y,.mok .n{border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;flex:none}.mok .y{background:var(--blue);color:#fff}.mok .n{background:#fef3f2;color:#b42318}
+.mdg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mdc{background:#fff;border:1px solid var(--line);border-radius:15px;padding:10px;text-align:left;display:block;width:100%}
+.mdc .h{display:flex;align-items:center;gap:6px}.mdc .h b{font-size:14px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mdc .dt{width:9px;height:9px;border-radius:50%;flex:none}
+.mdc small{display:block;font-size:11px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mdc .n{display:flex;gap:4px;margin:7px 0 6px;flex-wrap:wrap}.mdc .n span{font-size:10.5px;font-weight:800;border-radius:7px;padding:2px 6px;background:#f2f4f7;color:#475467}.mdc .n .l{background:#fef3f2;color:#b42318}.mdc .n .d{background:#ecfdf3;color:#067647}.mdc .n .o{background:#fffaeb;color:#b54708}
+.mdc .last{font-size:11px;color:#344054;border-top:1px solid #f2f4f7;padding-top:6px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:30px}
+.mdl .mdc{margin-bottom:8px}.mdl .bar2{height:6px;background:#eef2f6;border-radius:3px;overflow:hidden;margin-top:6px}.mdl .bar2 i{display:block;height:100%;background:#12b76a}
+.mg-tabs{display:flex;gap:4px;background:#e9edf3;border-radius:12px;padding:3px;margin:0 0 10px;overflow-x:auto}.mg-tabs button{flex:1;white-space:nowrap;padding:8px 8px;border-radius:9px;font-size:12.5px;font-weight:800;color:#475467}.mg-tabs button.on{background:#fff;color:#101828;box-shadow:0 1px 2px rgba(16,24,40,.1)}.mg-tabs b{font-size:10.5px;background:#e4e7ec;border-radius:8px;padding:0 5px;margin-left:3px}
+.mg-u{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 12px}.mg-u div{padding:9px 0;border-top:1px solid #f2f4f7}.mg-u div:first-child{border-top:0}.mg-u b{font-size:13.5px;display:block}.mg-u small{font-size:11.5px;color:var(--mut)}
+.mg-p{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}.mg-p b{font-size:14px;display:block}.mg-p small{font-size:11.5px;color:var(--mut)}
+.edl{padding:2px 0 8px}.edl div{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:4px 0}.edl b{width:92px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.edl .mb{flex:1;height:6px;background:#eef2f6;border-radius:3px;overflow:hidden}.edl .mb i{display:block;height:100%;background:var(--blue)}.edl .mb i.ok{background:#12b76a}.edl span{min-width:64px;text-align:right;color:#475467;font-weight:700;font-size:11.5px}.edl .lt{color:#b42318}
+.evx-s{display:flex;gap:4px;background:#e9edf3;border-radius:11px;padding:3px;margin:2px 0 10px}.evx-s button{flex:1;padding:7px 0;border-radius:8px;font-size:12px;font-weight:800;color:#475467}.evx-s button.on{background:#fff;color:#101828}`; document.head.appendChild(st); })();
+I.home = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>';
+I.depts = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>';
+Object.assign(BAR_NAMES, { home: 'Home', depts: 'Departments', dash: 'Overview' });
+const MG = () => isBoss() && !!WK() && !WK().off;
+{ const _t = tabsFor; tabsFor = function () {
+  const t = _t(); if (!MG()) return t;
+  const rest = t.filter(([k]) => !['dash', 'events', 'inv', 'home', 'depts'].includes(k));
+  return [['home', 'Home'], ['depts', 'Departments'], ['events', 'Events'], ...(t.some(([k]) => k === 'inv') ? [['inv', 'Inventory']] : []), ...rest, ['dash', 'Overview']];
+}; }
+{ const _b = barSplit; barSplit = function () { if (!MG()) return _b(); const t = tabsFor(); const main = t.filter(([k]) => ['home', 'depts', 'events', 'inv'].includes(k)).slice(0, 4); return { main, more: t.filter((x) => !main.includes(x)) }; }; }
+const mgT = () => new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }).toUpperCase();
+setInterval(() => document.querySelectorAll('.mh-t').forEach((x) => { x.textContent = mgT(); }), 1000);
+const mgOn = () => (WK()?.depts || []).filter((d) => d.on);
+const mgDot = (d) => (d.late ? '#f04438' : d.appr ? '#f79009' : '#12b76a');
+const mgLast = (d) => { const e = (d.ev || [])[0]; return e ? `${esc(e.a)}: ${esc(e.t)} · ${esc(ago(e.at))}` : '<span style="color:#98a2b3">No updates yet</span>'; };
+function mgOkList(max = 4) {
+  const w = WK(), ap = (w?.approvals || []).filter((a) => a.status === 'pending' && !wkSent('d:' + a.id));
+  const rows = ap.slice(0, max).map((a) => `<div class="mok"><div class="m"><b>${esc(a.title)}</b><small>${esc(dLabel(a.dept))} · ${esc(AK[a.kind] || 'Request')} · ${esc(nice(a.byName || ''))}</small></div><button class="y" onclick="wkDecide('${esc(a.id)}',true)">Approve</button><button class="n" onclick="wkDecide('${esc(a.id)}',false)">No</button></div>`).join('');
+  const np = (FEED.npAppr || []).map((a) => findItem(a.id)).filter(Boolean);
+  if (np.length) setTimeout(() => loadThumbs(np), 50);
+  return { n: ap.length + np.length + (FEED.orders || []).filter((o) => o.status === 'waiting').length, html: rows + (typeof ordersWaiting === 'function' ? ordersWaiting() : '') + (np.length ? `<div class="lvl">Done without photo (${np.length})</div>${np.slice(0, 3).map((it) => itemCard(it)).join('')}` : ''), more: ap.length > max };
+}
+function vMHome() {
+  const on = mgOn(), tot = (f) => on.reduce((a, d) => a + (d[f] || 0), 0), ok = mgOkList();
+  const day = new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+  return `<div class="mh-top"><span class="d">${esc(day)} · <span class="mh-t">${mgT()}</span></span><button class="btn" onclick="wkAssign()">${I.plus} Assign Task</button></div>
+    <div class="mk4"><button onclick="evTab='live';go('events')"><b>${FEED.events.length}</b><span>Live Events</span></button><button onclick="DPF.k='';wkAll('live')"><b>${tot('open') + tot('progress')}</b><span>Open Tasks</span></button><button class="r" onclick="wkAll('late')"><b>${tot('late')}</b><span>Late</span></button><button class="a" onclick="document.getElementById('mh-ok')?.scrollIntoView({behavior:'smooth'})"><b>${ok.n}</b><span>For Your OK</span></button></div>
+    ${ok.n ? `<div class="mh-sec" id="mh-ok"><h3>Needs Your OK</h3>${ok.more ? `<button onclick="wkAll('appr')">See all ›</button>` : ''}</div>${ok.html}` : ''}
+    <div class="mh-sec"><h3>Departments</h3><button onclick="go('depts')">All ${on.length} ›</button></div>
+    <div class="mdg">${on.map((d) => `<button class="mdc" onclick="mgDept('${esc(d.k)}')"><div class="h"><i class="dt" style="background:${mgDot(d)}"></i><b>${esc(d.label)}</b></div><small>${d.heads.length ? 'Head: ' + esc(d.heads.map(nice).join(', ')) : 'No Head picked'}</small>
+      <div class="n"><span>${d.open + d.progress} open</span>${d.late ? `<span class="l">${d.late} late</span>` : ''}${d.appr ? `<span class="o">${d.appr} for OK</span>` : ''}<span class="d">${d.doneToday || 0} done</span></div><div class="last">${mgLast(d)}</div></button>`).join('')}</div>
+    <div class="muted" style="font-size:11.5px;text-align:center;margin:14px 0 4px">Departments updated ${esc(ago(WK().at))}</div>`;
+}
+function vMDepts() {
+  const on = mgOn(), tot = (f) => on.reduce((a, d) => a + (d[f] || 0), 0);
+  return `<div class="mh-top"><span class="d">${on.length} departments</span><button class="btn ghost" onclick="wkReport('')">${I.pdf} Report</button><button class="btn" onclick="wkAssign()">${I.plus} Assign Task</button></div>
+    <div class="mk4"><button onclick="DPF.k='';wkAll('live')"><b>${tot('open') + tot('progress')}</b><span>Open</span></button><button class="r" onclick="wkAll('late')"><b>${tot('late')}</b><span>Late</span></button><button class="a" onclick="wkAll('appr')"><b>${tot('appr')}</b><span>For OK</span></button><button onclick="wkAll('done')"><b>${tot('doneWeek')}</b><span>Done (week)</span></button></div>
+    <div class="mdl">${on.map((d) => { const all = d.open + d.progress + d.doneWeek, pct = all ? Math.round((d.doneWeek / all) * 100) : 0; return `<button class="mdc" onclick="mgDept('${esc(d.k)}')"><div class="h"><i class="dt" style="background:${mgDot(d)}"></i><b>${esc(d.label)}</b><span style="color:#98a2b3">${I.chev}</span></div><small>${d.heads.length ? 'Head: ' + esc(d.heads.map(nice).join(', ')) : 'No Head picked'} · ${(d.people || []).length} ${(d.people || []).length === 1 ? 'person' : 'people'}</small>
+      <div class="n"><span>${d.open + d.progress} open</span>${d.late ? `<span class="l">${d.late} late</span>` : ''}${d.appr ? `<span class="o">${d.appr} for OK</span>` : ''}<span class="d">${d.doneToday || 0} done today</span><span>${d.doneWeek} this week</span></div><div class="last">${mgLast(d)}</div><div class="bar2"><i style="width:${pct}%"></i></div></button>`; }).join('')}</div>`;
+}
+// ---------- one department: Pending · Updates · Activity · Events · Stock
+let MGD = { k: '', tab: 'pend' };
+const mgActDept = (a, d) => { const v = (FEED.depts || {})[a.item?.vendor] || a.item?.dept || ''; return v && (String(v).toLowerCase() === d.label.toLowerCase() || v === d.k); };
+function mgDept(k, again = false) {
+  const w = WK(); if (!w) return; const d = (w.depts || []).find((x) => x.k === k); if (!d) return;
+  if (!again) { closeSub(); MGD = { k, tab: MGD.k === k ? MGD.tab : 'pend' }; }
+  SUB = { mg: k };
+  const tasks = (w.tasks || []).filter((t) => t.dept === k), live = tasks.filter((t) => t.status === 'open' || t.status === 'progress').sort((a, b) => (wkLate(b) - wkLate(a)) || (b.urgent - a.urgent)), appr = (w.approvals || []).filter((a) => a.dept === k && a.status === 'pending');
+  const acts = (FEED.activity || []).filter((a) => mgActDept(a, d)), projs = (w.projects || []).filter((p) => (p.depts || []).some((x) => x.k === k && x.total));
+  const stock = typeof IVD !== 'undefined' && IVD ? IVD.items.filter((x) => (x.dept || 'inventory') === k || (k === 'inventory' && !x.dept)) : null;
+  if (!stock && typeof invSync === 'function' && FEED.invAt !== undefined) invSync().then(() => { if (SUB?.mg === k) mgDept(k, true); }).catch(() => {});
+  const tabs = [['pend', 'Pending', live.length + appr.length], ['upd', 'Updates', (d.ev || []).length], ['act', 'Activity', acts.length], ['ev', 'Events', projs.length], ['stock', 'Stock', stock ? stock.length : 0]];
+  let body;
+  if (MGD.tab === 'upd') body = (d.ev || []).length ? `<div class="mg-u">${d.ev.map((e) => `<div><b>${esc(e.a)}: ${esc(e.t)}</b><small>${esc(nice(e.n || ''))} · ${esc(ago(e.at))}${e.p ? ' · ' + esc(e.p) : ''}${e.x ? ' – ' + esc(e.x) : ''}</small></div>`).join('')}</div>` : emptyBox('No updates in the last 4 days.');
+  else if (MGD.tab === 'act') body = acts.length ? acts.slice(0, 40).map(actRow).join('') : emptyBox('No file activity for this department.');
+  else if (MGD.tab === 'ev') body = projs.length ? projs.map((p) => { const x = p.depts.find((y) => y.k === k), pc = x.total ? Math.round((x.done / x.total) * 100) : 0; return `<div class="mg-p"><b>${esc(p.name || p.client)}</b><small>${esc(p.client || '')}${p.from ? ' · ' + esc(dmy(p.from)) : ''}${p.venue ? ' · ' + esc(p.venue) : ''} · ${esc(p.step || '')}</small><div class="edl"><div><b>${esc(d.label)}</b><span class="mb"><i class="${pc >= 100 ? 'ok' : ''}" style="width:${pc}%"></i></span><span class="${x.late ? 'lt' : ''}">${x.done}/${x.total}${x.late ? ' · late' : ''}</span></div></div></div>`; }).join('') : emptyBox('No events / projects with work for this department.');
+  else if (MGD.tab === 'stock') body = !stock ? emptyBox('Getting the stock…') : stock.length ? stock.slice(0, 120).map(ivRow).join('') : emptyBox('No stock items in this department.');
+  else body = (appr.length ? `<div class="lvl">Waiting for your OK (${appr.length})</div>${appr.map(apprCard).join('')}` : '') + (live.length ? live.slice(0, 120).map(taskRow).join('') : emptyBox('Nothing pending.'));
+  const box = again ? $('#sub') : document.createElement('div'); if (!box) return;
+  if (!again) { box.className = 'sub'; box.id = 'sub'; }
+  const y = box.scrollTop; DPF.k = k;
+  box.innerHTML = `<header class="top"><button class="icon-btn" onclick="closeSub()" aria-label="Back">${I.back}</button><div class="tt"><b>${esc(d.label)}</b><small>${d.heads.length ? 'Head: ' + esc(d.heads.map(nice).join(', ')) : 'No Head picked'} · ${(d.people || []).length} ${(d.people || []).length === 1 ? 'person' : 'people'}</small></div><button class="btn" style="width:auto;padding:8px 12px;font-size:13px;margin-left:auto" onclick="wkNewTask('${esc(k)}')">${I.plus} New Task</button></header>
+    <main style="padding-bottom:40px"><div class="view">
+      <div class="mk4"><button onclick="MGD.tab='pend';mgDept('${esc(k)}',true)"><b>${d.open + d.progress}</b><span>Open</span></button><button class="r" onclick="MGD.tab='pend';mgDept('${esc(k)}',true)"><b>${d.late}</b><span>Late</span></button><button onclick="MGD.tab='upd';mgDept('${esc(k)}',true)"><b>${d.doneToday || 0}</b><span>Done Today</span></button><button class="a" onclick="MGD.tab='pend';mgDept('${esc(k)}',true)"><b>${appr.length}</b><span>For OK</span></button></div>
+      <div class="mg-tabs">${tabs.map(([x, l, n]) => `<button class="${MGD.tab === x ? 'on' : ''}" onclick="MGD.tab='${x}';mgDept('${esc(k)}',true)">${l}${n ? `<b>${n}</b>` : ''}</button>`).join('')}</div>
+      ${body}</div></main>`;
+  if (!again) { document.body.appendChild(box); try { window.history.pushState({ sub: 1 }, ''); } catch {} } else box.scrollTop = y;
+  if (MGD.tab === 'act' || MGD.tab === 'pend') setTimeout(() => { try { loadThumbs((FEED.activity || []).map((a) => a.item).filter(Boolean).slice(0, 30)); } catch { /* */ } }, 50);
+}
+{ const _rr = reRender; reRender = function () { _rr(); if (SUB && SUB.mg && $('#sub')) mgDept(SUB.mg, true); }; }
+// ---------- Events (Management): each live event shows every department's progress, then Pending · Activity · Files
+const EVS = {};
+const mgNorm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const mgProj = (e) => { const c = mgNorm(e.client); return (WK()?.projects || []).find((p) => { const a = mgNorm(p.client), b = mgNorm(p.name); return c && (a === c || b === c || (a && (a.includes(c) || c.includes(a)))); }) || null; };
+function mgEvBody(e) {
+  const id = evId(e), seg = EVS[id] || 'dept', p = mgProj(e), w = WK();
+  const c = mgNorm(e.client), tasks = (w?.tasks || []).filter((t) => (t.status === 'open' || t.status === 'progress') && c && (mgNorm(t.project).includes(c) || mgNorm(t.title).includes(c)));
+  const acts = (FEED.activity || []).filter((a) => mgNorm(a.client || a.event?.client || a.item?.client) === c);
+  const segs = [['dept', 'Departments'], ['pend', `Pending${tasks.length ? ' ' + tasks.length : ''}`], ['act', 'Activity'], ['files', 'Files']];
+  let body;
+  if (seg === 'pend') body = tasks.length ? tasks.map(taskRow).join('') : '<div class="muted" style="padding:8px">No open tasks for this event.</div>';
+  else if (seg === 'act') body = acts.length ? acts.slice(0, 20).map(actRow).join('') : '<div class="muted" style="padding:8px">No activity yet.</div>';
+  else if (seg === 'files') body = evxBody(e);
+  else body = p ? `<div class="edl">${p.depts.filter((x) => x.total).map((x) => { const pc = Math.round((x.done / x.total) * 100); return `<div><b>${esc(dLabel(x.k))}</b><span class="mb"><i class="${pc >= 100 ? 'ok' : ''}" style="width:${pc}%"></i></span><span class="${x.late ? 'lt' : ''}">${x.done}/${x.total}${pc >= 100 ? ' ✓' : x.late ? ' · late' : ''}</span></div>`; }).join('') || '<div class="muted">No department lines on this project yet.</div>'}</div><div class="muted" style="font-size:11.5px;margin:2px 0 8px">${esc(p.no || '')} · ${esc(p.step || '')}</div>` : `<div class="muted" style="padding:6px 2px 10px;font-size:12.5px">No project is linked to this event – department lines show when its Event Sheet / Project is made.</div>${(() => { const by = {}; (e.items || []).filter((x) => x.status !== 'deleted').forEach((it) => { const k = (FEED.depts || {})[it.vendor] || it.dept || 'Other'; const o = (by[k] ||= { n: 0, d: 0 }); o.n++; if (it.st && FIN[it.st.s]) o.d++; }); return `<div class="edl">${Object.entries(by).map(([k, o]) => `<div><b>${esc(k)}</b><span class="mb"><i style="width:${Math.round((o.d / o.n) * 100)}%"></i></span><span>${o.d}/${o.n} files</span></div>`).join('')}</div>`; })()}`;
+  return `<div class="evx-s">${segs.map(([k, l]) => `<button class="${seg === k ? 'on' : ''}" onclick="EVS['${esc(id).replace(/'/g, "\\'")}']='${k}';mgEvFill('${esc(id).replace(/'/g, "\\'")}')">${l}</button>`).join('')}</div>${body}`;
+}
+function mgEvFill(id) { const el = document.querySelector(`.evx[data-ev="${CSS.escape(id)}"] .evx-b`), e = FEED.events.find((x) => evId(x) === id); if (el && e) { el.innerHTML = mgEvBody(e); if (EVS[id] === 'files') try { loadThumbs((e.items || []).slice(0, 40)); } catch { /* */ } } }
+{ const _xb = evxBody; evxBody = function (e) { return MG() ? mgEvBody(e) : _xb(e); }; }
+{ const _d = evDrop; evDrop = function (e) { const h = _d(e); if (!MG()) return h; const p = mgProj(e); return p ? h.replace('<span class="cv">', `<span style="font-weight:800;color:var(--blue);font-size:14px;margin-right:4px">${p.pct || 0}%</span><span class="cv">`) : h; }; }
+// ---------- render the new places
+{ const _r = render; render = function () {
+  if (FEED && MG() && ['home', 'depts'].includes(tab) && $('#main')) {
+    if (SHELL_ROLE !== null && (SHELL_ROLE !== (FEED.role || 'coordinator') || SHELL_TABS !== tabsFor().length)) return _r();
+    document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === tab));
+    $('#tt').textContent = tab === 'home' ? 'Home' : 'Departments'; $('#ts').textContent = `Updated ${ago(new Date(LS.get('feedAt', Date.now())).toISOString())}`;
+    $('#main').innerHTML = `<div class="view">${syncBar()}${tab === 'home' ? vMHome() : vMDepts()}</div>`; try { barMark(); } catch { /* */ } return;
+  }
+  if (FEED && isBoss() && !MG() && ['home', 'depts'].includes(tab)) tab = 'dash';
+  _r();
+}; }
+
+/* v2.48: Assign Task from Home – to department(s) or to one person, with event / project, due date, urgent */
+function wkAssign() {
+  const w = WK(); if (!w) return; const on = (w.depts || []).filter((d) => d.on), pick = new Set(); let mode = 'dept';
+  const ppl = []; for (const d of on) for (const p of d.people || []) if (!ppl.some((x) => x.u === p.u)) ppl.push({ ...p, d: d.k, dl: d.label }); ppl.sort((a, b) => String(a.n).localeCompare(String(b.n)));
+  const projs = [...new Set([...(w.projects || []).map((p) => p.name || p.client), ...FEED.events.map((e) => e.client)].filter(Boolean))];
+  const b = sheet(`<h3>Assign Task</h3>
+    <label class="fl">What needs to be done<input id="as-t" maxlength="160" placeholder="e.g. Check all JECC banners before 10 AM"></label>
+    <div class="fl" style="margin-bottom:4px">Give to</div><div class="evx-s" id="as-m"><button class="on" data-m="dept">Department(s)</button><button data-m="person">A Person</button></div>
+    <div id="as-dw"><div class="wk-deps" id="as-ds">${on.map((d) => `<button type="button" data-k="${esc(d.k)}">${esc(d.label)}</button>`).join('')}<button type="button" data-all="1">All</button></div></div>
+    <div id="as-pw" style="display:none"><label class="fl">Person<select id="as-p"><option value="">Choose a person</option>${ppl.map((p) => `<option value="${esc(p.u)}|${esc(p.d)}">${esc(nice(p.n))} · ${esc(p.dl)}${p.app ? ' (app)' : ''}</option>`).join('')}</select></label></div>
+    <label class="fl">Event / Project (optional)<select id="as-e"><option value="">–</option>${projs.map((x) => `<option>${esc(x)}</option>`).join('')}</select></label>
+    <div class="fl2"><label class="fl">Due date<input id="as-due" type="date"></label><label class="fl chk" style="align-self:end"><input id="as-u" type="checkbox"> Urgent</label></div>
+    <label class="fl">Details (optional)<textarea id="as-n" rows="2" maxlength="1000"></textarea></label>
+    <div class="row2"><button class="btn ghost" onclick="this.closest('.sheet-bg').remove()">Cancel</button><button class="btn" data-ok>Assign</button></div>`, async (bb, ok) => {
+    const base = { title: $('#as-t').value.trim(), note: $('#as-n').value.trim(), due: $('#as-due').value, urgent: $('#as-u').checked, project: $('#as-e').value };
+    if (base.title.length < 2) return toast('Write what needs to be done');
+    let jobs;
+    if (mode === 'person') { const v = $('#as-p').value; if (!v) return toast('Choose a person'); const [u, d] = v.split('|'); jobs = [{ ...base, dept: d, assignee: u }]; }
+    else { if (!pick.size) return toast('Pick a department'); jobs = [...pick].map((d) => ({ ...base, dept: d, assignee: '' })); }
+    ok.disabled = true;
+    try { for (const a of jobs) await call('work_task', { ...a, label: a.title, cid: Math.random().toString(36).slice(2) }); bb.remove(); toast(mode === 'person' ? `Task given to ${nice(($('#as-p')?.selectedOptions?.[0]?.text || '').split(' · ')[0])}` : jobs.length > 1 ? `Task sent to ${jobs.length} departments` : `Task sent to ${dLabel(jobs[0].dept)}`); wkSoon(); }
+    catch (e) { ok.disabled = false; toast(e.message); }
+  });
+  const sync = () => b.querySelectorAll('#as-ds [data-k]').forEach((x) => x.classList.toggle('on', pick.has(x.dataset.k)));
+  b.querySelectorAll('#as-ds button').forEach((x) => (x.onclick = () => { if (x.dataset.all) { if (pick.size === on.length) pick.clear(); else on.forEach((d) => pick.add(d.k)); } else if (pick.has(x.dataset.k)) pick.delete(x.dataset.k); else pick.add(x.dataset.k); sync(); }));
+  b.querySelectorAll('#as-m button').forEach((x) => (x.onclick = () => { mode = x.dataset.m; b.querySelectorAll('#as-m button').forEach((y) => y.classList.toggle('on', y === x)); b.querySelector('#as-dw').style.display = mode === 'dept' ? '' : 'none'; b.querySelector('#as-pw').style.display = mode === 'person' ? '' : 'none'; }));
+  setTimeout(() => b.querySelector('#as-t')?.focus(), 250);
+}
 </script>
 </body>
 </html>
