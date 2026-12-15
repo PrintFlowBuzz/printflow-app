@@ -839,7 +839,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.40</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.41</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -3287,6 +3287,132 @@ wkNewTask = function (k) {
       ${p.items.slice(0, 8).map((x) => `<small>${x.s === 'done' ? '<b style="color:#067647">Done</b>' : x.s === 'progress' ? '<b style="color:var(--blue)">Working</b>' : 'To do'} · ${esc(x.t)}${x.d ? ' · ' + esc(dLabel(x.d)) : ''}${x.p ? ' · ' + esc(x.p) : ''}</small>`).join('')}</div>`; }).join('')}`;
   return h.replace('<div class="muted" style="font-size:11.5px;text-align:center;margin:14px 0 4px">', box + '<div class="muted" style="font-size:11.5px;text-align:center;margin:14px 0 4px">');
 }; }
+
+/* v2.41 (PrintFlow v10.29.0): Calendar tab for every app user – Calendar · Notepad · My Tasks (· My Projects for Project Heads);
+   Sales project extras; changes wait on Google until the Master applies them (about 30 seconds) */
+(function () { const st = document.createElement('style'); st.textContent = `
+.cl-seg{display:flex;gap:4px;background:#e9eef5;border-radius:12px;padding:4px;margin:4px 0 12px;overflow-x:auto}.cl-seg button{flex:1;white-space:nowrap;padding:9px 10px;border-radius:9px;font-weight:700;font-size:13px;color:#475467}.cl-seg button.on{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(16,24,40,.12)}.cl-seg b{display:inline-block;min-width:18px;margin-left:4px;padding:0 5px;border-radius:9px;background:#d0d5dd;color:#344054;font-size:11px}
+.cm-h{display:flex;align-items:center;gap:8px;margin:0 0 8px}.cm-h b{flex:1;font-size:16px}.cm-h button{width:36px;height:36px;border-radius:10px;background:#fff;border:1px solid var(--line);font-size:18px;color:#344054}
+.cm-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px}.cm-g .h{font-size:10.5px;font-weight:700;color:#94a3b8;text-align:center;padding:2px 0 4px}
+.cm-d{aspect-ratio:1/1.05;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:5px;font-size:13px;font-weight:600;color:#344054;position:relative}.cm-d.o{opacity:0}.cm-d.t{color:var(--blue)}.cm-d.s{background:var(--blue);color:#fff}
+.cm-dots{display:flex;gap:2px;margin-top:4px;flex-wrap:wrap;justify-content:center;max-width:90%}.cm-dots i{width:5px;height:5px;border-radius:50%}
+.c-event{background:#12b76a}.c-setup{background:#1d4ed8}.c-task{background:#f79009}.c-note{background:#dd2590}.c-upd{background:#7a5af8}.c-done{background:#98a2b3}
+.cm-d.s .cm-dots i{box-shadow:0 0 0 1px #fff}
+.cl-sec{font-size:12px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#64748b;margin:16px 2px 8px}
+.cl-row{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:7px}.cl-row i.dt{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:none}.cl-row .m{flex:1;min-width:0}.cl-row b{font-size:14px;display:block}.cl-row small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.np-f{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:12px}.np-f input,.np-f select{width:100%;height:42px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:14px;background:#fff;margin-bottom:7px}.np-f .r2{display:flex;gap:7px}.np-f .r2>*{flex:1;min-width:0}
+.np-c{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}.np-c.progress{border-color:#b2ccff;background:#f5f8ff}.np-c.done{background:#f6fef9;border-color:#d1fadf}.np-c.done b{text-decoration:line-through;color:#64748b}
+.np-c .h{display:flex;gap:8px;align-items:flex-start}.np-c .h b{flex:1;font-size:14.5px}.np-c .h button{color:#94a3b8;font-size:20px;line-height:1;padding:0 4px}.np-c small{display:block;color:var(--mut);font-size:12px;margin-top:3px}
+.np-s{display:flex;gap:4px;background:#f2f4f7;border-radius:10px;padding:3px;margin-top:8px}.np-s button{flex:1;padding:7px 0;border-radius:8px;font-size:12.5px;font-weight:700;color:#475467}.np-s button.on.todo{background:#fff;color:#101828;box-shadow:0 1px 2px rgba(16,24,40,.1)}.np-s button.on.progress{background:var(--blue);color:#fff}.np-s button.on.done{background:#12b76a;color:#fff}
+.mt-c{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:8px}.mt-c.urg{border-color:#fda29b}.mt-c .h{display:flex;gap:8px}.mt-c .h b{flex:1;font-size:14.5px}.mt-c small{display:block;color:var(--mut);font-size:12px;margin-top:3px}.mt-c .b{display:flex;gap:6px;margin-top:9px}.mt-c .b .btn{flex:1;padding:9px 0;font-size:13px}
+.cl-pend{font-size:12px;color:#b54708;background:#fffaeb;border:1px solid #fedf89;border-radius:10px;padding:7px 10px;margin-bottom:10px}`; document.head.appendChild(st); })();
+I.cal = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h3M13 14h3M8 17h3"/></svg>';
+const ME = () => FEED?.me || null;
+const CLA = { m: '', sel: '', seg: 'cal', nf: 'open', local: {} };
+const clTod = () => new Date().toLocaleDateString('en-CA');
+const clDL = (k) => (FEED?.deptL || {})[k] || ({ sales: 'Sales', custservice: 'Customer Service', events: 'Events', creative: 'Creative', printing: 'Printing', fabrication: 'Fabrication', inventory: 'Inventory', production: 'Production', av: 'AV (Audio Visuals)', logistics: 'Logistics', finance: 'Finance' })[k] || k;
+{ const _t = tabsFor; tabsFor = function () { const t = _t(); if (ME() && !t.some(([k]) => k === 'cal')) t.splice(1, 0, ['cal', 'Calendar']); return t; }; }
+{ const _s = shell; shell = function () { _s(); const bs = [...document.querySelectorAll('nav.tabs button')]; if (bs.length > 7) { const u = bs.find((b) => b.dataset.t === 'updates'); if (u) u.style.display = 'none'; } }; } // 8 tabs: Updates opens from Calendar / Me
+{ const _r = render; render = function () {
+  if (tab === 'cal' && FEED && !ME()) tab = tabsFor()[0][0];
+  if (tab === 'cal' && FEED && $('#main')) { if (SHELL_ROLE !== null && (SHELL_ROLE !== (FEED.role || 'coordinator') || SHELL_TABS !== tabsFor().length)) return _r();
+    document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === tab)); $('#tt').textContent = 'Calendar'; $('#ts').textContent = `Updated ${ago(new Date(LS.get('feedAt', Date.now())).toISOString())}`;
+    $('#main').innerHTML = `<div class="view">${syncBar()}${vCal()}</div>`; clBadge(); return; }
+  _r(); clBadge(); }; }
+function clBadge() { const b = document.querySelector('nav.tabs button[data-t="cal"]'); const m = ME(); if (!b || !m) return; let i = b.querySelector('.dotb'); if (!i) { b.insertAdjacentHTML('beforeend', '<i class="dotb hidden"></i>'); i = b.querySelector('.dotb'); } const n = m.tasks.filter((t) => t.s === 'open').length + m.notes.filter((x) => x.s !== 'done' && x.day && x.day <= clTod()).length; i.textContent = n || ''; i.classList.toggle('hidden', !n); }
+const clPend = () => (ME()?.reqs || []).filter((r) => r.status === 'new');
+function vCal() {
+  const m = ME(); if (!m) return emptyBox('The Calendar appears when the Master PC is on the new version.');
+  const openT = m.tasks.filter((t) => t.s === 'open' || t.s === 'progress').length, openN = m.notes.filter((x) => x.s !== 'done').length;
+  const segs = [['cal', 'Calendar', 0], ['note', 'Notepad', openN], ['task', 'My Tasks', openT], ...(m.ph ? [['ph', 'My Projects', m.ph.length]] : [])];
+  if (!segs.some(([k]) => k === CLA.seg)) CLA.seg = 'cal';
+  const pend = clPend(), fail = (m.reqs || []).filter((r) => r.status === 'failed');
+  const hiddenUpd = [...document.querySelectorAll('nav.tabs button[data-t="updates"]')].some((b) => b.style.display === 'none');
+  return `<div class="cl-seg">${segs.map(([k, l, n]) => `<button class="${CLA.seg === k ? 'on' : ''}" onclick="CLA.seg='${k}';render()">${l}${n ? `<b>${n}</b>` : ''}</button>`).join('')}</div>
+    ${pend.length ? `<div class="cl-pend">Sending ${pend.length} change${pend.length === 1 ? '' : 's'} – the Master adds ${pend.length === 1 ? 'it' : 'them'} within a minute</div>` : ''}${fail.slice(-3).map((r) => `<div class="cl-pend" style="color:#b42318;background:#fef3f2;border-color:#fda29b">Not done: ${esc(r.label || '')} – ${esc(r.res || '')}</div>`).join('')}
+    ${CLA.seg === 'note' ? clNotes(m) : CLA.seg === 'task' ? clTasks(m) : CLA.seg === 'ph' ? clPH(m) : clMonth(m)}
+    ${hiddenUpd ? `<button class="btn ghost" style="margin-top:14px" onclick="go('updates')">${I.updates || ''} Open Updates</button>` : ''}`;
+}
+function clMonth(m) {
+  const today = clTod(); if (!CLA.m) CLA.m = today.slice(0, 7); if (!CLA.sel || !CLA.sel.startsWith(CLA.m)) CLA.sel = CLA.m === today.slice(0, 7) ? today : CLA.m + '-01';
+  const [y, mo] = CLA.m.split('-').map(Number), start = (new Date(y, mo - 1, 1).getDay() + 6) % 7, days = new Date(y, mo, 0).getDate();
+  const items = [...m.cal.map((x) => ({ day: x.day, k: x.k, t: x.k === 'setup' ? 'Setup: ' + x.t : x.t, id: x.id })), ...m.tasks.filter((t) => t.due && t.s !== 'done').map((t) => ({ day: t.due, k: 'task', t: t.t, sub: 'Task due · ' + clDL(t.d), tid: t.id })),
+    ...m.notes.filter((n) => n.day).map((n) => ({ day: n.day, k: 'note', t: n.t, sub: (n.time ? n.time + ' · ' : '') + (n.s === 'done' ? 'Done' : n.s === 'progress' ? 'In Progress' : 'To Do'), nid: n.id })),
+    ...m.upd.map((u) => ({ day: new Date(u.at).toLocaleDateString('en-CA'), k: 'upd', t: u.t, sub: new Date(u.at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) + (u.x ? ' · ' + u.x : ''), ers: u.ers }))];
+  const by = {}; for (const x of items) (by[x.day] ||= []).push(x);
+  const mv = (n) => { const d = new Date(y, mo - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+  let cells = ''; for (let i = 0; i < start; i++) cells += '<div class="cm-d o"></div>';
+  for (let d = 1; d <= days; d++) { const k = `${CLA.m}-${String(d).padStart(2, '0')}`, ks = [...new Set((by[k] || []).map((x) => x.k))].slice(0, 4);
+    cells += `<button class="cm-d ${k === today ? 't' : ''} ${k === CLA.sel ? 's' : ''}" onclick="CLA.sel='${k}';render()">${d}<span class="cm-dots">${ks.map((x) => `<i class="c-${x}"></i>`).join('')}</span></button>`; }
+  const sel = (by[CLA.sel] || []).sort((a, b) => ['event', 'setup', 'task', 'note', 'upd', 'done'].indexOf(a.k) - ['event', 'setup', 'task', 'note', 'upd', 'done'].indexOf(b.k));
+  const MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const work = sel.filter((x) => x.k !== 'upd'), up = sel.filter((x) => x.k === 'upd');
+  const row = (x) => `<div class="cl-row" onclick="${x.tid ? `CLA.seg='task';render()` : x.nid ? `CLA.seg='note';CLA.nf='open';render()` : (x.id || x.ers) && typeof erOk === 'function' && erOk() ? `ERX.sel=null;go('ers')` : ''}"><i class="dt c-${x.k}"></i><div class="m"><b>${esc(x.t)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</div></div>`;
+  return `<div class="cm-h"><button onclick="CLA.m='${mv(-1)}';CLA.sel='';render()">‹</button><b>${MN[mo - 1]} ${y}</b><button onclick="CLA.m='';CLA.sel='';render()" style="width:auto;padding:0 12px;font-size:13px;font-weight:700">Today</button><button onclick="CLA.m='${mv(1)}';CLA.sel='';render()">›</button></div>
+    <div class="cm-g">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x) => `<div class="h">${x}</div>`).join('')}${cells}</div>
+    <div class="cl-sec">${esc(new Date(CLA.sel + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'long', day: '2-digit', month: 'long' }))}</div>
+    ${work.length ? work.map(row).join('') : ''}<div class="cl-sec" style="margin-top:${work.length ? 12 : 0}px">Updates From Departments</div>${up.length ? up.map(row).join('') : '<div class="muted" style="font-size:13px;padding:2px 4px 8px">No updates on this day.</div>'}`;
+}
+function clNotes(m) {
+  const today = clTod(), N = m.notes, L = CLA.nf === 'done' ? N.filter((n) => n.s === 'done') : CLA.nf === 'today' ? N.filter((n) => n.day === today) : N.filter((n) => n.s !== 'done');
+  L.sort((a, b) => (a.s === 'progress' ? 0 : 1) - (b.s === 'progress' ? 0 : 1) || String(a.day || '9').localeCompare(String(b.day || '9')));
+  const deps = Object.keys(FEED.deptL || {}).filter((k) => k !== 'administration').map((k) => `<option value="${esc(k)}">${esc(clDL(k))}</option>`).join('');
+  return `<div class="np-f"><input id="np-t" maxlength="200" placeholder="Add a task to your notepad"><div class="r2"><input id="np-d" type="date" value="${esc(CLA.sel || today)}"><input id="np-tm" type="time"></div><select id="np-dep"><option value="">Tell a department (optional)</option>${deps}</select><button class="btn" onclick="npAddA()">Add</button></div>
+    <div class="cl-seg" style="margin-top:0">${[['open', 'Open'], ['today', 'Today'], ['done', 'Done']].map(([k, l]) => `<button class="${CLA.nf === k ? 'on' : ''}" onclick="CLA.nf='${k}';render()">${l}</button>`).join('')}</div>
+    ${L.length ? L.map((n) => `<div class="np-c ${n.s}"><div class="h"><b>${esc(n.t)}</b><button aria-label="Remove" onclick="npDelA('${esc(n.id)}')">×</button></div><small>${esc([n.day ? (n.day === today ? 'Today' : dmy(n.day)) + (n.time ? ' ' + n.time : '') : 'No date', n.d ? 'Tells ' + clDL(n.d) : '', n.p].filter(Boolean).join(' · '))}${n.day && n.day < today && n.s !== 'done' ? ' · <b style="display:inline;color:#b42318;font-size:12px">Late</b>' : ''}</small>
+      <div class="np-s">${[['todo', 'To Do'], ['progress', 'In Progress'], ['done', 'Done']].map(([k, l]) => `<button class="${n.s === k ? 'on ' + k : ''}" onclick="npSetA('${esc(n.id)}','${k}')">${l}</button>`).join('')}</div></div>`).join('') : emptyBox(CLA.nf === 'done' ? 'Nothing done yet.' : 'Nothing here. Add a task above.')}`;
+}
+const npIdA = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+async function meDo(kind, payload, label, local) {
+  try { await call(kind, { ...payload, label, cid: Math.random().toString(36).slice(2) }); if (local) local(); toast('Saved – PrintFlow adds it in a minute'); render(); setTimeout(() => refresh(), 35000); }
+  catch (e) { toast(e.message); }
+}
+function npAddA() {
+  const t = $('#np-t').value.trim(); if (t.length < 2) return toast('Write the task');
+  const n = { id: npIdA(), t, s: 'todo', day: $('#np-d').value, time: $('#np-tm').value, d: $('#np-dep').value, p: '' };
+  meDo('me_note', { fn: 'savePnote', args: { id: n.id, title: t, day: n.day, time: n.time, dept: n.d } }, 'Note: ' + t, () => ME().notes.unshift(n));
+}
+function npSetA(id, s) { const n = ME().notes.find((x) => x.id === id); if (!n || n.s === s) return; meDo('me_note', { fn: 'setPnote', args: { id, status: s } }, `${s === 'done' ? 'Done' : s === 'progress' ? 'Started' : 'To do'}: ${n.t}`, () => { n.s = s; }); }
+async function npDelA(id) { const n = ME().notes.find((x) => x.id === id); if (!n || !(await ask(`Remove "${n.t}" from your notepad?`, 'Remove'))) return; meDo('me_note', { fn: 'removePnote', args: { id } }, 'Removed: ' + n.t, () => { ME().notes = ME().notes.filter((x) => x.id !== id); }); }
+function clTasks(m) {
+  const today = clTod(), open = m.tasks.filter((t) => t.s === 'open' || t.s === 'progress'), done = m.tasks.filter((t) => t.s === 'done');
+  const pend = new Set(clPend().filter((r) => r.kind === 'me_task').map((r) => r.args?.id));
+  const card = (t) => `<div class="mt-c ${t.u ? 'urg' : ''}"><div class="h"><b>${esc(t.t)}</b><span class="wst ${esc(t.s)}">${esc(WST[t.s] || t.s)}</span></div>
+    <small>${esc([clDL(t.d), t.p, t.mine ? 'Given to you' : 'Whole department', t.due ? 'Due ' + dmy(t.due) : ''].filter(Boolean).join(' · '))}${t.due && t.due < today && t.s !== 'done' ? ' · <b style="display:inline;color:#b42318;font-size:12px">Late</b>' : ''}</small>
+    ${t.n ? `<small style="color:#344054;margin-top:6px">${esc(t.n)}</small>` : ''}${t.last ? `<small>${esc(t.last.a)} · ${esc(nice(t.last.n || ''))} · ${tm(t.last.at)}</small>` : ''}
+    ${pend.has(t.id) ? '<small style="color:#b54708;margin-top:8px">Sent – the Master adds it within a minute</small>' : `<div class="b">${t.s === 'open' ? `<button class="btn ghost" onclick="mtDo('${esc(t.id)}','start')">Start</button>` : ''}${t.s !== 'done' ? `<button class="btn ok" onclick="mtDo('${esc(t.id)}','done')">${I.check} Done</button>` : `<button class="btn ghost" onclick="mtDo('${esc(t.id)}','reopen')">Open Again</button>`}<button class="btn ghost" onclick="mtNote('${esc(t.id)}')">Note</button></div>`}</div>`;
+  return `${open.length ? open.map(card).join('') : emptyBox('No open tasks for you.')}${done.length ? `<div class="cl-sec">Done This Week</div>${done.slice(0, 20).map(card).join('')}` : ''}`;
+}
+function mtDo(id, act) { const t = ME().tasks.find((x) => x.id === id); meDo('me_task', { id, act }, `${act === 'done' ? 'Done' : act === 'start' ? 'Started' : 'Open again'}: ${t?.t || ''}`, () => { if (t) t.s = act === 'done' ? 'done' : act === 'start' ? 'progress' : 'open'; }); }
+function mtNote(id) { const t = ME().tasks.find((x) => x.id === id);
+  sheet(`<h3>Add Note</h3><div class="muted" style="margin:-4px 0 10px;font-size:13px">${esc(t?.t || '')}</div><label class="fl">Note<textarea id="mt-n" rows="3" maxlength="1000"></textarea></label><div class="row2"><button class="btn ghost" onclick="this.closest('.sheet-bg').remove()">Cancel</button><button class="btn" data-ok>Save Note</button></div>`,
+    (bb) => { const n = bb.querySelector('#mt-n').value.trim(); if (n.length < 2) return toast('Write the note'); bb.remove(); meDo('me_task', { id, act: 'comment', note: n }, 'Note: ' + (t?.t || '')); }); }
+function clPH(m) {
+  if (!m.ph.length) return emptyBox('No project for you yet. When Sales makes you the Project Head, it shows here.');
+  return m.ph.map((p) => `<div class="pj-c"><div class="h"><b>${esc(p.name)}</b><span>${p.pct}%</span></div><small>${esc([p.no, p.client, p.from ? dmy(p.from) : '', p.venue].filter(Boolean).join(' · '))}</small>
+    <div class="pj-bar"><i class="${p.pct >= 100 ? 'ok' : ''}" style="width:${p.pct}%"></i></div><small><b style="color:#101828;display:inline">${esc(p.step)}</b></small>
+    <div class="pj-chips">${Object.entries(p.prog || {}).map(([k, v]) => `<span class="${v.done >= v.total ? 'g' : ''}">${esc(clDL(k))} ${v.done}/${v.total}</span>`).join('') || '<span>Not shared yet</span>'}</div></div>`).join('');
+}
+/* Me page: Updates link when the Updates tab is hidden (8 tabs) */
+{ const _m = vMe; vMe = function () { const h = _m(); return [...document.querySelectorAll('nav.tabs button[data-t="updates"]')].some((b) => b.style.display === 'none') ? `<button class="btn ghost" style="margin-bottom:12px" onclick="go('updates')">Open Updates</button>` + h : h; }; }
+/* Sales: project extras on the project page – Client Confirmed, Close, Copy, From Template */
+{ const _o = erOne; erOne = function () {
+  const h = _o(), s = erSheet(); if (!s || FEED.ersMode !== 'sales') return h;
+  const st = s.status ? `<div class="er-c" style="padding:10px 12px"><small style="display:block;color:var(--mut)">Stage</small><b>${esc(s.status.step)}</b>${s.rev >= 0 ? `<div class="pj-bar"><i style="width:${s.status.pct}%"></i></div><small style="color:var(--mut)">${s.status.pct}% of the work done</small>` : ''}</div>` : '';
+  const acts = `<div class="wk-btns" style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px"><button class="btn ghost sm" onclick="erDo('setFlag',{id:'${esc(s.id)}',flag:'confirmed',on:${!s.confirmed}},'${s.confirmed ? 'Remove client OK' : 'Client confirmed'}')">${s.confirmed ? 'Remove Client OK' : 'Client Confirmed'}</button><button class="btn ghost sm" onclick="erCopyA('${esc(s.id)}')">Copy Project</button><button class="btn ghost sm" style="color:${s.closed ? 'inherit' : '#b42318'}" onclick="erCloseA('${esc(s.id)}',${!s.closed})">${s.closed ? 'Open Again' : 'Close Project'}</button></div>`;
+  return h.replace('<div class="seg2">', st + acts + '<div class="seg2">');
+}; }
+function erCopyA(id) { const s = (ERD.sheets || []).find((x) => x.id === id);
+  sheet(`<h3>Copy Project</h3><label class="fl">Event Name<input id="cp-n" value="${esc((s?.ev.name || '') + ' (copy)')}"></label><div class="row2"><button class="btn ghost" onclick="this.closest('.sheet-bg').remove()">Cancel</button><button class="btn" data-ok>Copy</button></div>`, (bb) => { const n = bb.querySelector('#cp-n').value.trim(); bb.remove(); erDo('copySheet', { id, name: n }, 'Copy: ' + n); }); }
+async function erCloseA(id, on) { if (on && !(await ask('Close this project?', 'Close'))) return; erDo('setFlag', { id, flag: 'closed', on }, on ? 'Close project' : 'Open project again'); }
+{ const _l = erList; erList = function () {
+  const h = _l(); if (FEED.ersMode !== 'sales' || !(ERD.templates || []).length) return h;
+  return h.replace('onclick="erNew()">+ New Project</button>', `onclick="erNew()">+ New Project</button><button class="btn ghost" style="margin:-4px 0 12px" onclick="erTplA()">New From Template</button>`);
+}; }
+function erTplA() {
+  sheet(`<h3>New From Template</h3><label class="fl">Template<select id="tp-t">${(ERD.templates || []).map((t) => `<option value="${esc(t.id)}">${esc(t.name)} (${t.lines} lines)</option>`).join('')}</select></label><label class="fl">Client<input id="tp-c"></label><label class="fl">Event Name<input id="tp-n"></label><div class="row2"><button class="btn ghost" onclick="this.closest('.sheet-bg').remove()">Cancel</button><button class="btn" data-ok>Make Project</button></div>`,
+    (bb) => { const c = bb.querySelector('#tp-c').value.trim(), n = bb.querySelector('#tp-n').value.trim(); if (!c || !n) return toast('Write the client and event'); const t = bb.querySelector('#tp-t').value; bb.remove(); erDo('copySheet', { tpl: t, client: c, name: n }, 'New project: ' + n); });
+}
 </script>
 </body>
 </html>
