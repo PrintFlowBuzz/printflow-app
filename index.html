@@ -839,7 +839,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.42</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.43</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -1792,7 +1792,7 @@ function actRow(a) {
   return `<div class="act" ${a.fid ? `onclick="openFile('${esc(a.fid)}')"` : ''}><div class="ic">${ic}</div><div class="m"><b>${esc(nice(a.by))}<span class="rolechip">${esc((ROLE_N[a.role] || a.role || '').toUpperCase())}</span></b>${esc(what)}${a.note && a.type !== 'photo' ? ` – “${esc(a.note)}”` : ''}<div class="s">${esc(a.file || '')}${a.client ? ' · ' + esc(a.client) : ''} · ${esc(dmy(a.at))} ${esc(tm(a.at))}</div></div></div>`;
 }
 // ---------------------------------------------------------------- v2.4: Reports tab (Final Reports of finished events)
-const finals = () => (FEED.past || []).filter((e) => e.finalId).sort((a, b) => String(b.doneAt || b.finalAt || '').localeCompare(String(a.doneAt || a.finalAt || '')) || String(a.client || '').localeCompare(String(b.client || ''))); // v2.10: by the day the event was done, newest first
+let finals = () => (FEED.past || []).filter((e) => e.finalId).sort((a, b) => String(b.doneAt || b.finalAt || '').localeCompare(String(a.doneAt || a.finalAt || '')) || String(a.client || '').localeCompare(String(b.client || ''))); // v2.10: by the day the event was done, newest first
 function newFinals() { if (!FEED?.reportsTab) return 0; let seen = LS.get('finSeen', null); if (!seen) { seen = new Date().toISOString(); LS.set('finSeen', seen); } return finals().filter((e) => String(e.finalAt || '') > seen).length; }
 function frGroups(list) { // Today / Yesterday / Fri, 05 Dec 2026
   const key = (iso) => { const d = new Date(iso || 0); return isNaN(d) ? '' : d.toDateString(); };
@@ -3324,7 +3324,7 @@ const clPend = () => (ME()?.reqs || []).filter((r) => r.status === 'new');
 function vCal() {
   const m = ME(); if (!m) return emptyBox('The Calendar appears when the Master PC is on the new version.');
   const openT = m.tasks.filter((t) => t.s === 'open' || t.s === 'progress').length, openN = m.notes.filter((x) => x.s !== 'done').length;
-  const segs = [['cal', 'Calendar', 0], ['note', 'Notepad', openN], ['task', 'My Tasks', openT], ...(m.ph ? [['ph', 'My Projects', m.ph.length]] : [])];
+  const segs = [['cal', 'Calendar', 0], ['note', 'Notepad', openN], ['task', (m.head || []).length ? 'Team Tasks' : 'My Tasks', openT], ...(m.ph ? [['ph', 'My Projects', m.ph.length]] : [])];
   if (!segs.some(([k]) => k === CLA.seg)) CLA.seg = 'cal';
   const pend = clPend(), fail = (m.reqs || []).filter((r) => r.status === 'failed');
   const hiddenUpd = [...document.querySelectorAll('nav.tabs button[data-t="updates"]')].some((b) => b.style.display === 'none');
@@ -3468,6 +3468,56 @@ function barMore() {
   const b = sheet(`<div class="mr-sheet"><div class="mr-me"><span class="av">${esc(String(nm).split(/\s+/).map((x) => x[0]).join('').slice(0, 2).toUpperCase())}</span><div><b>${esc(nice(nm))}</b><small>${esc(role)}</small></div></div>
     <div class="mr-g">${more.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-go="${k}">${I[k] || I.more}<span>${esc(BAR_NAMES[k] || l)}</span>${cnt(k) ? `<i>${esc(cnt(k))}</i>` : ''}</button>`).join('')}</div></div>`);
   b.querySelectorAll('[data-go]').forEach((x) => (x.onclick = () => { b.remove(); go(x.dataset.go); }));
+}
+
+/* v2.43 (PrintFlow v10.34): older Final Reports – the Master's full list – stay in the Reports tab */
+{ const _f = finals; finals = function () { const a = _f(), arch = (FEED.finArch || []).map((x) => ({ key: x.key, startDay: x.startDay, client: x.client, finalId: x.fileId, finalAt: x.at, doneAt: x.at, arch: 1, files: '' })); return a.concat(arch).sort((p, q) => String(q.doneAt || q.finalAt || '').localeCompare(String(p.doneAt || p.finalAt || ''))); }; }
+{ const _o = openFinal; openFinal = function (key, startDay) { const e = (FEED.past || []).find((x) => x.key === key && x.startDay === startDay && x.finalId); if (e) return _o(key, startDay); const a = (FEED.finArch || []).find((x) => x.key === key && x.startDay === startDay); if (a) openPdf(a.fileId, `${a.client} – Final Report`, a.at); }; }
+
+/* v2.43 (PrintFlow v10.34): Folder – the person's own files; a Department Head also sees the team's folders (in More) */
+(function () { const st = document.createElement('style'); st.textContent = `
+.fd-seg{display:flex;gap:4px;background:#f2f4f7;border-radius:12px;padding:3px;margin-bottom:12px}.fd-seg button{flex:1;padding:9px 0;border-radius:9px;font-size:13px;font-weight:700;color:#475467}.fd-seg button.on{background:#fff;color:#101828;box-shadow:0 1px 2px rgba(16,24,40,.1)}
+.fd-c{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 12px;margin-bottom:10px}
+.fd-f{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f2f4f7}.fd-f:first-child{border-top:0}.fd-f .m{flex:1;min-width:0}.fd-f b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fd-f small{display:block;color:var(--mut);font-size:12px}
+.fd-x{width:36px;height:36px;border-radius:10px;background:#eef4ff;color:var(--blue);display:grid;place-items:center;font-size:10px;font-weight:800;text-transform:uppercase;flex:none}
+.fd-f .btn{padding:8px 14px;font-size:12.5px;flex:none;width:auto;margin:0;min-width:0}
+.fd-h{font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;margin:14px 2px 6px}`; document.head.appendChild(st); })();
+I.folder = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>';
+BAR_NAMES.folder = 'Folder';
+const FDA = { seg: 'mine' };
+const fdaOn = () => !!ME()?.folder;
+{ const _t = tabsFor; tabsFor = function () { const t = _t(); if (fdaOn() && !t.some(([k]) => k === 'folder')) t.push(['folder', 'Folder']); return t; }; }
+{ const _r = render; render = function () {
+  if (tab === 'folder' && FEED && !fdaOn()) tab = tabsFor()[0][0];
+  if (tab === 'folder' && FEED && $('#main')) { if (SHELL_ROLE !== null && (SHELL_ROLE !== (FEED.role || 'coordinator') || SHELL_TABS !== tabsFor().length)) return _r();
+    document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === tab)); $('#tt').textContent = 'Folder'; $('#ts').textContent = `Updated ${ago(new Date(LS.get('feedAt', Date.now())).toISOString())}`;
+    $('#main').innerHTML = `<div class="view">${syncBar()}${vFolder()}</div>`; try { barMark(); } catch { /* */ } return; }
+  _r(); }; }
+const fdaExt = (n) => (String(n).match(/\.([a-z0-9]{1,4})$/i)?.[1] || 'file');
+const fdaSz = (n) => !n ? '' : n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+function fdaRow(f, who) {
+  const when = f.at ? new Date(f.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '';
+  return `<div class="fd-f"><div class="fd-x">${esc(fdaExt(f.name))}</div><div class="m"><b>${esc(f.name)}</b><small>${esc([who ? f.who : '', clDL(f.d), when, fdaSz(f.size)].filter(Boolean).join(' · '))}</small></div><button class="btn" onclick="fdaOpen('${esc(f.id)}')">Open</button></div>`;
+}
+function vFolder() {
+  const fo = ME()?.folder; if (!fo) return emptyBox('Your folder appears when the Master PC is on the new version.');
+  const head = (fo.heads || []).length;
+  if (!head) FDA.seg = 'mine';
+  const seg = head ? `<div class="fd-seg"><button class="${FDA.seg === 'mine' ? 'on' : ''}" onclick="FDA.seg='mine';render()">My Folder</button><button class="${FDA.seg === 'team' ? 'on' : ''}" onclick="FDA.seg='team';render()">Team Folders</button></div>` : '';
+  if (FDA.seg === 'mine') return seg + (fo.mine.length ? `<div class="fd-c">${fo.mine.map((f) => fdaRow(f)).join('')}</div>` : emptyBox('No files yet. Files you put in your folder on the PC show here.'));
+  const by = {}; for (const f of fo.team) ((by[f.d] ||= {})[f.who || '–'] ||= []).push(f);
+  const ks = Object.keys(by);
+  return seg + (ks.length ? ks.map((d) => `<div class="fd-h">${esc(clDL(d))}</div>${Object.entries(by[d]).map(([n, fs]) => `<div class="fd-c"><div class="fd-h" style="margin:10px 0 2px;color:#101828;text-transform:none;letter-spacing:0;font-size:14px">${esc(nice(n))} <span style="color:var(--mut);font-weight:600;font-size:12px">· ${fs.length} ${fs.length === 1 ? 'File' : 'Files'}</span></div>${fs.map((f) => fdaRow(f)).join('')}</div>`).join('')}`).join('') : emptyBox('No files from your team yet.'));
+}
+async function fdaOpen(id) {
+  try {
+    toast('Opening…');
+    const r = await call('dfile', { id }), bin = new Uint8Array(await (await fetch(`data:${r.mime || 'application/octet-stream'};base64,` + r.data)).arrayBuffer());
+    const file = new File([bin], r.name || 'file', { type: r.mime || 'application/octet-stream' });
+    if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] }) && !/^image\/|pdf/.test(file.type)) { try { await navigator.share({ files: [file], title: file.name }); return; } catch { /* closed */ } }
+    const url = URL.createObjectURL(file), a = document.createElement('a'); a.href = url; if (!/^image\/|pdf/.test(file.type)) a.download = file.name; else a.target = '_blank';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (e) { toast(e.message); }
 }
 </script>
 </body>
