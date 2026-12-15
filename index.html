@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.55">
+<meta name="pf-ver" content="2.56">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -864,7 +864,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.55</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.56</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -2174,7 +2174,7 @@ function vWork() {
   const wait = (w.approvals || []).filter((a) => a.status === 'pending');
   const pend = wkPend(), fail = (w.reqs || []).filter((r) => r.status === 'failed' && Date.now() - Date.parse(r.doneAt || r.at) < 864e5);
   return `<div class="wk-act"><button class="btn" onclick="wkNewTask('')">${I.plus} New Task</button><button class="btn ghost" onclick="wkReport('')">${I.pdf} Report</button></div>
-    ${pend.length ? `<div class="wk-note">${I.clock}<span>${pend.length} change${pend.length === 1 ? '' : 's'} sent – the Master adds ${pend.length === 1 ? 'it' : 'them'} within a minute</span></div>` : ''}
+    ${pend.length ? `<div class="wk-note">${I.clock}<span>${pend.length} change${pend.length === 1 ? '' : 's'} sent – updating</span></div>` : ''}
     ${fail.map((r) => `<div class="wk-note bad">${I.x}<span>${esc(r.label || r.args?.title || 'Change')} – ${esc(r.res || 'not done')}</span></div>`).join('')}
     <div class="kpi4">${[[tot('open') + tot('progress'), 'Open tasks', 'b', "DPF.k='';wkAll('live')"], [tot('late'), 'Overdue', 'r', "wkAll('late')"], [wait.length, 'Waiting for OK', 'v', "wkAll('appr')"], [tot('doneWeek'), 'Done this week', 'g', "wkAll('done')"]]
       .map(([v, l, cl, onc]) => `<button type="button" class="kp ${cl}" onclick="${onc}"><b>${v}</b><span>${esc(l)}</span>${I.chev}</button>`).join('')}</div>
@@ -2279,7 +2279,7 @@ function wkTask(id) {
   }; });
 }
 let wkT = null;
-function wkSoon() { clearTimeout(wkT); refresh().catch(() => {}); wkT = setTimeout(() => refresh().catch(() => {}), 40000); }
+function wkSoon() { clearTimeout(wkT); liveSoon(); wkT = setTimeout(() => refresh().catch(() => {}), 12000); }
 // ---- report (PDF in the PrintFlow look)
 function wkReport(k) {
   const w = WK(); if (!w) return;
@@ -3355,7 +3355,7 @@ function vCal() {
   const pend = clPend(), fail = (m.reqs || []).filter((r) => r.status === 'failed');
   const hiddenUpd = [...document.querySelectorAll('nav.tabs button[data-t="updates"]')].some((b) => b.style.display === 'none');
   return `<div class="cl-seg">${segs.map(([k, l, n]) => `<button class="${CLA.seg === k ? 'on' : ''}" onclick="CLA.seg='${k}';render()">${l}${n ? `<b>${n}</b>` : ''}</button>`).join('')}</div>
-    ${pend.length ? `<div class="cl-pend">Sending ${pend.length} change${pend.length === 1 ? '' : 's'} – the Master adds ${pend.length === 1 ? 'it' : 'them'} within a minute</div>` : ''}${fail.slice(-3).map((r) => `<div class="cl-pend" style="color:#b42318;background:#fef3f2;border-color:#fda29b">Not done: ${esc(r.label || '')} – ${esc(r.res || '')}</div>`).join('')}
+    ${pend.length ? `<div class="cl-pend">Sending ${pend.length} change${pend.length === 1 ? '' : 's'} – updating</div>` : ''}${fail.slice(-3).map((r) => `<div class="cl-pend" style="color:#b42318;background:#fef3f2;border-color:#fda29b">Not done: ${esc(r.label || '')} – ${esc(r.res || '')}</div>`).join('')}
     ${CLA.seg === 'note' ? clNotes(m) : CLA.seg === 'task' ? clTasks(m) : CLA.seg === 'ph' ? clPH(m) : clMonth(m)}
     ${hiddenUpd ? `<button class="btn ghost" style="margin-top:14px" onclick="go('updates')">${I.updates || ''} Open Updates</button>` : ''}`;
 }
@@ -3390,7 +3390,7 @@ function clNotes(m) {
 }
 const npIdA = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 async function meDo(kind, payload, label, local) {
-  try { await call(kind, { ...payload, label, cid: Math.random().toString(36).slice(2) }); if (local) local(); toast('Saved – PrintFlow adds it in a minute'); render(); setTimeout(() => refresh(), 35000); }
+  try { await call(kind, { ...payload, label, cid: Math.random().toString(36).slice(2) }); if (local) local(); toast('Saved'); render(); liveSoon(); }
   catch (e) { toast(e.message); }
 }
 function npAddA() {
@@ -3406,7 +3406,7 @@ function clTasks(m) {
   const card = (t) => `<div class="mt-c ${t.u ? 'urg' : ''}"><div class="h"><b>${esc(t.t)}</b><span class="wst ${esc(t.s)}">${esc(WST[t.s] || t.s)}</span></div>
     <small>${esc([clDL(t.d), appOff(t.d), t.p, t.mine ? 'Given to you' : 'Whole department', t.due ? 'Due ' + dmy(t.due) : ''].filter(Boolean).join(' · '))}${t.due && t.due < today && t.s !== 'done' ? ' · <b style="display:inline;color:#b42318;font-size:12px">Late</b>' : ''}</small>
     ${t.n ? `<small style="color:#344054;margin-top:6px">${esc(t.n)}</small>` : ''}${t.last ? `<small>${esc(t.last.a)} · ${esc(nice(t.last.n || ''))} · ${tm(t.last.at)}</small>` : ''}
-    ${pend.has(t.id) ? '<small style="color:#b54708;margin-top:8px">Sent – the Master adds it within a minute</small>' : `<div class="b">${t.s === 'open' ? `<button class="btn ghost" onclick="mtDo('${esc(t.id)}','start')">Start</button>` : ''}${t.s !== 'done' ? `<button class="btn ok" onclick="mtDo('${esc(t.id)}','done')">${I.check} Done</button>` : `<button class="btn ghost" onclick="mtDo('${esc(t.id)}','reopen')">Open Again</button>`}<button class="btn ghost" onclick="mtNote('${esc(t.id)}')">Note</button></div>`}</div>`;
+    ${pend.has(t.id) || t.pend ? '<small style="color:#b54708;margin-top:8px">Sent – updating</small>' : `<div class="b">${t.s === 'open' ? `<button class="btn ghost" onclick="mtDo('${esc(t.id)}','start')">Start</button>` : ''}${t.s !== 'done' ? `<button class="btn ok" onclick="mtDo('${esc(t.id)}','done')">${I.check} Done</button>` : `<button class="btn ghost" onclick="mtDo('${esc(t.id)}','reopen')">Open Again</button>`}<button class="btn ghost" onclick="mtNote('${esc(t.id)}')">Note</button></div>`}</div>`;
   return `${open.length ? open.map(card).join('') : emptyBox('No open tasks for you.')}${done.length ? `<div class="cl-sec">Done This Week</div>${done.slice(0, 20).map(card).join('')}` : ''}`;
 }
 function mtDo(id, act) { const t = ME().tasks.find((x) => x.id === id); meDo('me_task', { id, act }, `${act === 'done' ? 'Done' : act === 'start' ? 'Started' : 'Open again'}: ${t?.t || ''}`, () => { if (t) t.s = act === 'done' ? 'done' : act === 'start' ? 'progress' : 'open'; }); }
@@ -3960,6 +3960,21 @@ async function erFab(id, line, p) {
   .sub header.top .tt{min-width:0}.sub header.top .tt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ivdg.subd{margin-left:14px;width:calc(100% - 14px)!important;box-sizing:border-box;border-left:3px solid #d9d6fe}
   .mg-up{all:unset;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#1d4ed8;margin:0 0 10px;cursor:pointer}.mg-up svg{width:16px;height:16px}`; document.head.appendChild(st); })();
+
+/* ============================================================ v2.56 real time: the app looks at a tiny "something changed" mark every 3 s and fetches the full data only when it changed */
+const LIVE = { v: null, busy: false, due: false };
+function liveSoon() { setTimeout(() => refresh().catch(() => {}), 600); setTimeout(() => refresh().catch(() => {}), 3500); }
+async function liveTick() {
+  if (LIVE.busy || PV || !S || !FEED || document.visibilityState !== 'visible') return; LIVE.busy = true;
+  try {
+    const r = await call('live'); const v = String(r.v || '0');
+    if (LIVE.v !== null && v !== LIVE.v) { LIVE.due = true; }
+    LIVE.v = v;
+    if (LIVE.due) { if (typeof busy !== 'undefined' && busy) { /* next tick */ } else { LIVE.due = false; await refresh(); } }
+  } catch { /* old connector or offline – the normal refresh still runs */ }
+  LIVE.busy = false;
+}
+setInterval(liveTick, 3000);
 </script>
 </body>
 </html>
