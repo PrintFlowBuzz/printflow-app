@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.56">
+<meta name="pf-ver" content="2.57">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -563,7 +563,7 @@ async function prunePdfCache() {
 }
 
 // ---------------------------------------------------------------- refresh
-let busyAt = 0, lastFeedSig = '', lastTouch = 0, rrWait = null;
+let lastFeedH = '', busyAt = 0, lastFeedSig = '', lastTouch = 0, rrWait = null;
 addEventListener('touchstart', () => { lastTouch = Date.now(); }, { passive: true, capture: true });
 addEventListener('scroll', () => { lastTouch = Date.now(); }, { passive: true });
 /** v2.21: never rebuild the screen while a finger is on it, the page is scrolling, a box is being typed in or a sheet is open (the tap was lost on iPhone) */
@@ -578,7 +578,9 @@ async function refresh(manual = false) {
   if (busy || !S) return;
   busy = true; busyAt = Date.now(); spinTop(true);
   try {
-    const res = await call('feed'), feed = res.feed;
+    const res = await call('feed', manual || !FEED ? {} : { h: lastFeedH }), feed = res.feed; /* v2.57: the connector sends nothing when nothing changed */
+    if (res.h) lastFeedH = res.h;
+    if (res.same && FEED) { LS.set('feedAt', Date.now()); const t = $('#ts'); if (t) t.textContent = 'Updated just now'; if (manual) toast('Up to date'); return; }
     const sig = String(res._raw || '').replace(/"generatedAt":"[^"]*"/, '');
     if (sig && sig === lastFeedSig && FEED) { // nothing changed: no saving, no redrawing (keeps the phone quick)
       LS.set('feedAt', Date.now()); const t = $('#ts'); if (t) t.textContent = 'Updated just now';
@@ -864,13 +866,11 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.56</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.57</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
 
-// ---------------------------------------------------------------- event page
-function openEventByClient(c) { const e = FEED.events.find((x) => x.client.toLowerCase() === String(c).toLowerCase()); if (e) openEvent(e.key); else toast('This event has finished – it is in your updates only.'); }
 let SUB = null, FSUB = null;
 /** v2.17: an event already marked Done – the files that still need completion photos (camera or From phone); the event stays done */
 function openPastPhotos(key, startDay, again = false) {
@@ -2079,7 +2079,7 @@ async function installApp() { if (!deferredInstall) return; deferredInstall.prom
   QUEUE = await qAll(); overlayQueue();
   shell(); refresh(); if (!PV) ensurePush(); runQueue();
   prunePdfCache();
-  setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, 8000); // real time while the app is open
+  setInterval(() => { if (document.visibilityState === 'visible' && Date.now() - (LS.get('feedAt', 0) || 0) > 30000) refresh(); }, 5000); // v2.57: changes come through the live check; a full look every 30 s as a safety net
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (Date.now() - LS.get('feedAt', 0) > 3000) refresh(); runQueue(); if ($('#gate')) ensurePush(); } });
   addEventListener('pageshow', (e) => { if (e.persisted) { dbReset(); refresh(); runQueue(); } }); // v2.21: iPhone brings the app back from memory
   setInterval(() => { if (FEED) $('#ts').textContent = `Updated ${ago(new Date(LS.get('feedAt', Date.now())).toISOString())}`; }, 30000);
@@ -2161,7 +2161,7 @@ const WST = { open: 'Open', progress: 'In Progress', done: 'Done', cancelled: 'C
 const AK = { finalok: 'Final OK', vendor: 'New vendor', general: 'Request', print: 'Extra print' };
 const dLabel = (k) => (WK()?.depts || []).find((d) => d.k === k)?.label || k;
 const wkPend = () => (WK()?.reqs || []).filter((r) => r.status === 'new');
-const wkLate = (t) => t.due && (t.status === 'open' || t.status === 'progress') && t.due < (WK()?.today || new Date().toISOString().slice(0, 10));
+const wkLate = (t) => !!t.due && (t.status === 'open' || t.status === 'progress') && Date.now() > new Date(`${t.due}T${t.dueT || '23:59'}:00`).getTime(); /* v2.57: due time counts */
 function dashSeg() {
   if (!isBoss()) return '';
   const n = (WK()?.approvals || []).filter((a) => a.status === 'pending').length;
@@ -2189,7 +2189,7 @@ function vWork() {
     <div class="muted" style="font-size:11.5px;text-align:center;margin:14px 0 4px">Departments updated ${esc(ago(w.at))}</div>`;
 }
 const taskRow = (t) => `<div class="card wkt ${t.urgent ? 'urg' : ''}" onclick="wkTask('${esc(t.id)}')"><div class="wkt-h"><b>${esc(t.title)}</b><span class="wst ${esc(t.status)}">${esc(WST[t.status] || t.status)}</span></div>
-  <div class="wkt-s">${DPF.k && DPF.k === t.dept ? '' : `<span class="dtag">${esc(dLabel(t.dept))}</span>`}${appOff(t.dept) ? `<span class="dtag o">${esc(appOff(t.dept))}</span>` : ''}${t.urgent ? '<span class="dtag r">Urgent</span>' : ''}${t.jobNo ? `<span class="dtag">${esc(t.jobNo)}</span>` : ''}<span>${t.assigneeName ? esc(nice(t.assigneeName)) : 'Whole department'}</span>${t.due ? `<span class="${wkLate(t) ? 'late' : ''}">Due ${esc(dmy(t.due))}</span>` : ''}</div>
+  <div class="wkt-s">${DPF.k && DPF.k === t.dept ? '' : `<span class="dtag">${esc(dLabel(t.dept))}</span>`}${appOff(t.dept) ? `<span class="dtag o">${esc(appOff(t.dept))}</span>` : ''}${t.urgent ? '<span class="dtag r">Urgent</span>' : ''}${t.jobNo ? `<span class="dtag">${esc(t.jobNo)}</span>` : ''}<span>${t.assigneeName ? esc(nice(t.assigneeName)) : 'Whole department'}</span>${t.due ? `<span class="${wkLate(t) ? 'late' : ''}">Due ${esc(dmy(t.due))}${t.dueT ? ' ' + esc(apTime(t.dueT)) : ''}</span>` : ''}${t.rep ? `<span class="dtag o">${esc(AP_REP[t.rep] || 'Repeats')}</span>` : ''}</div>
   ${t.last ? `<div class="wkt-l">${esc(t.last.act)} · ${esc(nice(t.last.name || ''))} · ${tm(t.last.at)}</div>` : ''}</div>`;
 const apprCard = (a) => `<div class="card wka"><div class="wkt-h"><b>${esc(a.title)}</b><span class="wst ${esc(a.status)}">${esc(WST[a.status] || a.status)}</span></div>
   <div class="wkt-s"><span class="dtag">${esc(dLabel(a.dept))}</span><span class="dtag">${esc(AK[a.kind] || 'Request')}</span><span>By ${esc(nice(a.byName || ''))} · ${tm(a.at)}</span></div>
@@ -2262,7 +2262,7 @@ function wkTask(id) {
   const b = sheet(`<h3>${esc(t.title)}</h3>
     <div class="wkt-s" style="margin:-2px 0 10px"><span class="dtag">${esc(dLabel(t.dept))}</span><span class="wst ${esc(t.status)}">${esc(WST[t.status])}</span>${t.urgent ? '<span class="dtag r">Urgent</span>' : ''}</div>
     <div class="kv"><span>Assigned to</span><b>${t.assigneeName ? esc(nice(t.assigneeName)) : 'Whole department'}</b></div>
-    ${t.due ? `<div class="kv"><span>Due</span><b class="${wkLate(t) ? 'late' : ''}">${esc(dmy(t.due))}</b></div>` : ''}
+    ${t.due ? `<div class="kv"><span>Due</span><b class="${wkLate(t) ? 'late' : ''}">${esc(dmy(t.due))}${t.dueT ? ' ' + esc(apTime(t.dueT)) : ''}${t.rep ? ' · ' + esc(AP_REP[t.rep] || '') : ''}</b></div>` : ''}
     <div class="kv"><span>From</span><b>${esc(nice(t.byName || ''))} · ${esc(dmy(t.at))}</b></div>
     ${t.project ? `<div class="kv"><span>Event / Job</span><b>${esc(t.project)}${t.jobNo ? ' · ' + esc(t.jobNo) : ''}</b></div>` : ''}
     ${t.note ? `<div class="wkt-n">${esc(t.note).replace(/\n/g, '<br>')}</div>` : ''}
@@ -3404,7 +3404,7 @@ function clTasks(m) {
   const today = clTod(), open = m.tasks.filter((t) => t.s === 'open' || t.s === 'progress'), done = m.tasks.filter((t) => t.s === 'done');
   const pend = new Set(clPend().filter((r) => r.kind === 'me_task').map((r) => r.args?.id));
   const card = (t) => `<div class="mt-c ${t.u ? 'urg' : ''}"><div class="h"><b>${esc(t.t)}</b><span class="wst ${esc(t.s)}">${esc(WST[t.s] || t.s)}</span></div>
-    <small>${esc([clDL(t.d), appOff(t.d), t.p, t.mine ? 'Given to you' : 'Whole department', t.due ? 'Due ' + dmy(t.due) : ''].filter(Boolean).join(' · '))}${t.due && t.due < today && t.s !== 'done' ? ' · <b style="display:inline;color:#b42318;font-size:12px">Late</b>' : ''}</small>
+    <small>${esc([clDL(t.d), appOff(t.d), t.p, t.mine ? 'Given to you' : 'Whole department', t.due ? 'Due ' + dmy(t.due) + (t.dt ? ' ' + apTime(t.dt) : '') : '', t.rep ? AP_REP[t.rep] : ''].filter(Boolean).join(' · '))}${(t.late || (t.due && t.s !== 'done' && Date.now() > new Date(`${t.due}T${t.dt || '23:59'}:00`).getTime())) ? ' · <b style="display:inline;color:#b42318;font-size:12px">Late</b>' : ''}</small>
     ${t.n ? `<small style="color:#344054;margin-top:6px">${esc(t.n)}</small>` : ''}${t.last ? `<small>${esc(t.last.a)} · ${esc(nice(t.last.n || ''))} · ${tm(t.last.at)}</small>` : ''}
     ${pend.has(t.id) || t.pend ? '<small style="color:#b54708;margin-top:8px">Sent – updating</small>' : `<div class="b">${t.s === 'open' ? `<button class="btn ghost" onclick="mtDo('${esc(t.id)}','start')">Start</button>` : ''}${t.s !== 'done' ? `<button class="btn ok" onclick="mtDo('${esc(t.id)}','done')">${I.check} Done</button>` : `<button class="btn ghost" onclick="mtDo('${esc(t.id)}','reopen')">Open Again</button>`}<button class="btn ghost" onclick="mtNote('${esc(t.id)}')">Note</button></div>`}</div>`;
   return `${open.length ? open.map(card).join('') : emptyBox('No open tasks for you.')}${done.length ? `<div class="cl-sec">Done This Week</div>${done.slice(0, 20).map(card).join('')}` : ''}`;
@@ -3965,16 +3965,115 @@ async function erFab(id, line, p) {
 const LIVE = { v: null, busy: false, due: false };
 function liveSoon() { setTimeout(() => refresh().catch(() => {}), 600); setTimeout(() => refresh().catch(() => {}), 3500); }
 async function liveTick() {
-  if (LIVE.busy || PV || !S || !FEED || document.visibilityState !== 'visible') return; LIVE.busy = true;
+  if (LIVE.busy || PV || !S || !FEED || document.visibilityState !== 'visible') return;
+  const quiet = Date.now() - Math.max(LIVE.chg || 0, lastTouch || 0, LIVE.act || 0) > 120000; /* v2.57: every 2.5 s while things happen, every 4 s when quiet */
+  if (Date.now() - (LIVE.at || 0) < (quiet ? 3900 : 2400)) return; /* within 5 s even when nobody is touching the phone */
+  LIVE.busy = true; LIVE.at = Date.now();
   try {
     const r = await call('live'); const v = String(r.v || '0');
-    if (LIVE.v !== null && v !== LIVE.v) { LIVE.due = true; }
+    if (LIVE.v !== null && v !== LIVE.v) { LIVE.due = true; LIVE.chg = Date.now(); }
     LIVE.v = v;
     if (LIVE.due) { if (typeof busy !== 'undefined' && busy) { /* next tick */ } else { LIVE.due = false; await refresh(); } }
   } catch { /* old connector or offline – the normal refresh still runs */ }
   LIVE.busy = false;
 }
-setInterval(liveTick, 3000);
+setInterval(liveTick, 1000);
+['click', 'touchstart', 'keydown'].forEach((ev) => document.addEventListener(ev, () => { LIVE.act = Date.now(); }, { passive: true, capture: true }));
+/* ============================================================ v2.57 tasks: due time + repeat in New Task / Assign Task; shown on the cards */
+const AP_REP = { day: 'Every day', week: 'Every week', month: 'Every month' };
+{ const _s = sheet; sheet = function (html, onOk) { const b = _s(html, onOk); try {
+  const due = b.querySelector('#wk-due, #as-due'); if (due && !b.querySelector('#tk-dt')) {
+    due.closest('.fl2').insertAdjacentHTML('afterend', `<div class="fl2"><label class="fl">Due time<input id="tk-dt" type="time"></label><label class="fl">Repeat<select id="tk-rep"><option value="">Does not repeat</option>${Object.entries(AP_REP).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label></div>`);
+    b.querySelector('#tk-rep').addEventListener('change', (e) => { if (e.target.value && !due.value) due.value = new Date().toLocaleDateString('en-CA'); });
+  } } catch { /* */ } return b; }; }
+{ const _c = call; call = function (action, payload = {}) { if (action === 'work_task') { const t = document.getElementById('tk-dt'), r = document.getElementById('tk-rep'); if (t?.value) payload = { ...payload, dueT: t.value }; if (r?.value) payload = { ...payload, rep: r.value }; } return _c(action, payload); }; }
+const apTime = (x) => (x ? new Date(`2000-01-01T${x}:00`).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) : '');
+/* ============================================================ v2.57 one search box: tasks, projects, events, stock */
+I.search = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>';
+(function () { const st = document.createElement('style'); st.textContent = `
+  #srch-b svg{width:20px;height:20px}
+  .srch-bg{position:fixed;inset:0;z-index:120;background:var(--bg,#f3f6fb);display:flex;flex-direction:column}
+  .srch-h{display:flex;gap:10px;align-items:center;padding:calc(env(safe-area-inset-top) + 12px) 14px 12px;background:#fff;border-bottom:1px solid #eaecf0}
+  .srch-h input{flex:1;min-width:0;height:44px;border:1px solid #d0d5dd;border-radius:12px;padding:0 14px;font:inherit;font-size:16px}
+  .srch-h button{all:unset;cursor:pointer;font-weight:600;color:#1d4ed8;padding:8px 4px;font-size:15px}
+  .srch-r{flex:1;overflow:auto;padding:10px 14px 40px}
+  .srch-g{font-size:11.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#667085;margin:14px 2px 6px}
+  .srch-i{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #eaecf0;border-radius:12px;padding:11px 12px;margin:0 0 6px;cursor:pointer}
+  .srch-i .m{flex:1;min-width:0}.srch-i b{display:block;font-size:14.5px;color:#101828;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.srch-i small{display:block;font-size:12.5px;color:#667085;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .srch-i .tg{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;background:#f2f4f7;color:#475467;flex:none}.srch-i .tg.r{background:#fee4e2;color:#b42318}
+  .srch-e{text-align:center;color:#667085;padding:40px 10px;font-size:14px}
+  @media (max-width:430px){header.top .smb span{display:none}header.top .smb{padding:0!important;width:44px!important;min-width:44px;justify-content:center}}`; document.head.appendChild(st); })();
+let SRCH = { q: '', t: null };
+function srchOpen() {
+  document.querySelector('.srch-bg')?.remove();
+  const b = document.createElement('div'); b.className = 'srch-bg';
+  b.innerHTML = `<div class="srch-h"><input id="srch-q" type="search" placeholder="Search tasks, projects, events, stock" autocomplete="off" value="${esc(SRCH.q)}"><button onclick="this.closest('.srch-bg').remove()">Close</button></div><div class="srch-r" id="srch-r"></div>`;
+  document.body.appendChild(b);
+  const q = b.querySelector('#srch-q'); q.oninput = () => { SRCH.q = q.value; clearTimeout(SRCH.t); SRCH.t = setTimeout(srchDraw, 120); }; setTimeout(() => q.focus(), 50);
+  if (typeof IVD === 'undefined' || !IVD) { try { invSync?.().then(srchDraw).catch(() => {}); } catch { /* */ } }
+  if (typeof ERD !== 'undefined' && !ERD && typeof erSync === 'function') erSync().then(srchDraw).catch(() => {});
+  srchDraw();
+}
+function srchDraw() {
+  const el = document.getElementById('srch-r'); if (!el) return;
+  const q = SRCH.q.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean);
+  if (!words.length) { el.innerHTML = '<div class="srch-e">Type a name, client, item or code</div>'; return; }
+  const hit = (...xs) => { const s = xs.filter(Boolean).join(' ').toLowerCase(); return words.every((w) => s.includes(w)); };
+  const row = (on, title, sub, tag, red) => `<div class="srch-i" onclick="${on}"><div class="m"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>${tag ? `<span class="tg ${red ? 'r' : ''}">${esc(tag)}</span>` : ''}</div>`;
+  const g = []; const add = (name, list) => { if (list.length) g.push(`<div class="srch-g">${name} · ${list.length}</div>${list.slice(0, 8).join('')}`); };
+  const ST = { open: 'Open', progress: 'In Progress', done: 'Done', cancelled: 'Cancelled', todo: 'To do' };
+  // tasks
+  const tk = [], seen = new Set();
+  for (const t of (WK()?.tasks || [])) { if (seen.has(t.id) || !hit(t.title, t.project, dLabel(t.dept), t.assigneeName)) continue; seen.add(t.id); tk.push(row(`srchGo('wt','${esc(t.id)}')`, t.title, [dLabel(t.dept), t.assigneeName, t.due ? 'Due ' + dmy(t.due) : ''].filter(Boolean).join(' · '), wkLate(t) ? 'Late' : ST[t.status] || t.status, wkLate(t))); }
+  for (const t of (ME()?.tasks || [])) { if (seen.has(t.id) || !hit(t.t, t.p, dLabel(t.d))) continue; seen.add(t.id); tk.push(row(`srchGo('mt','${esc(t.id)}')`, t.t, [dLabel(t.d), t.p, t.due ? 'Due ' + dmy(t.due) : ''].filter(Boolean).join(' · '), t.late ? 'Late' : ST[t.s] || t.s, t.late)); }
+  for (const n of (ME()?.notes || [])) if (hit(n.t, n.p)) tk.push(row(`srchGo('nt','')`, n.t, ['Notepad', n.day ? dmy(n.day) : ''].filter(Boolean).join(' · '), ST[n.s] || n.s));
+  add('Tasks', tk);
+  // projects
+  const pj = [], ps = new Set();
+  for (const s of ((typeof ERD !== 'undefined' && ERD?.sheets) || [])) { if (ps.has(s.id) || !hit(s.ev?.name, s.client?.name, s.no)) continue; ps.add(s.id); pj.push(row(`srchGo('er','${esc(s.id)}')`, s.ev?.name || s.no, [s.no, s.client?.name].filter(Boolean).join(' · '), s.dept ? dLabel(s.dept) : '')); }
+  for (const p of (WK()?.projects || [])) { if (ps.has(p.id) || !hit(p.name, p.client, p.no, p.venue)) continue; ps.add(p.id); pj.push(row(`srchGo('pj','${esc(p.id)}')`, p.name || p.client, [p.no, p.client, p.step].filter(Boolean).join(' · '), p.pct != null ? p.pct + '%' : '')); }
+  for (const p of (ME()?.ph || [])) { if (ps.has(p.id) || !hit(p.name, p.client, p.no)) continue; ps.add(p.id); pj.push(row(`srchGo('ph','${esc(p.id)}')`, p.name, [p.no, p.client].filter(Boolean).join(' · '), p.step || '')); }
+  add('Projects', pj);
+  // events
+  const ev = [];
+  for (const e of (FEED?.events || [])) if (hit(e.client, e.venue, (e.venues || []).map((v) => v.n).join(' '))) ev.push(row(`srchGo('ev','${esc(e.key)}')`, e.client, ['Live', e.startDay ? dmy(e.startDay) : ''].filter(Boolean).join(' · '), 'Live'));
+  for (const e of (FEED?.past || [])) if (hit(e.client, (e.venues || []).map((v) => v.n).join(' '))) ev.push(row(`srchGo('pe','${esc(e.key)}','${esc(e.startDay || '')}')`, e.client, ['Finished', e.startDay ? dmy(e.startDay) : ''].filter(Boolean).join(' · '), 'Past'));
+  add('Events', ev);
+  // stock
+  const iv = (typeof IVD !== 'undefined' && IVD?.items) || [];
+  add('Stock', iv.filter((it) => hit(it.name, it.code, it.size, it.material, it.alias, dLabel(it.dept || 'inventory'))).map((it) => row(`srchGo('iv','${esc(it.id)}')`, it.name, [it.code, it.size, dLabel(it.dept || '') || 'Store'].filter(Boolean).join(' · '), it.n ? `${ivN(it.n.inStore)} in store` : '')));
+  el.innerHTML = g.join('') || '<div class="srch-e">Nothing found</div>';
+}
+function srchGo(kind, id, extra) {
+  document.querySelector('.srch-bg')?.remove();
+  const has = (k) => { try { return tabsFor().some((t) => t[0] === k); } catch { return false; } };
+  if (kind === 'wt') return wkTask(id);
+  if (kind === 'mt' || kind === 'nt') { CLA.seg = kind === 'nt' ? 'note' : 'task'; return go('cal'); }
+  if (kind === 'er') { ERX.sel = id; return go(has('ers') ? 'ers' : 'events'); }
+  if (kind === 'pj') { if (has('ers')) { ERX.sel = id; return go('ers'); } evTab = 'proj'; return go('events'); }
+  if (kind === 'ph') { CLA.seg = 'ph'; return go('cal'); }
+  if (kind === 'ev') return openEvent(id);
+  if (kind === 'pe') return openPastFiles(id, extra);
+  if (kind === 'iv') { if (has('inv')) go('inv'); return setTimeout(() => ivOpen(id), 150); }
+}
+{ const _sh = shell; shell = function () { const r = _sh.apply(this, arguments); try { const rf = document.getElementById('rf'); if (rf && !document.getElementById('srch-b')) { const b = document.createElement('button'); b.className = 'icon-btn'; b.id = 'srch-b'; b.setAttribute('aria-label', 'Search'); b.innerHTML = I.search; b.onclick = srchOpen; rf.before(b); } } catch { /* */ } return r; }; }
+/* ============================================================ v2.57 Management: Monthly Task Report (on time vs late per department) */
+let TRA = 'cur';
+function trApp() {
+  const p = WK()?.perf; if (!p) return toast('The Master has not sent the report yet');
+  const r = p[TRA] || p.cur, pc = (v) => (v == null ? '–' : v + '%'), col = (v) => (v == null ? '#98a2b3' : v >= 90 ? '#067647' : v >= 70 ? '#b54708' : '#b42318');
+  sheet(`<h3>Task Report</h3><div class="seg2" style="margin:0 0 12px"><button class="${TRA === 'cur' ? 'on' : ''}" onclick="TRA='cur';trApp()">${esc(p.cur.name)}</button><button class="${TRA === 'prev' ? 'on' : ''}" onclick="TRA='prev';trApp()">${esc(p.prev.name)}</button></div>
+    <div class="mk4" style="margin:0 0 12px"><button><b>${r.tot.done}</b><span>Done</span></button><button><b style="color:#067647">${pc(r.tot.pct)}</b><span>On time</span></button><button class="a"><b>${r.tot.late}</b><span>Late</span></button><button class="r"><b>${r.tot.openLate}</b><span>Open late</span></button></div>
+    <div style="display:grid;gap:6px;max-height:46vh;overflow:auto">${r.rows.map((x) => `<div style="display:flex;align-items:center;gap:10px;border:1px solid #eaecf0;border-radius:12px;padding:10px 12px"><div style="flex:1;min-width:0"><b style="display:block;font-size:14px">${esc(x.label)}</b><small style="color:#667085">${x.done} done · ${x.late} late${x.openLate ? ` · <b style="color:#b42318">${x.openLate} open late</b>` : ''}</small></div><b style="color:${col(x.pct)};font-size:16px">${pc(x.pct)}</b></div>`).join('') || '<div class="muted" style="text-align:center;padding:20px">No tasks in this month.</div>'}</div>
+    <div class="wk-btns" style="margin-top:12px"><button class="btn ghost" onclick="$('.sheet-bg').remove()">Close</button><button class="btn" onclick="trAppPdf()">${I.pdf} Share PDF</button></div>`);
+}
+function trAppPdf() {
+  const p = WK()?.perf; if (!p) return; const r = p[TRA] || p.cur, pc = (v) => (v == null ? '–' : v + '%');
+  const rows = r.rows.map((x) => ({ cells: [x.label, String(x.made), String(x.done), String(x.onTime), String(x.late), pc(x.pct), String(x.openLate)] }));
+  rows.push({ bold: true, total: 1, cells: ['Total', String(r.tot.made), String(r.tot.done), String(r.tot.onTime), String(r.tot.late), pc(r.tot.pct), String(r.tot.openLate)] });
+  sendPdf(tablePdf({ title: 'MONTHLY TASK REPORT', head: r.name, sub: `${pc(r.tot.pct)} on time · ${r.tot.openLate} open and late`, cols: [['Department', 0.3], ['Given', 0.1, 'r'], ['Done', 0.1, 'r'], ['On time', 0.12, 'r'], ['Late', 0.1, 'r'], ['On time %', 0.14, 'r'], ['Open late', 0.14, 'r']], rows }), `Task Report ${r.name}`);
+}
+{ const _d = vMDepts; vMDepts = function () { const h = _d(); return h.replace(/(<button class="btn ghost" onclick="wkReport\(''\)">)/, `<button class="btn ghost" onclick="trApp()">${I.pdf} Task Report</button>$1`); }; }
 </script>
 </body>
 </html>
