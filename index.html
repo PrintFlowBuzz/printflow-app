@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.52">
+<meta name="pf-ver" content="2.53">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -864,7 +864,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.52</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.53</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -3792,8 +3792,8 @@ function wkAssign() {
    cards (Calendar + quick buttons, latest updates, live events), bar Home · Departments · Events · Reports · Inventory (no More, no Folder);
    Inventory for everyone: one product = one heading with its sizes inside */
 (function () { const st = document.createElement('style'); st.textContent = `
-html,body{overflow-x:hidden;max-width:100%;touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior-x:none}
-#main,.sub main,.view{max-width:100%;overflow-x:hidden}
+html,body{overflow-x:clip;max-width:100%;touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior-x:none}
+#main,.sub main,.view{max-width:100%;overflow-x:clip} /* v2.53: clip (not hidden) – hidden broke the sticky search bars (overlap) */
 .mdg{grid-template-columns:repeat(2,minmax(0,1fr))!important}.mdc{min-width:0;overflow:hidden}
 .mq{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 12px}.mq button{background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#344054;min-width:0}
 .mq button svg{width:20px;height:20px;color:var(--blue)}.mq button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -3894,6 +3894,48 @@ vMine = function () {
     ${list.length ? `<button class="btn ghost" style="margin:0 0 12px" onclick="myFilesPdf()">${I.dl} Download this list (PDF)</button>` + groups.map(head).join('') : emptyBox(all.length ? 'No files here.' : 'No files shared from your PC in the last 30 days.')}`;
 };
 { const _r = render; render = function () { _r(); try { if (FEED && tab === 'mine') { const t = $('#tt'); if (t) t.textContent = 'Home'; } } catch { /* */ } }; }
+
+/* v2.53 (PrintFlow v10.45): Management app cleaned up – each thing in one place only.
+   Home = today's numbers, actions, what needs OK, latest updates · Departments = the departments · Events = Live / Past / Projects ·
+   Reports · Inventory. Me opens from the round button at the top. No repeated tiles / lists. */
+(function () { const st = document.createElement('style'); st.textContent = `
+.mh2-d{color:var(--mut);font-size:13px;font-weight:600;margin:2px 2px 10px}
+.mk4b{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}.mk4b button{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 6px 9px;text-align:center;min-width:0}
+.mk4b b{display:block;font-size:21px;line-height:1.1;color:#101828}.mk4b span{display:block;font-size:11px;font-weight:700;color:#667085;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mk4b .r b{color:#b42318}.mk4b .a b{color:#b54708}
+.mact{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}.mact .btn{width:100%;margin:0;padding:12px 10px;font-size:14px;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:none}.mact .btn svg{width:18px;height:18px}
+.mh-sec{margin:4px 2px 8px}
+.mme{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;flex:none;margin-left:6px;border:0}
+.mdl .mdc{padding:12px}.mdl .mdc .n{margin:8px 0 6px}`; document.head.appendChild(st); })();
+vMHome = function () { try {
+  const w = WK(), on = mgOn(), tot = (f) => on.reduce((a, d) => a + (d[f] || 0), 0), ok = mgOkList(5);
+  const day = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+  const ups = on.flatMap((d) => (d.ev || []).map((e) => ({ ...e, d }))).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 6);
+  return `<div class="mh2-d">${esc(day)} · <span class="mh-t">${mgT()}</span></div>
+    <div class="mk4b"><button onclick="evTab='live';go('events')"><b>${(FEED.events || []).length}</b><span>Live Events</span></button><button onclick="DPF.k='';wkAll('live')"><b>${tot('open') + tot('progress')}</b><span>Open Tasks</span></button><button class="r" onclick="wkAll('late')"><b>${tot('late')}</b><span>Late</span></button><button class="a" onclick="${ok.n ? "document.getElementById('mh-ok')?.scrollIntoView({behavior:'smooth'})" : "wkAll('appr')"}"><b>${ok.n}</b><span>For OK</span></button></div>
+    <div class="mact"><button class="btn" onclick="wkAssign()">${I.plus}<span>Assign Task</span></button><button class="btn ghost" onclick="CLA.seg='cal';go('cal')">${I.cal || I.events}<span>Calendar</span></button></div>
+    ${ok.n ? `<div class="mh-sec" id="mh-ok"><h3>Needs Your OK</h3>${ok.more ? `<button onclick="wkAll('appr')">See all</button>` : ''}</div>${ok.html}` : ''}
+    <div class="mh-sec"><h3>Latest Updates</h3><button onclick="go('depts')">All departments</button></div>
+    ${ups.length ? `<div class="mlu">${ups.map((u) => `<button onclick="MGD.tab='upd';mgDept('${esc(u.d.k)}')"><span class="dg">${esc(u.d.label)}</span><div class="m"><b>${esc(u.a)}: ${esc(u.t)}</b><small>${esc(nice(u.n || ''))} · ${esc(ago(u.at))}</small></div></button>`).join('')}</div>` : emptyBox('No updates from the departments in the last 4 days.')}
+    <div class="muted" style="font-size:11.5px;text-align:center;margin:10px 0 4px">Updated ${esc(ago(w.at))}</div>`;
+} catch (e) { console.warn(e); return emptyBox('Could not show Home – pull down to refresh.'); } };
+// Departments: only the departments (the totals are on Home)
+vMDepts = function () {
+  const on = mgOn();
+  return `<div class="mh-top"><span class="d">${on.length} departments · tap one to open</span><button class="btn ghost" onclick="wkReport('')">${I.pdf} Report</button></div>
+    <div class="mdl">${on.map((d) => { const all = d.open + d.progress + d.doneWeek, pct = all ? Math.round((d.doneWeek / all) * 100) : 0; return `<button class="mdc" onclick="mgDept('${esc(d.k)}')"><div class="h"><i class="dt" style="background:${mgDot(d)}"></i><b>${esc(d.label)}</b><span style="color:#98a2b3">${I.chev}</span></div><small>${d.heads.length ? 'Head: ' + esc(d.heads.map(nice).join(', ')) : 'No Head picked'}</small>
+      <div class="n"><span>${d.open + d.progress} open</span>${d.late ? `<span class="l">${d.late} late</span>` : ''}${d.appr ? `<span class="o">${d.appr} for OK</span>` : ''}<span class="d">${d.doneWeek} done this week</span></div><div class="last">${mgLast(d)}</div><div class="bar2"><i style="width:${pct}%"></i></div></button>`; }).join('')}</div>`;
+};
+// tabs: Projects goes inside Events; Updates / Overview / Calendar / Me are not in the bar (Calendar from Home, Me from the top)
+{ const _t = tabsFor; tabsFor = function () { const t = _t(); if (!MG()) return t; return t.filter(([k]) => !['updates', 'dash', 'ers'].includes(k)); }; }
+{ const _ve = vEvents; vEvents = function () {
+  if (!MG()) return _ve();
+  const seg = `<div class="seg2"><button class="${evTab === 'live' ? 'on' : ''}" onclick="evTab='live';render()">Live <b>${FEED.events.length}</b></button><button class="${evTab === 'past' ? 'on' : ''}" onclick="evTab='past';render()">Past <b>${(FEED.past || []).length}</b></button><button class="${evTab === 'proj' ? 'on' : ''}" onclick="evTab='proj';render()">Projects <b>${(WK()?.projects || []).length}</b></button></div>`;
+  if (evTab === 'proj') return seg + vProj().replace(/<div class="wk-act">[\s\S]*?<\/div>/, '');
+  const h = _ve(); const i = h.indexOf('</div>'); return seg + (h.startsWith('<div class="seg2"') ? h.slice(i + 6) : h);
+}; }
+// Me: a round button with the person's initials at the top
+{ const _s = shell; shell = function () { _s(); try { if (!MG() || document.getElementById('mme')) return; const rf = document.getElementById('rf'); const nm = nice(FEED?.name || S?.name || ''); if (rf) rf.insertAdjacentHTML('afterend', `<button class="mme" id="mme" style="background:${color(nm)}" onclick="go('me')" aria-label="My account">${esc(initials(nm))}</button>`); } catch { /* */ } }; }
+{ const _r = render; render = function () { _r(); try { if (MG() && tab === 'events') { const t = $('#tt'); if (t) t.textContent = 'Events'; } } catch { /* */ } }; }
 </script>
 </body>
 </html>
