@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.54">
+<meta name="pf-ver" content="2.55">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -864,7 +864,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.54</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.55</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -2067,7 +2067,7 @@ async function installApp() { if (!deferredInstall) return; deferredInstall.prom
       go2();
     });
     navigator.serviceWorker.addEventListener('message', (e) => {
-      if (e.data?.type === 'push') { pop(e.data.title, e.data.body); refresh(); }
+      if (e.data?.type === 'push') { pop(e.data.title, e.data.body); refresh(); if (/task/i.test(String(e.data.title || ''))) { setTimeout(() => refresh(), 5000); setTimeout(() => refresh(), 12000); } } /* v2.55: a new task – look again while the Master publishes it */
       if (e.data?.type === 'open') { refresh(); const h = String(e.data.url || '').split('#')[1]; go(h && FEED && tabsFor().some(([k]) => k === h) ? h : 'updates'); }
     });
   }
