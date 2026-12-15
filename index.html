@@ -839,7 +839,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.41</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.42</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -3412,6 +3412,62 @@ async function erCloseA(id, on) { if (on && !(await ask('Close this project?', '
 function erTplA() {
   sheet(`<h3>New From Template</h3><label class="fl">Template<select id="tp-t">${(ERD.templates || []).map((t) => `<option value="${esc(t.id)}">${esc(t.name)} (${t.lines} lines)</option>`).join('')}</select></label><label class="fl">Client<input id="tp-c"></label><label class="fl">Event Name<input id="tp-n"></label><div class="row2"><button class="btn ghost" onclick="this.closest('.sheet-bg').remove()">Cancel</button><button class="btn" data-ok>Make Project</button></div>`,
     (bb) => { const c = bb.querySelector('#tp-c').value.trim(), n = bb.querySelector('#tp-n').value.trim(); if (!c || !n) return toast('Write the client and event'); const t = bb.querySelector('#tp-t').value; bb.remove(); erDo('copySheet', { tpl: t, client: c, name: n }, 'New project: ' + n); });
+}
+
+/* v2.42 (PrintFlow v10.31.0): bottom bar – at most 5 places on a phone: the 4 most used for this person + More (the rest in a
+   neat sheet with counts). Same for every department and designation; tablets keep the full side menu. */
+(function () { const st = document.createElement('style'); st.textContent = `
+nav.tabs button{min-width:0}
+nav.tabs button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+nav.tabs button.on:before{content:'';position:absolute;top:3px;left:50%;transform:translateX(-50%);width:44px;height:30px;border-radius:15px;background:#e8efff;z-index:-1;animation:pfpill .22s ease}
+nav.tabs button svg{position:relative}
+@keyframes pfpill{from{width:16px;opacity:.3}to{width:44px;opacity:1}}
+nav.tabs button.more-b .mdot{position:absolute;top:4px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:var(--bad);border:2px solid #fff}
+@media (max-width:767px){nav.tabs button.ovf{display:none!important}nav.tabs{padding-left:4px;padding-right:4px}nav.tabs button{font-size:11px}}
+@media (min-width:768px){nav.tabs button.more-b{display:none!important}}
+.mr-sheet h3{margin:0 0 12px}.mr-me{display:flex;align-items:center;gap:12px;background:#f3f6fb;border-radius:14px;padding:12px;margin-bottom:12px}
+.mr-me .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;background:var(--blue)}.mr-me b{display:block;font-size:15px}.mr-me small{color:var(--mut);font-size:12.5px}
+.mr-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mr-g button{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#344054;position:relative}
+.mr-g button svg{width:24px;height:24px;color:var(--blue)}.mr-g button.on{border-color:var(--blue);background:#eef4ff}
+.mr-g button i{position:absolute;top:6px;right:8px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:800;font-style:normal;display:flex;align-items:center;justify-content:center}`; document.head.appendChild(st); })();
+I.more = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>';
+// what matters most first; the person's own first tab (Dashboard / Today / Print / My Files / Production) always stays
+const BAR_PRI = ['appr', 'ers', 'events', 'cal', 'updates', 'inv', 'reports', 'activity', 'stock', 'today', 'me'];
+function barSplit() {
+  const t = tabsFor(); if (t.length <= 5) return { main: t, more: [] };
+  const first = t[0], rest = t.slice(1), main = [first];
+  for (const k of BAR_PRI) { if (main.length >= 4) break; const x = rest.find(([y]) => y === k); if (x) main.push(x); }
+  for (const x of rest) { if (main.length >= 4) break; if (!main.includes(x)) main.push(x); }
+  return { main, more: t.filter((x) => !main.includes(x)) };
+}
+const BAR_NAMES = { cal: 'Calendar', ers: 'Projects', inv: 'Inventory', updates: 'Updates', reports: 'Reports', me: 'Me', events: 'Events', appr: 'Approvals', activity: 'Activity', today: 'Today', dash: 'Dashboard', print: 'Print', mine: 'My Files', prod: 'Production', stock: 'Inventory' };
+{ const _s = shell; shell = function () {
+  _s(); const nav = document.querySelector('nav.tabs'); if (!nav) return;
+  const { main, more } = barSplit(), mk = new Set(more.map(([k]) => k));
+  nav.querySelectorAll('button[data-t]').forEach((b) => { b.style.display = ''; b.classList.toggle('ovf', mk.has(b.dataset.t)); });
+  // order: the main places in their order, then the rest (side menu on tablets shows all)
+  const btn = (k) => nav.querySelector(`button[data-t="${k}"]`);
+  [...main, ...more].forEach(([k]) => { const b = btn(k); if (b) nav.appendChild(b); });
+  nav.classList.toggle('six', false);
+  if (more.length) { const m = document.createElement('button'); m.className = 'more-b'; m.dataset.more = '1'; m.innerHTML = `${I.more}<span>More</span><i class="mdot hidden"></i>`; m.onclick = barMore; nav.insertBefore(m, btn(more[0][0])); }
+  barMark();
+}; }
+function barMark() {
+  const nav = document.querySelector('nav.tabs'); if (!nav) return; const m = nav.querySelector('.more-b'); if (!m) return;
+  const { more } = barSplit(), inMore = more.some(([k]) => k === tab);
+  m.classList.toggle('on', inMore); if (inMore) nav.querySelectorAll('button[data-t]').forEach((b) => b.classList.remove('on'));
+  const any = more.some(([k]) => { const d = nav.querySelector(`button[data-t="${k}"] .dotb`); return d && !d.classList.contains('hidden') && d.textContent.trim(); });
+  m.querySelector('.mdot')?.classList.toggle('hidden', !any);
+}
+{ const _r = render; render = function () { _r(); try { barMark(); } catch { /* */ } }; }
+function barMore() {
+  const { more } = barSplit(), nav = document.querySelector('nav.tabs');
+  const cnt = (k) => { const d = nav?.querySelector(`button[data-t="${k}"] .dotb`); return d && !d.classList.contains('hidden') ? d.textContent.trim() : ''; };
+  const nm = FEED?.name || S?.name || '', role = FEED?.dept || ({ ceo: 'CEO', director: 'Director', projecthead: 'Project Head', coordinator: 'Coordinator' })[FEED?.role] || '';
+  const b = sheet(`<div class="mr-sheet"><div class="mr-me"><span class="av">${esc(String(nm).split(/\s+/).map((x) => x[0]).join('').slice(0, 2).toUpperCase())}</span><div><b>${esc(nice(nm))}</b><small>${esc(role)}</small></div></div>
+    <div class="mr-g">${more.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-go="${k}">${I[k] || I.more}<span>${esc(BAR_NAMES[k] || l)}</span>${cnt(k) ? `<i>${esc(cnt(k))}</i>` : ''}</button>`).join('')}</div></div>`);
+  b.querySelectorAll('[data-go]').forEach((x) => (x.onclick = () => { b.remove(); go(x.dataset.go); }));
 }
 </script>
 </body>
