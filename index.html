@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.57">
+<meta name="pf-ver" content="2.58">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -866,7 +866,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.57</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.58</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -3764,7 +3764,7 @@ function mgEvFill(id) { const el = document.querySelector(`.evx[data-ev="${CSS.e
 
 /* v2.48: Assign Task from Home – to department(s) or to one person, with event / project, due date, urgent */
 function wkAssign() {
-  const w = WK(); if (!w) return; const on = (w.depts || []).filter((d) => d.on), pick = new Set(); let mode = 'dept';
+  const w = WK() || (ME()?.asg ? { depts: ME().asg, projects: [] } : null); if (!w) return; /* v2.58: Department Heads too */ const on = (w.depts || []).filter((d) => d.on), pick = new Set(); let mode = 'dept';
   const ppl = []; for (const d of on) for (const p of d.people || []) if (!ppl.some((x) => x.u === p.u)) ppl.push({ ...p, d: d.k, dl: d.label }); ppl.sort((a, b) => String(a.n).localeCompare(String(b.n)));
   const projs = [...new Set([...(w.projects || []).map((p) => p.name || p.client), ...FEED.events.map((e) => e.client)].filter(Boolean))];
   const b = sheet(`<h3>Assign Task</h3>
@@ -3781,8 +3781,8 @@ function wkAssign() {
     let jobs;
     if (mode === 'person') { const v = $('#as-p').value; if (!v) return toast('Choose a person'); const [u, d] = v.split('|'); jobs = [{ ...base, dept: d, assignee: u }]; }
     else { if (!pick.size) return toast('Pick a department'); jobs = [...pick].map((d) => ({ ...base, dept: d, assignee: '' })); }
-    ok.disabled = true;
-    try { for (const a of jobs) await call('work_task', { ...a, label: a.title, cid: Math.random().toString(36).slice(2) }); bb.remove(); toast(mode === 'person' ? `Task given to ${nice(($('#as-p')?.selectedOptions?.[0]?.text || '').split(' · ')[0])}` : jobs.length > 1 ? `Task sent to ${jobs.length} departments` : `Task sent to ${dLabel(jobs[0].dept)}`); wkSoon(); }
+    ok.disabled = true; const pName = nice(($('#as-p')?.selectedOptions?.[0]?.text || '').split(' · ')[0]);
+    try { for (const a of jobs) await call('work_task', { ...a, label: a.title, cid: Math.random().toString(36).slice(2) }); bb.remove(); toast(mode === 'person' ? `Task given to ${pName}` : jobs.length > 1 ? `Task sent to ${jobs.length} departments` : `Task sent to ${dLabel(jobs[0].dept)}`); wkSoon(); }
     catch (e) { ok.disabled = false; toast(e.message); }
   });
   const sync = () => b.querySelectorAll('#as-ds [data-k]').forEach((x) => x.classList.toggle('on', pick.has(x.dataset.k)));
@@ -4074,6 +4074,12 @@ function trAppPdf() {
   sendPdf(tablePdf({ title: 'MONTHLY TASK REPORT', head: r.name, sub: `${pc(r.tot.pct)} on time · ${r.tot.openLate} open and late`, cols: [['Department', 0.3], ['Given', 0.1, 'r'], ['Done', 0.1, 'r'], ['On time', 0.12, 'r'], ['Late', 0.1, 'r'], ['On time %', 0.14, 'r'], ['Open late', 0.14, 'r']], rows }), `Task Report ${r.name}`);
 }
 { const _d = vMDepts; vMDepts = function () { const h = _d(); return h.replace(/(<button class="btn ghost" onclick="wkReport\(''\)">)/, `<button class="btn ghost" onclick="trApp()">${I.pdf} Task Report</button>$1`); }; }
+
+/* v2.58 (PrintFlow v10.53): only Management and Department Heads create / assign tasks – a Head gets Assign Task on Home and in Calendar › Team Tasks */
+const isHeadApp = () => !MG() && ((ME()?.head || []).length > 0 || (FEED?.hd || []).length > 0) && !!ME()?.asg;
+const asgBtn = () => (isHeadApp() ? `<button class="btn" style="width:100%;margin:0 0 10px" onclick="wkAssign()">+ Assign Task</button>` : '');
+{ const _w = workCard; workCard = function () { const h = _w(); return h && isHeadApp() ? h.replace('<div class="wk2" id="wk2">', '<div class="wk2" id="wk2">' + asgBtn()) : h; }; }
+{ const _c = vCal; vCal = function () { const h = _c(); return CLA.seg === 'task' ? asgBtn() + h : h; }; }
 </script>
 </body>
 </html>
