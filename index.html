@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.61">
+<meta name="pf-ver" content="2.62">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -866,7 +866,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.61</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.62</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -3589,7 +3589,7 @@ function workCard() {
   let body;
   if (WK2.seg === 'upd') body = upd.length ? upd.slice(0, 6).map((u) => `<div class="wk2-r"><i class="dt"></i><div class="m"><b>${esc(u.t)}</b><small>${u.x ? esc(u.x) + ' · ' : ''}${esc(ago(u.at))}</small></div></div>`).join('') + `<button class="wk2-more" onclick="CLA.seg='cal';go('cal')">See all updates</button>` : '<div class="muted" style="padding:12px 4px">No updates from other departments yet.</div>';
   else if (WK2.seg === 'act') body = act.length ? `<div class="wk2-l">${act.slice(0, 5).map(actRow).join('')}</div>` + (tabsFor().some(([k]) => k === 'activity') ? `<button class="wk2-more" onclick="go('activity')">See all activity</button>` : `<button class="wk2-more" onclick="go('updates')">See all updates</button>`) : '<div class="muted" style="padding:12px 4px">No activity yet.</div>';
-  else body = pend.length || notes.length ? [...pend.slice(0, 5).map((t) => { const late = t.due && t.due < today; return `<div class="wk2-r" onclick="CLA.seg='task';go('cal')"><i class="dt ${late ? 'late' : t.s === 'progress' ? 'pr' : ''}"></i><div class="m"><b>${esc(t.t)}</b><small>${esc(clDL(t.d))}${t.p ? ' · ' + esc(t.p) : ''} · ${t.s === 'progress' ? 'In progress' : 'To do'}${t.due ? ' · due ' + esc(dmy(t.due)) : ''}${late ? ' · Late' : ''}${t.u ? ' · Urgent' : ''}</small></div></div>`; }),
+  else body = pend.length || notes.length ? [...pend.slice(0, 5).map((t) => { const late = t.due && t.due < today; return `<div class="wk2-r" onclick="mtSheet('${esc(t.id)}')"><i class="dt ${late ? 'late' : t.s === 'progress' ? 'pr' : ''}"></i><div class="m"><b>${esc(t.t)}</b><small>${esc(clDL(t.d))}${t.p ? ' · ' + esc(t.p) : ''} · ${t.s === 'progress' ? 'In progress' : 'To do'}${t.due ? ' · due ' + esc(dmy(t.due)) : ''}${late ? ' · Late' : ''}${t.u ? ' · Urgent' : ''}</small></div></div>`; }),
     ...notes.slice(0, 3).map((n) => `<div class="wk2-r" onclick="CLA.seg='note';CLA.nf='open';go('cal')"><i class="dt"></i><div class="m"><b>${esc(n.t)}</b><small>Notepad${n.d ? ' · ' + esc(clDL(n.d)) : ''}${n.day ? ' · ' + esc(dmy(n.day)) : ''}</small></div></div>`)].join('') + `<button class="wk2-more" onclick="CLA.seg='task';go('cal')">Open My Tasks</button>`
     : '<div class="muted" style="padding:12px 4px">Nothing pending. Well done.</div>';
   return `<div class="wk2" id="wk2"><div class="wk2-s">${segs.map(([k, l, n]) => `<button class="${WK2.seg === k ? 'on' : ''}" onclick="wk2Set('${k}')">${l}${n ? `<i>${n}</i>` : ''}</button>`).join('')}</div>${body}</div>`;
@@ -4175,6 +4175,19 @@ input[type=time]:not(:valid)::-webkit-date-and-time-value,input[type=date]:not(:
   { const _t = tabsFor; tabsFor = function () { const t = _t(), x = T(); if (!x || MG()) return t; let out = t; if (!x.folder) out = out.filter(([k]) => k !== 'folder');
     if (!x.inventory) { const own = (ME()?.depts || []).some((d) => OWN.includes(d)); out = own ? out.map(([k, l]) => (k === 'inv' ? ['inv', 'Stock'] : [k, l])) : out.filter(([k]) => k !== 'inv'); } return out.length ? out : t; }; }
 })();
+
+/* v2.62 (PrintFlow v10.57): a task given to you – tap it on Home: Start, Done, Note (also tasks given to your PC login) */
+function mtSheet(id) {
+  const t = (ME()?.tasks || []).find((x) => x.id === id); if (!t) { CLA.seg = 'task'; return go('cal'); }
+  const pend = clPend().some((r) => r.kind === 'me_task' && r.args?.id === id) || t.pend;
+  const b = sheet(`<h3>${esc(t.t)}</h3>
+    <div class="wkt-s" style="margin:-2px 0 10px"><span class="dtag">${esc(clDL(t.d))}</span><span class="wst ${esc(t.s)}">${esc(WST[t.s] || t.s)}</span>${t.u ? '<span class="dtag r">Urgent</span>' : ''}</div>
+    <div style="font-size:13.5px;color:#475467;line-height:1.5">${esc([t.p, t.mine ? 'Given to you' : 'Whole department', t.due ? 'Due ' + dmy(t.due) + (t.dt ? ' ' + apTime(t.dt) : '') : '', t.by ? 'From ' + nice(t.by) : ''].filter(Boolean).join(' · '))}</div>
+    ${t.n ? `<div style="margin-top:10px;font-size:14px;white-space:pre-wrap">${esc(t.n)}</div>` : ''}
+    ${t.last ? `<div style="margin-top:8px;font-size:12.5px;color:#667085">${esc(t.last.a)} · ${esc(nice(t.last.n || ''))} · ${tm(t.last.at)}</div>` : ''}
+    ${pend ? '<div style="margin-top:14px;color:#b54708;font-size:13px">Sent – updating</div>' : `<div class="row2" style="margin-top:16px">${t.s === 'open' ? `<button class="btn ghost" data-a="start">Start</button>` : t.s === 'done' ? `<button class="btn ghost" data-a="reopen">Open Again</button>` : `<button class="btn ghost" data-a="note">Note</button>`}${t.s !== 'done' ? `<button class="btn ok" data-a="done">Done</button>` : `<button class="btn ghost" data-a="note">Note</button>`}</div>`}`);
+  b.querySelectorAll('[data-a]').forEach((x) => (x.onclick = () => { b.remove(); const a = x.dataset.a; if (a === 'note') mtNote(id); else mtDo(id, a); }));
+}
 </script>
 </body>
 </html>
