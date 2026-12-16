@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f3f6fb">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.58">
+<meta name="pf-ver" content="2.59">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -866,7 +866,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.58</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.59</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -4080,6 +4080,19 @@ const isHeadApp = () => !MG() && ((ME()?.head || []).length > 0 || (FEED?.hd || 
 const asgBtn = () => (isHeadApp() ? `<button class="btn" style="width:100%;margin:0 0 10px" onclick="wkAssign()">+ Assign Task</button>` : '');
 { const _w = workCard; workCard = function () { const h = _w(); return h && isHeadApp() ? h.replace('<div class="wk2" id="wk2">', '<div class="wk2" id="wk2">' + asgBtn()) : h; }; }
 { const _c = vCal; vCal = function () { const h = _c(); return CLA.seg === 'task' ? asgBtn() + h : h; }; }
+
+/* v2.59 (PrintFlow v10.54): iPhone – nothing under the status bar (no blur), sheets never taller than the screen,
+   no keyboard popping up by itself (the screen no longer jumps up); fresh data whenever the app comes back */
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `.sheet-bg{padding-top:calc(var(--safe-t) + 10px)}.sheet{max-height:calc(100dvh - var(--safe-t) - 12px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+@supports not (height:100dvh){.sheet{max-height:calc(100vh - 24px)}}`;
+  document.head.appendChild(st);
+  let touchAt = 0; document.addEventListener('touchstart', () => { touchAt = Date.now(); }, { passive: true, capture: true }); document.addEventListener('mousedown', () => { touchAt = Date.now(); }, true);
+  const coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches, _f = HTMLElement.prototype.focus;
+  HTMLElement.prototype.focus = function (o) { if (coarse && /^(INPUT|TEXTAREA)$/.test(this.tagName) && this.closest && this.closest('.sheet') && Date.now() - touchAt > 700) return; return _f.call(this, o); };
+  let hidAt = 0; document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { hidAt = Date.now(); return; } if (hidAt && Date.now() - hidAt > 60000) { try { lastFeedH = ''; lastFeedSig = ''; refresh(false); } catch { /* */ } } });
+})();
 </script>
 </body>
 </html>
