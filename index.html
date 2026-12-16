@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.60">
+<meta name="pf-ver" content="2.61">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -866,7 +866,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.60</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.61</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -4165,6 +4165,15 @@ input[type=time]:not(:valid)::-webkit-date-and-time-value,input[type=date]:not(:
       <div class="pqm-b">${m.widths.map((w) => `<div class="pq-roll"><div><b>${w.ft} ft</b> <small>${w.printIn} in printable</small></div><div style="text-align:right"><b style="${w.rolls < (w.min || 0) ? 'color:#b45309' : ''}">${w.rolls} roll${w.rolls === 1 ? '' : 's'}</b><br><small>open ${pqN(w.openFt, 1)} ft</small></div></div>`).join('') || '<div class="pq-roll"><small>No sizes</small></div>'}</div></div>`; }).join('');
   };
   window.pqmTog = function (el) { const k = el.dataset.k, c = el.closest('.pqm'); if (PQOPEN.has(k)) PQOPEN.delete(k); else PQOPEN.add(k); c.classList.toggle('open', PQOPEN.has(k)); };
+})();
+
+/* v2.61 (PrintFlow v10.56): Folder and Inventory only for the departments that need them (set by the Admin / Management).
+   A department that keeps its own stock (Fabrication, Production, AV, Logistics, Store) keeps the tab, called Stock. */
+(function () {
+  const OWN = ['fabrication', 'fabiron', 'fabwood', 'production', 'av', 'logistics', 'inventory'];
+  const T = () => ME()?.tools || null;
+  { const _t = tabsFor; tabsFor = function () { const t = _t(), x = T(); if (!x || MG()) return t; let out = t; if (!x.folder) out = out.filter(([k]) => k !== 'folder');
+    if (!x.inventory) { const own = (ME()?.depts || []).some((d) => OWN.includes(d)); out = own ? out.map(([k, l]) => (k === 'inv' ? ['inv', 'Stock'] : [k, l])) : out.filter(([k]) => k !== 'inv'); } return out.length ? out : t; }; }
 })();
 </script>
 </body>
