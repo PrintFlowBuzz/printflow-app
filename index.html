@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.59">
+<meta name="pf-ver" content="2.60">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -866,7 +866,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.59</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.60</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -3771,7 +3771,7 @@ function wkAssign() {
     <label class="fl">What needs to be done<input id="as-t" maxlength="160" placeholder="e.g. Check all JECC banners before 10 AM"></label>
     <div class="fl" style="margin-bottom:4px">Give to</div><div class="evx-s" id="as-m"><button class="on" data-m="dept">Department(s)</button><button data-m="person">A Person</button></div>
     <div id="as-dw"><div class="wk-deps" id="as-ds">${on.map((d) => `<button type="button" data-k="${esc(d.k)}">${esc(d.label)}</button>`).join('')}<button type="button" data-all="1">All</button></div></div>
-    <div id="as-pw" style="display:none"><label class="fl">Person<select id="as-p"><option value="">Choose a person</option>${ppl.map((p) => `<option value="${esc(p.u)}|${esc(p.d)}">${esc(nice(p.n))} · ${esc(p.dl)}${p.app ? ' (app)' : ''}</option>`).join('')}</select></label></div>
+    <div id="as-pw" style="display:none"><label class="fl">Person<select id="as-p"><option value="">Choose a person</option>${ppl.map((p) => `<option value="${esc(p.u)}|${esc(p.d)}">${esc(nice(p.n))} · ${esc(p.dl)}</option>`).join('')}</select></label></div>
     <label class="fl">Event / Project (optional)<select id="as-e"><option value="">–</option>${projs.map((x) => `<option>${esc(x)}</option>`).join('')}</select></label>
     <div class="fl2"><label class="fl">Due date<input id="as-due" type="date"></label><label class="fl chk" style="align-self:end"><input id="as-u" type="checkbox"> Urgent</label></div>
     <label class="fl">Details (optional)<textarea id="as-n" rows="2" maxlength="1000"></textarea></label>
@@ -3782,7 +3782,7 @@ function wkAssign() {
     if (mode === 'person') { const v = $('#as-p').value; if (!v) return toast('Choose a person'); const [u, d] = v.split('|'); jobs = [{ ...base, dept: d, assignee: u }]; }
     else { if (!pick.size) return toast('Pick a department'); jobs = [...pick].map((d) => ({ ...base, dept: d, assignee: '' })); }
     ok.disabled = true; const pName = nice(($('#as-p')?.selectedOptions?.[0]?.text || '').split(' · ')[0]);
-    try { for (const a of jobs) await call('work_task', { ...a, label: a.title, cid: Math.random().toString(36).slice(2) }); bb.remove(); toast(mode === 'person' ? `Task given to ${pName}` : jobs.length > 1 ? `Task sent to ${jobs.length} departments` : `Task sent to ${dLabel(jobs[0].dept)}`); wkSoon(); }
+    try { for (const a of jobs) await call('work_task', { ...a, label: a.title, cid: Math.random().toString(36).slice(2) }); bb.remove(); toast(mode === 'person' ? `Task given to ${pName}` : jobs.length > 1 ? `Task sent to ${jobs.length} departments` : `Task sent to ${(on.find((d) => d.k === jobs[0].dept) || {}).label || dLabel(jobs[0].dept)}`); wkSoon(); }
     catch (e) { ok.disabled = false; toast(e.message); }
   });
   const sync = () => b.querySelectorAll('#as-ds [data-k]').forEach((x) => x.classList.toggle('on', pick.has(x.dataset.k)));
@@ -3983,7 +3983,7 @@ setInterval(liveTick, 1000);
 const AP_REP = { day: 'Every day', week: 'Every week', month: 'Every month' };
 { const _s = sheet; sheet = function (html, onOk) { const b = _s(html, onOk); try {
   const due = b.querySelector('#wk-due, #as-due'); if (due && !b.querySelector('#tk-dt')) {
-    due.closest('.fl2').insertAdjacentHTML('afterend', `<div class="fl2"><label class="fl">Due time<input id="tk-dt" type="time"></label><label class="fl">Repeat<select id="tk-rep"><option value="">Does not repeat</option>${Object.entries(AP_REP).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label></div>`);
+    due.closest('.fl2').insertAdjacentHTML('afterend', `<div class="fl2"><label class="fl">Due time<input id="tk-dt" type="time"></label><label class="fl">Repeat<select id="tk-rep"><option value="">No repeat</option>${Object.entries(AP_REP).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label></div>`);
     b.querySelector('#tk-rep').addEventListener('change', (e) => { if (e.target.value && !due.value) due.value = new Date().toLocaleDateString('en-CA'); });
   } } catch { /* */ } return b; }; }
 { const _c = call; call = function (action, payload = {}) { if (action === 'work_task') { const t = document.getElementById('tk-dt'), r = document.getElementById('tk-rep'); if (t?.value) payload = { ...payload, dueT: t.value }; if (r?.value) payload = { ...payload, rep: r.value }; } return _c(action, payload); }; }
@@ -4092,6 +4092,79 @@ const asgBtn = () => (isHeadApp() ? `<button class="btn" style="width:100%;margi
   const coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches, _f = HTMLElement.prototype.focus;
   HTMLElement.prototype.focus = function (o) { if (coarse && /^(INPUT|TEXTAREA)$/.test(this.tagName) && this.closest && this.closest('.sheet') && Date.now() - touchAt > 700) return; return _f.call(this, o); };
   let hidAt = 0; document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { hidAt = Date.now(); return; } if (hidAt && Date.now() - hidAt > 60000) { try { lastFeedH = ''; lastFeedSig = ''; refresh(false); } catch { /* */ } } });
+})();
+
+/* v2.60 (PrintFlow v10.55): forms – date / time boxes never wider than their column (iPhone), Urgent as a box beside Repeat,
+   buttons stay at the bottom of every sheet; Departments picked from a dropdown (like A Person); Print Unit stock as dropdowns */
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `
+.sheet input,.sheet select,.sheet textarea{box-sizing:border-box;max-width:100%;min-width:0}
+.sheet input[type=date],.sheet input[type=time],input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%!important;min-width:0!important;max-width:100%;box-sizing:border-box;min-height:44px;text-align:left;line-height:1.3;background:#fff}
+input::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
+input[type=time]:not(:valid)::-webkit-date-and-time-value,input[type=date]:not(:valid)::-webkit-date-and-time-value{color:#98a2b3}
+.wks .fl{min-width:0}.fl2>*{min-width:0}.fl2{align-items:end}
+.wks .fl2 .fl.chk{margin-bottom:10px;height:44px;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:#fff;font-size:14px;font-weight:700;color:#344054;align-self:end}
+.wks .fl.chk input{flex:none;margin:0;accent-color:#dc2626}
+.sheet:has(> .row2:last-child){padding-bottom:0!important}.sheet > .row2:last-child{position:sticky;bottom:0;background:#fff;margin:6px -16px 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #eef0f3;z-index:2}
+.mdd{position:relative;margin:4px 0 10px}
+.mdd-b{width:100%;display:flex;align-items:center;gap:8px;font:inherit;font-size:15px;font-weight:500;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink,#101828);text-align:left;min-height:44px}
+.mdd-b span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mdd-b span.mdd-ph{color:#667085}.mdd-b svg{width:16px;height:16px;flex:none;color:#667085;transition:transform .15s}.mdd.open .mdd-b svg{transform:rotate(180deg)}.mdd.open .mdd-b{border-color:var(--blue)}
+.mdd-l{border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:6px;max-height:260px;overflow-y:auto;box-shadow:0 8px 24px rgba(16,24,40,.12)}
+.mdd-r{display:flex;align-items:center;gap:10px;padding:11px 12px;border-top:1px solid #f2f4f7;font-size:14.5px;font-weight:600;color:#344054;cursor:pointer}.mdd-r:first-child{border-top:0}.mdd-r input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--blue)}.mdd-r.all{font-weight:800;color:var(--blue)}
+.mdd-c{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.mdd-c:empty{display:none}.mdd-c button{display:inline-flex;align-items:center;gap:6px;border:1px solid #c7d7fe;background:#eef4ff;color:#1d4ed8;border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:700}.mdd-c button i{font-style:normal;font-size:15px;line-height:1;opacity:.7}
+.pqm{border:1px solid var(--line);border-radius:14px;margin:0 0 8px;background:#fff;overflow:hidden}
+.pqm-h{display:flex;align-items:center;gap:10px;padding:12px;cursor:pointer;width:100%;text-align:left;background:#fff}
+.pqm-h .pqm-sw{display:block;width:14px;height:14px;border-radius:5px;border:1px solid #cbd5e1;flex:none;position:static}.pqm-h .m{flex:1;min-width:0}.pqm-h b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pqm-h small{display:block;font-size:12px;color:var(--mut);margin-top:1px}
+.pqm-h .t{text-align:right;flex:none}.pqm-h .t b{font-size:16px}.pqm-h .t b.low{color:#b45309}.pqm-h .t span{display:block;font-size:11px;color:var(--mut)}
+.pqm-h .cv{width:16px;height:16px;color:#98a2b3;flex:none;transition:transform .15s}.pqm.open .pqm-h .cv{transform:rotate(90deg)}
+.pqm-b{display:none;border-top:1px solid #f2f4f7;background:#fafbfc}.pqm.open .pqm-b{display:block}
+.pqm-b .pq-roll{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid #f2f4f7;background:#fff}.pqm-b .pq-roll:first-child{border-top:0}.pqm-b .pq-roll>div:first-child{min-width:0}
+.mh-top{flex-wrap:wrap;row-gap:8px}.mh-top .d{flex:1 1 100%}.mh-top .btn{flex:1 1 0;min-width:0;white-space:nowrap;padding:9px 10px;justify-content:center}`;
+  document.head.appendChild(st);
+  const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+  /* chips row -> dropdown with ticks; the hidden chips keep doing the work, so every rule of the form stays the same */
+  function toDrop(b, box) {
+    if (!box || box.dataset.dd) return; box.dataset.dd = '1'; box.style.display = 'none';
+    const btns = [...box.querySelectorAll('button')], deps = btns.filter((x) => x.dataset.k), all = btns.find((x) => x.dataset.all);
+    const w = document.createElement('div'); w.className = 'mdd';
+    w.innerHTML = `<button type="button" class="mdd-b"><span class="mdd-ph">Choose department(s)</span>${CHEV}</button><div class="mdd-l" hidden>${all ? '<label class="mdd-r all"><input type="checkbox" data-all="1"> All departments</label>' : ''}${deps.map((x, i) => `<label class="mdd-r"><input type="checkbox" data-i="${i}"> ${esc(x.textContent.trim())}</label>`).join('')}</div><div class="mdd-c"></div>`;
+    box.parentNode.insertBefore(w, box);
+    const list = w.querySelector('.mdd-l'), lab = w.querySelector('.mdd-b span'), chips = w.querySelector('.mdd-c');
+    const paint = () => {
+      const onL = deps.filter((x) => x.classList.contains('on'));
+      w.querySelectorAll('input[data-i]').forEach((c) => { c.checked = deps[+c.dataset.i].classList.contains('on'); });
+      const ca = w.querySelector('input[data-all]'); if (ca) ca.checked = onL.length === deps.length && deps.length > 0;
+      lab.className = onL.length ? '' : 'mdd-ph'; lab.textContent = !onL.length ? 'Choose department(s)' : onL.length === deps.length ? 'All departments' : onL.length > 2 ? `${onL.length} departments` : onL.map((x) => x.textContent.trim()).join(', ');
+      chips.innerHTML = onL.map((x) => `<button type="button" data-i="${deps.indexOf(x)}">${esc(x.textContent.trim())}<i>×</i></button>`).join('');
+      chips.querySelectorAll('button').forEach((c) => (c.onclick = () => { deps[+c.dataset.i].click(); paint(); }));
+    };
+    w.querySelector('.mdd-b').onclick = () => { list.hidden = !list.hidden; w.classList.toggle('open', !list.hidden); };
+    list.addEventListener('change', (e) => { const c = e.target; if (c.dataset.all) { if (c.checked !== (deps.every((x) => x.classList.contains('on')))) all.click(); } else deps[+c.dataset.i].click(); paint(); });
+    b.querySelector('.sheet').addEventListener('click', (e) => { if (e.isTrusted && !list.hidden && !w.contains(e.target) && !box.contains(e.target)) { list.hidden = true; w.classList.remove('open'); } });
+    paint();
+  }
+  const _s = sheet; sheet = function (html, onOk) {
+    const b = _s(html, onOk);
+    try {
+      /* Assign Task: Due date | Due time, then Repeat | Urgent */
+      const due = b.querySelector('#as-due'), urg = b.querySelector('#as-u')?.closest('label'), dt = b.querySelector('#tk-dt')?.closest('label'), rep = b.querySelector('#tk-rep')?.closest('label');
+      if (due && urg && dt && rep) { const r1 = due.closest('.fl2'), r2 = rep.closest('.fl2'); r1.appendChild(dt); r2.appendChild(urg); urg.removeAttribute('style'); }
+      /* New Task: Urgent beside nothing → next to Repeat */
+      const wu = b.querySelector('#wk-u')?.closest('label'); if (wu && rep && !wu.closest('.fl2')) { const r2 = rep.closest('.fl2'); if (r2 && r2.children.length < 3) { const r3 = document.createElement('div'); r3.className = 'fl2'; r2.after(r3); r3.appendChild(wu); } }
+    } catch (e) { console.warn(e); }
+    setTimeout(() => { try { toDrop(b, b.querySelector('#as-ds')); toDrop(b, b.querySelector('#wk-ds')); } catch (e) { console.warn(e); } }, 0);
+    return b;
+  };
+  /* Print Unit › Stock: one dropdown per media, sizes inside */
+  window.PQOPEN = window.PQOPEN || new Set();
+  pqStock = function () {
+    const M = PQD.media || []; if (!M.length) return '<div class="iv-empty">No media yet.</div>';
+    return M.map((m, i) => { const tot = m.widths.reduce((a, w) => a + (w.rolls || 0), 0), low = m.widths.some((w) => w.rolls < (w.min || 0)), k = String(m.name || i);
+      return `<div class="pqm ${PQOPEN.has(k) ? 'open' : ''}"><button type="button" class="pqm-h" data-k="${esc(k)}" onclick="pqmTog(this)"><span class="pqm-sw" style="background:${esc(m.colour || '#ddd')}"></span><div class="m"><b>${esc(m.name)}</b><small>${m.widths.length} size${m.widths.length === 1 ? '' : 's'}</small></div><div class="t"><b class="${low ? 'low' : ''}">${tot}</b><span>roll${tot === 1 ? '' : 's'}</span></div><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+      <div class="pqm-b">${m.widths.map((w) => `<div class="pq-roll"><div><b>${w.ft} ft</b> <small>${w.printIn} in printable</small></div><div style="text-align:right"><b style="${w.rolls < (w.min || 0) ? 'color:#b45309' : ''}">${w.rolls} roll${w.rolls === 1 ? '' : 's'}</b><br><small>open ${pqN(w.openFt, 1)} ft</small></div></div>`).join('') || '<div class="pq-roll"><small>No sizes</small></div>'}</div></div>`; }).join('');
+  };
+  window.pqmTog = function (el) { const k = el.dataset.k, c = el.closest('.pqm'); if (PQOPEN.has(k)) PQOPEN.delete(k); else PQOPEN.add(k); c.classList.toggle('open', PQOPEN.has(k)); };
 })();
 </script>
 </body>
