@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.63">
+<meta name="pf-ver" content="2.64">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -866,7 +866,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.63</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.64</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -3060,6 +3060,7 @@ const erDL = (k) => (erM().labels || {})[k] || (FEED?.deptL || {})[k] || k;
 const pfFabOf = (ft) => { const s = String(ft || '').toLowerCase(); return /wood|ply|mdf/.test(s) ? 'fabwood' : /iron|\bms\b|m\.s|alumin|steel/.test(s) ? 'fabiron' : 'fabrication'; }; /* v10.46 */
 const erDeptsOf = (s, l) => { const d = new Set([s.dept]); if (s.dept === 'creative') d.add('printing'); if (l.fr) d.add(l.fd || pfFabOf(l.ft)); return [...d]; };
 const erId = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const erDt = (v) => { const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/); if (!m) return ''; return `${m[3]}/${m[2]}/${m[1]}${m[4] ? ` ${(+m[4] % 12) || 12}:${m[5]} ${+m[4] < 12 ? 'am' : 'pm'}` : ''}`; }; /* v2.64 */
 const erSize = (l) => (l.w && l.h ? `${l.w} × ${l.h}${l.d ? ` × ${l.d}` : ''} ft` : l.w ? `${l.w} ft` : ''); /* v2.63: + D (depth) */
 const erMon = (d) => (typeof d?.money === 'boolean' ? d.money : !!d?.secs?.some((s) => erPk(s) || s.lines.some((l) => erN(l.rate)))); /* v2.63: Rate & Amount (off for new sheets) */
 { const _t = tabsFor; tabsFor = function () { const t = _t(); if (erOk() && !t.some(([k]) => k === 'ers')) t.splice(1, 0, ['ers', 'Projects']); return t; }; }
@@ -3119,7 +3120,7 @@ function erOne() {
   const sales = FEED.ersMode === 'sales', T = sales ? [['sheet', 'Sheet'], ['docs', 'Invoices'], ['rec', 'Records']] : [['rec', 'Records'], ['docs', 'Invoices'], ['sheet', 'Sheet']];
   if (!T.some(([k]) => k === ERX.tab)) ERX.tab = T[0][0];
   const seg = `<div class="seg2">${T.map(([k, l]) => `<button class="${ERX.tab === k ? 'on' : ''}" onclick="ERX.tab='${k}';render()">${l}</button>`).join('')}</div>`;
-  const head = `<button class="btn ghost sm" style="margin-bottom:10px" onclick="ERX.sel=null;render()">‹ All Projects</button><div class="er-c"><b>${esc(s.ev.name)}</b><small>${esc(s.no)} · ${esc(s.client.name)}${s.client.gstin ? ' · ' + esc(s.client.gstin) : ''}</small><small>${[s.ev.setup ? 'Setup ' + erDmy(s.ev.setup) : '', s.ev.from ? 'Event ' + erDmy(s.ev.from) : '', s.ev.venue].filter(Boolean).map(esc).join(' · ')}</small></div>`;
+  const head = `<button class="btn ghost sm" style="margin-bottom:10px" onclick="ERX.sel=null;render()">‹ All Projects</button><div class="er-c"><b>${esc(s.ev.name)}</b><small>${esc(s.no)} · ${esc(s.client.name)}${s.client.gstin ? ' · ' + esc(s.client.gstin) : ''}</small><small>${[s.ev.setup ? 'Setup ' + erDmy(s.ev.setup) : '', s.ev.from ? 'Event ' + erDmy(s.ev.from) : '', s.ev.venue].filter(Boolean).map(esc).join(' · ')}</small>${s.ev.setupBy || s.ev.creativeBy ? `<small>${[s.ev.setupBy ? 'Setup complete by ' + erDt(s.ev.setupBy) : '', s.ev.creativeBy ? 'Creative by ' + erDt(s.ev.creativeBy) : ''].filter(Boolean).map(esc).join(' · ')}</small>` : ''}</div>`;
   return head + seg + (ERX.tab === 'sheet' ? erSheetView(s) : ERX.tab === 'docs' ? erDocs(s) : erRec(s));
 }
 function erSheetView(s) {
@@ -3177,7 +3178,7 @@ function erPay(id) {
     (b) => { const v = (x) => b.querySelector(x).value; if (!(+v('#er-pa') > 0)) return toast('Enter the amount'); erDo('addPay', { id, amt: v('#er-pa'), mode: v('#er-pm'), date: v('#er-pd'), ref: v('#er-pr') }, `Payment ₹ ${v('#er-pa')}`); });
 }
 // ---------------------------------------------------------------- Sales: edit on the phone
-function erNew() { const M = erM(); ERX.draft = { id: erId(), client: { name: '', addr: '', gstin: '', code: M.myState }, ev: { name: '', setup: '', from: '', to: '', venue: '' }, secs: [{ id: erId(), name: 'Production', dept: 'production', pkg: '', lines: [] }, { id: erId(), name: 'Printing', dept: 'creative', pkg: '', lines: [] }], disc: 0, money: false, isNew: 1 }; render(); scrollTo({ top: 0 }); }
+function erNew() { const M = erM(); ERX.draft = { id: erId(), client: { name: '', addr: '', gstin: '', code: M.myState }, ev: { name: '', setup: '', from: '', to: '', venue: '', setupBy: '', creativeBy: '' }, secs: [{ id: erId(), name: 'Production', dept: 'production', pkg: '', lines: [] }, { id: erId(), name: 'Printing', dept: 'creative', pkg: '', lines: [] }], disc: 0, money: false, isNew: 1 }; render(); scrollTo({ top: 0 }); }
 function erEdit(id) { const s = (ERD.sheets || []).find((x) => x.id === id); if (!s) return; ERX.draft = JSON.parse(JSON.stringify({ id: s.id, client: s.client, ev: s.ev, secs: s.secs, disc: s.disc, money: erMon(s) })); render(); scrollTo({ top: 0 }); }
 function erEditor() {
   const d = ERX.draft, M = erM(), t = erTot(d), mon = erMon(d), inp = (path, v, ph = '', ty = 'text') => `<input type="${ty}" value="${esc(v ?? '')}" placeholder="${esc(ph)}" oninput="erSet('${path}',this.value)">`;
@@ -3187,6 +3188,7 @@ function erEditor() {
     <label class="fl">Address${inp('client.addr', d.client.addr)}</label><label class="fl">Event Name${inp('ev.name', d.ev.name)}</label>
     <div class="fl2"><label class="fl">Setup Date${inp('ev.setup', d.ev.setup, '', 'date')}</label><label class="fl">Event Date${inp('ev.from', d.ev.from, '', 'date')}</label></div>
     <div class="fl2"><label class="fl">Event To${inp('ev.to', d.ev.to, '', 'date')}</label>${mon ? `<label class="fl">Discount ₹${inp('disc', d.disc || '', '', 'number')}</label>` : '<span></span>'}</div><label class="fl">Venue${inp('ev.venue', d.ev.venue)}</label>
+    <div class="fl2"><label class="fl">Setup Complete By${inp('ev.setupBy', d.ev.setupBy, '', 'datetime-local')}</label><label class="fl">Creative By${inp('ev.creativeBy', d.ev.creativeBy, '', 'datetime-local')}</label></div>
     <label class="fl chk"><input type="checkbox" ${mon ? 'checked' : ''} onchange="ERX.draft.money=this.checked;render()"> Rate &amp; Amount</label></div></div>
     ${d.secs.map((x, si) => `<div class="er-sec"><div class="er-sh"><span class="l">${String.fromCharCode(65 + si)}</span><b>${esc(x.name)}</b><small>${esc(erDL(x.dept))}${mon && erPk(x) ? ' · package ₹ ' + erInr(x.pkg) : ''}</small><button class="btn ghost sm" style="padding:6px 10px" onclick="erSecEd(${si})">Edit</button></div>
       ${x.lines.map((l, li) => `<div class="er-ln" onclick="erLineEd(${si},${li})"><div class="m"><b>${esc(l.p || 'New line')}</b><small>${[l.mat, erSize(l), l.unit === 'lump' ? '' : 'Qty ' + l.qty, l.fr ? 'Framing: ' + (l.ft || 'type?') : ''].filter(Boolean).map(esc).join(' · ')}</small></div><div class="a">${!mon || erPk(x) ? '' : '₹ ' + erInr(erAmt(l))}</div></div>`).join('')}
@@ -3238,7 +3240,7 @@ function erDeptOne() {
   const s = (ERD.sheets || []).find((x) => x.id + '|' + (x.dept || '') === ERX.sel || x.id === ERX.sel); if (!s) { ERX.sel = null; return erDeptList(); }
   const m = erSeen(); if ((m[s.id] ?? -1) < s.rev) { m[s.id] = s.rev; LS.set('ersSeen', m); setTimeout(erBadge, 50); }
   return `<button class="btn ghost sm" style="margin-bottom:10px" onclick="ERX.sel=null;render()">‹ All Projects</button>
-    <div class="er-c"><b>${esc(s.ev.name)}</b><small>${esc(s.no)} · ${esc(s.client.name)} · Rev ${s.rev}</small><small>${[s.ev.setup ? 'Setup ' + erDmy(s.ev.setup) : '', s.ev.from ? 'Event ' + erDmy(s.ev.from) : '', s.ev.venue].filter(Boolean).map(esc).join(' · ')}</small></div>
+    <div class="er-c"><b>${esc(s.ev.name)}</b><small>${esc(s.no)} · ${esc(s.client.name)} · Rev ${s.rev}</small><small>${[s.ev.setup ? 'Setup ' + erDmy(s.ev.setup) : '', s.ev.from ? 'Event ' + erDmy(s.ev.from) : '', s.ev.venue].filter(Boolean).map(esc).join(' · ')}</small>${s.ev.setupBy || (s.ev.creativeBy && ['creative', 'printing'].includes(s.dept)) ? `<small><b>${[s.ev.setupBy ? 'Setup complete by ' + erDt(s.ev.setupBy) : '', s.ev.creativeBy && ['creative', 'printing'].includes(s.dept) ? 'Creative by ' + erDt(s.ev.creativeBy) : ''].filter(Boolean).map(esc).join(' · ')}</b></small>` : ''}</div>
     ${s.lastCh.length && s.rev > 0 ? `<div class="er-al"><b>Changes in Rev ${s.rev}</b>${s.lastCh.map((x) => `<div>${esc(x.p)} – ${esc(x.txt)}</div>`).join('')}</div>` : ''}
     ${s.secs.map((x) => `<div class="er-sec"><div class="er-sh"><b>${esc(x.name)}</b><small>${esc(erDL(x.dept))}</small></div>${x.lines.map((l) => `<div class="er-ln ${l.chg ? 'chg' : ''} ${(s.done || {})[l.id] ? 'dn' : ''}"><button class="er-dn ${(s.done || {})[l.id] ? 'on' : ''}" aria-label="Done" onclick="erLine('${s.id}','${l.id}','${esc(s.dept || '')}',${!(s.done || {})[l.id]},'${esc(l.p).replace(/'/g, '')}')">${I.check}</button><div class="m"><b>${esc(l.p)}</b><small>${[l.mat, erSize(l), l.unit === 'lump' ? '' : `Qty ${l.qty}${l.unit === 'day' ? ' × ' + l.days + ' day' : ''}`, l.sqft ? l.sqft + ' sq ft' : '', l.fr ? 'Framing: ' + (l.ft || 'type not set') : ''].filter(Boolean).map(esc).join(' · ')}</small></div>${s.dept === 'fabrication' && l.fr && pfFabOf(l.ft) === 'fabrication' ? `<button class="btn ghost sm" style="padding:6px 10px" onclick="erFab('${s.id}','${l.id}','${esc(l.p).replace(/'/g, '')}')">Pass To</button>` : ''}<button class="btn ghost sm" style="padding:6px 10px" onclick="erExtra('${s.id}','${l.id}','${esc(l.p).replace(/'/g, '')}')">Extra</button></div>`).join('')}</div>`).join('')}
     ${erFiles({ ...s, files: s.files || {} }, 'dept', s.dept)}
