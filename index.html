@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.64">
+<meta name="pf-ver" content="2.65">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -529,7 +529,7 @@ async function loadCfg() {
 async function call(action, payload = {}) {
   let r;
   // v2.21: every request has a time limit – on iPhone a request cut off while the app was in the background could hang for ever and block every later refresh
-  const ms = /photo|upload/.test(action) ? 120000 : action === 'feed' ? 30000 : 60000;
+  const ms = action === 'wk_media' && payload.kind === 'video' ? 300000 : /photo|upload|media/.test(action) ? 120000 : action === 'feed' ? 30000 : 60000; /* v2.65 videos */
   const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), ms) : null;
   let txt = '';
   try { r = PV ? await fetch(CFG.api, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-SMEPL': '1' }, body: JSON.stringify({ as: PV, q: { app: action, ...payload } }), signal: ac?.signal }) : await fetch(CFG.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ app: action, token: S?.token, ...payload }), redirect: 'follow', signal: ac?.signal }); txt = await r.text(); }
@@ -866,7 +866,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.64</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.65</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -4193,6 +4193,160 @@ function mtSheet(id) {
     ${pend ? '<div style="margin-top:14px;color:#b54708;font-size:13px">Sent – updating</div>' : `<div class="row2" style="margin-top:16px">${t.s === 'open' ? `<button class="btn ghost" data-a="start">Start</button>` : t.s === 'done' ? `<button class="btn ghost" data-a="reopen">Open Again</button>` : `<button class="btn ghost" data-a="note">Note</button>`}${t.s !== 'done' ? `<button class="btn ok" data-a="done">Done</button>` : `<button class="btn ghost" data-a="note">Note</button>`}</div>`}`);
   b.querySelectorAll('[data-a]').forEach((x) => (x.onclick = () => { b.remove(); const a = x.dataset.a; if (a === 'note') mtNote(id); else mtDo(id, a); }));
 }
+
+/* v2.65 (PrintFlow v10.65): My Work first for departments, their projects in Events, a photo / Handed Over before Done, videos (AV, Project Head, Management), Update Stock */
+(function () { const st = document.createElement('style'); st.textContent = `
+.mw-h{font-size:11.5px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;color:#64748b;margin:14px 2px 6px}.mw-h.late{color:#b42318}
+.mw-r{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-bottom:8px}.mw-r .m{flex:1;min-width:0}.mw-r b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis}.mw-r small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.mw-r i.d{flex:none;width:10px;height:10px;border-radius:50%;background:#cbd5e1}.mw-r i.d.late{background:#f04438}.mw-r i.d.pr{background:#f79009}.mw-r i.d.ln{background:var(--blue)}
+.mw-r .go{flex:none;font-size:12.5px;font-weight:700;color:var(--blue)}
+.mw-ph{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.mw-ph img{width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.mw-cam{display:flex;gap:8px}.mw-cam label{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:46px;border:1.5px dashed #94a3b8;border-radius:12px;font-weight:700;color:#344054;position:relative;overflow:hidden}.mw-cam input{position:absolute;inset:0;opacity:0}
+.mw-ho{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;font-weight:700}.mw-ho input{width:22px;height:22px}
+.mw-msg{min-height:18px;color:#b42318;font-size:13px;margin:6px 0}
+.mw-v{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.mw-v a{font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mw-v small{color:var(--mut);font-size:12px}
+.mw-vn{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.mw-vn input{width:20px;height:20px;flex:none}
+.mw-stk{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-bottom:12px}`; document.head.appendChild(st); })();
+I.mywork = I.mywork || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>';
+const mwBoss = () => ['ceo', 'director'].includes(FEED?.role);
+const mwRule = (d) => mwBoss() ? 'none' : ((ME()?.dn || {})[d] || 'none');
+const mwToday = () => new Date().toLocaleDateString('en-CA');
+/* My Work: first tab for every department person */
+{ const _t = tabsFor; tabsFor = function () { const t = _t(), m = ME(); if (m && (m.depts || []).length && !mwBoss() && FEED?.role !== 'projecthead' && !t.some(([k]) => k === 'mywork')) t.unshift(['mywork', 'My Work']); return t; }; }
+function mwLines() { // project lines of my department not done yet
+  if (FEED?.ersMode !== 'dept') return [];
+  const out = [];
+  for (const s of ERD?.sheets || []) { if (s.closed) continue; for (const x of s.secs || []) for (const l of x.lines || []) if (!(s.done || {})[l.id]) out.push({ s, l, day: String(s.ev?.setup || s.ev?.from || '').slice(0, 10) }); }
+  return out;
+}
+function vMyWork() {
+  const m = ME(), today = mwToday(); if (!m) return welcome() + emptyBox('Your work appears when the Master PC is on the new version.');
+  const late = (t) => t.late || (t.due && t.due < today);
+  const tasks = (m.tasks || []).filter((t) => t.s === 'open' || t.s === 'progress').map((t) => ({ k: 't', t, day: t.due || '9999', late: late(t) }));
+  const lines = mwLines().map((x) => ({ k: 'l', ...x, late: x.day && x.day < today }));
+  const all = [...tasks, ...lines].sort((a, b) => (b.late - a.late) || String(a.day || '9999').localeCompare(String(b.day || '9999')));
+  const row = (x) => x.k === 't'
+    ? `<div class="mw-r" onclick="mtSheet('${esc(x.t.id)}')"><i class="d ${x.late ? 'late' : x.t.s === 'progress' ? 'pr' : ''}"></i><div class="m"><b>${esc(x.t.t)}</b><small>${esc([clDL(x.t.d), x.t.p, x.t.due ? 'Due ' + dmy(x.t.due) + (x.t.dt ? ' ' + apTime(x.t.dt) : '') : '', x.t.s === 'progress' ? 'In progress' : 'To do', x.late ? 'Late' : ''].filter(Boolean).join(' · '))}</small></div><span class="go">Open</span></div>`
+    : `<div class="mw-r" onclick="ERX.sel='${esc(x.s.id + '|' + (x.s.dept || ''))}';go('ers')"><i class="d ${x.late ? 'late' : 'ln'}"></i><div class="m"><b>${esc(x.l.p)}</b><small>${esc([x.s.ev?.name, x.s.no, x.day ? 'Setup ' + dmy(x.day) : '', x.late ? 'Late' : ''].filter(Boolean).join(' · '))}</small></div><span class="go">Open</span></div>`;
+  const L = all.filter((x) => x.late), T = all.filter((x) => !x.late && x.day === today), U = all.filter((x) => !x.late && x.day !== today);
+  const done = (m.tasks || []).filter((t) => t.s === 'done').length;
+  return welcome() + (all.length ? `${L.length ? `<div class="mw-h late">Late</div>${L.map(row).join('')}` : ''}${T.length ? `<div class="mw-h">Today</div>${T.map(row).join('')}` : ''}${U.length ? `<div class="mw-h">Coming Up</div>${U.map(row).join('')}` : ''}` : emptyBox('Nothing to do right now. Well done.'))
+    + (done ? `<button class="btn ghost" style="margin-top:8px;width:100%" onclick="CLA.seg='task';go('cal')">Done This Week (${done})</button>` : '');
+}
+{ const _r = render; render = function () {
+  if (tab === 'mywork' && FEED && $('#main')) { if (!tabsFor().some(([k]) => k === 'mywork') || (SHELL_ROLE !== null && (SHELL_ROLE !== (FEED.role || 'coordinator') || SHELL_TABS !== tabsFor().length))) return _r();
+    document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === tab)); $('#tt').textContent = 'My Work'; $('#ts').textContent = `Updated ${ago(new Date(LS.get('feedAt', Date.now())).toISOString())}`;
+    $('#main').innerHTML = `<div class="view">${syncBar()}${vMyWork()}</div>`; try { clBadge(); } catch { /* */ } return; }
+  _r(); }; }
+/* Events: the department's own projects on top (live events come from print files) */
+{ const _e = vEvents; vEvents = function () {
+  const h = _e(); if (FEED?.ersMode !== 'dept' || evTab === 'past') return h;
+  const today = mwToday(), L = (ERD?.sheets || []).filter((s) => !s.closed && String(s.ev?.to || s.ev?.from || s.ev?.setup || '9999') >= today).sort((a, b) => String(a.ev?.setup || a.ev?.from || '').localeCompare(String(b.ev?.setup || b.ev?.from || ''))).slice(0, 12);
+  if (!L.length) return h;
+  return `<div class="mw-h">Your Projects</div>${L.map((s) => { const p = s.progress || {}; return `<div class="pj-c" onclick="ERX.sel='${esc(s.id + '|' + (s.dept || ''))}';go('ers')"><div class="h"><b>${esc(s.ev?.name || '')}</b><span>${p.total ? `${p.done}/${p.total}` : ''}</span></div><small>${esc([s.no, s.client?.name, s.ev?.setup ? 'Setup ' + dmy(String(s.ev.setup).slice(0, 10)) : '', s.ev?.from ? 'Event ' + dmy(s.ev.from) : '', s.ev?.venue].filter(Boolean).join(' · '))}</small>${p.total ? `<div class="pj-bar"><i class="${p.done >= p.total ? 'ok' : ''}" style="width:${Math.round((p.done / p.total) * 100)}%"></i></div>` : ''}</div>`; }).join('')}<div class="mw-h">Live Events</div>` + h;
+}; }
+/* photos (camera) – uploads go to the event's Completion Photos on Google Drive */
+async function mwImg(file, px = 1600) {
+  const url = URL.createObjectURL(file); try {
+    const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('This photo could not be read')); i.src = url; });
+    const k = Math.min(1, px / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.85).split(',')[1];
+  } finally { URL.revokeObjectURL(url); }
+}
+const mwEv = (ers) => { const s = (ERD?.sheets || []).find((x) => x.id === ers) || (ME()?.ph || []).find((x) => x.id === ers); return s ? { client: s.client?.name || s.client || s.ev?.name || s.name || '', start: s.ev?.from || s.from || String(s.ev?.setup || '').slice(0, 10) } : { client: '', start: '' }; };
+function mwDone({ title, rule, ers }) {
+  return new Promise((resolve) => {
+    let files = [];
+    const b = sheet(`<h3>Mark Done</h3><div class="muted" style="margin:-4px 0 10px;font-size:13px">${esc(title || '')}</div>
+      ${rule === 'handover' ? '<label class="mw-ho"><input type="checkbox" id="mw-ho"> Handed Over – the prints are given to the next team</label>' : ''}
+      <div class="muted" style="font-size:13px;margin:6px 0">${rule === 'photo' ? 'Take 1 to 5 photos of the finished work' : 'Photos (optional)'}</div>
+      <div class="mw-cam"><label>${I.camera || ''}<span>Take Photo</span><input type="file" id="mw-f" accept="image/*" capture="environment"></label></div>
+      <div class="mw-ph" id="mw-ph"></div><div class="mw-msg" id="mw-msg"></div>
+      <div class="wk-btns"><button class="btn ghost" id="mw-x">Cancel</button><button class="btn" id="mw-ok">Mark Done</button></div>`);
+    b.onclick = null; const msg = b.querySelector('#mw-msg'), close = (v) => { b.remove(); resolve(v); };
+    b.querySelector('#mw-f').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (files.length >= 5) { msg.textContent = 'Up to 5 photos.'; return; } files.push(f); b.querySelector('#mw-ph').innerHTML = files.map((x) => `<img src="${URL.createObjectURL(x)}" alt="">`).join(''); msg.textContent = ''; };
+    b.querySelector('#mw-x').onclick = () => close(null);
+    b.querySelector('#mw-ok').onclick = async (e) => {
+      const ho = !!b.querySelector('#mw-ho')?.checked;
+      if (rule === 'photo' && !files.length) { msg.textContent = 'Take at least one photo of the finished work.'; return; }
+      if (rule === 'handover' && !ho) { msg.textContent = 'Tick Handed Over first.'; return; }
+      e.target.disabled = true; const photos = [], ev = mwEv(ers);
+      try { for (let i = 0; i < files.length; i++) { msg.style.color = '#475467'; msg.textContent = `Sending photo ${i + 1} of ${files.length}…`; const r = await call('wk_media', { kind: 'photo', data: await mwImg(files[i]), name: (title || 'Work').slice(0, 70), client: ev.client, start: ev.start }); photos.push({ id: r.id, name: r.name }); } close({ photos, ho }); }
+      catch (er) { msg.style.color = ''; msg.textContent = /Unknown request|Unknown action/.test(er.message) ? 'Ask the Admin to update the Google connector to v48.' : er.message; e.target.disabled = false; }
+    };
+  });
+}
+/* tasks: Done asks for the photo / Handed Over tick */
+{ const _d = mtDo; mtDo = async function (id, act) {
+  const t = ME()?.tasks.find((x) => x.id === id); const rule = act === 'done' && t ? mwRule(t.d) : 'none';
+  if (rule === 'none') return _d(id, act);
+  const r = await mwDone({ title: t.t, rule, ers: t.ers }); if (!r) return;
+  meDo('me_task', { id, act: 'done', photos: r.photos, ho: r.ho }, `Done: ${t.t}`, () => { t.s = 'done'; });
+}; }
+/* project lines: the same before the Done tick */
+{ const _l = erLine; erLine = async function (id, line, dept, done, p) {
+  const rule = done ? mwRule(dept) : 'none'; if (rule === 'none') return _l(id, line, dept, done, p);
+  const r = await mwDone({ title: p, rule, ers: id }); if (!r) return;
+  await erDo('lineDone', { id, line, dept, done, photos: r.photos, ho: r.ho }, `Done: ${p}`);
+}; }
+/* videos: AV, the Project Head, Management */
+const mwVidLink = (id) => `https://drive.google.com/file/d/${encodeURIComponent(id)}/view`;
+function mwPoster(file) { return new Promise((ok) => { const url = URL.createObjectURL(file), v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url; const done = (x) => { URL.revokeObjectURL(url); ok(x); };
+  v.onloadeddata = () => { try { v.currentTime = Math.min(1, (v.duration || 2) / 2); } catch { done(''); } };
+  v.onseeked = () => { try { const k = Math.min(1, 800 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); done(c.toDataURL('image/jpeg', 0.8).split(',')[1]); } catch { done(''); } };
+  v.onerror = () => done(''); setTimeout(() => done(''), 8000); }); }
+function mwVidSheet(ers) {
+  const s = (ERD?.sheets || []).find((x) => x.id === ers), p = (ME()?.ph || []).find((x) => x.id === ers);
+  const lines = p ? p.ln || [] : (s?.secs || []).flatMap((x) => x.lines || []).map((l) => ({ id: l.id, p: l.p, vn: s.vneed?.[l.id] ? 1 : 0 }));
+  const vids = (p ? p.vids : s?.vids) || [], need = !!p || mwBoss(), add = !!ME()?.vid;
+  const lp = (id) => lines.find((l) => l.id === id)?.p || '';
+  const b = sheet(`<h3>Videos – ${esc(p?.name || s?.ev?.name || '')}</h3>
+    ${vids.length ? vids.map((v) => `<div class="mw-v"><a href="${mwVidLink(v.id)}" target="_blank" rel="noopener">${esc(v.name || 'Video')}</a><small>${esc(v.line ? lp(v.line) : 'Whole event')}</small></div>`).join('') : '<div class="muted" style="font-size:13px;margin:6px 0">No videos yet.</div>'}
+    ${add ? `<label class="fl" style="margin-top:12px">For<select id="mw-vl"><option value="">Whole event</option>${lines.map((l) => `<option value="${esc(l.id)}">${esc(l.p)}${l.vn ? ' (needed)' : ''}</option>`).join('')}</select></label>
+      <div class="mw-cam"><label>${I.camera || ''}<span>Record / Choose Video</span><input type="file" id="mw-vf" accept="video/*"></label></div><div class="muted" style="font-size:12px;margin-top:6px">Up to 30 MB (about 30–60 seconds).</div>` : ''}
+    ${need ? `<div class="mw-h" style="margin-top:14px">Video Needed</div>${lines.map((l) => `<label class="mw-vn"><input type="checkbox" data-l="${esc(l.id)}" ${l.vn ? 'checked' : ''}> ${esc(l.p)}</label>`).join('')}` : ''}
+    <div class="mw-msg" id="mw-vm"></div><button class="btn ghost" style="width:100%;margin-top:8px" onclick="$('.sheet-bg')?.remove()">Close</button>`);
+  b.onclick = null; const msg = b.querySelector('#mw-vm');
+  b.querySelectorAll('.mw-vn input').forEach((c) => { c.onchange = () => meDo('me_media', { ers, line: c.dataset.l, op: 'need', on: c.checked }, `${c.checked ? 'Video needed' : 'Video not needed'}: ${lp(c.dataset.l)}`); });
+  const vf = b.querySelector('#mw-vf'); if (vf) vf.onchange = async (e) => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    if (f.size > 30 * 1024 * 1024) { msg.textContent = 'Video is too big – keep it under 30 MB (about 30–60 seconds).'; return; }
+    const line = b.querySelector('#mw-vl')?.value || '', ev = mwEv(ers);
+    try {
+      msg.style.color = '#475467'; msg.textContent = 'Sending the video… keep the app open.';
+      const poster = await mwPoster(f); let th = '';
+      if (poster) { try { th = (await call('wk_media', { kind: 'thumb', data: poster, name: f.name.slice(0, 60), client: ev.client, start: ev.start })).id; } catch { /* no picture */ } }
+      const data = smB64(await f.arrayBuffer());
+      const r = await call('wk_media', { kind: 'video', data, mime: f.type || 'video/mp4', name: f.name.replace(/\.[^.]+$/, '').slice(0, 60), client: ev.client, start: ev.start });
+      b.remove(); meDo('me_media', { ers, line, op: 'add', vids: [{ id: r.id, name: r.name, th }] }, `Video added${line ? ': ' + lp(line) : ''}`);
+    } catch (er) { msg.style.color = ''; msg.textContent = /Unknown request|Unknown action/.test(er.message) ? 'Ask the Admin to update the Google connector to v48.' : er.message; }
+  };
+}
+{ const _o = erDeptOne; erDeptOne = function () {
+  const h = _o(), s = (ERD?.sheets || []).find((x) => x.id + '|' + (x.dept || '') === ERX.sel || x.id === ERX.sel); if (!s) return h;
+  const vn = Object.keys(s.vneed || {}).length, n = (s.vids || []).length; if (!ME()?.vid && !vn && !n) return h;
+  return h + `<div class="er-c" onclick="mwVidSheet('${esc(s.id)}')"><b>Videos</b><small>${n} video${n === 1 ? '' : 's'}${vn ? ` · ${vn} needed` : ''}${ME()?.vid ? ' · tap to add' : ''}</small></div>`;
+}; }
+{ const _p = clPH; clPH = function (m) {
+  const h = _p(m); if (!(m.ph || []).length) return h;
+  return h + `<div class="cl-sec">Project Videos</div>${m.ph.map((p) => { const vn = (p.ln || []).filter((l) => l.vn).length, n = (p.vids || []).length; return `<div class="mw-r" onclick="mwVidSheet('${esc(p.id)}')"><i class="d ln"></i><div class="m"><b>${esc(p.name)}</b><small>${n} video${n === 1 ? '' : 's'}${vn ? ` · ${vn} needed` : ''}</small></div><span class="go">Videos</span></div>`; }).join('')}`;
+}; }
+/* Printing: Handed Over tick on finished prints */
+{ const _q = pqOpen; pqOpen = function (id) {
+  _q(id); const f = (PQD?.files || []).find((x) => x.id === id), b = $('.sheet-bg .sheet'); if (!f || !b || !['done', 'indrive', 'handed'].includes(f.status)) return;
+  const close = [...b.querySelectorAll('button')].pop();
+  const el = document.createElement('div'); el.style.marginTop = '10px';
+  el.innerHTML = f.ho ? `<div class="mw-ho" style="color:#067647">Handed Over · ${esc(f.ho.by || '')} · ${tm(f.ho.at)}</div>` : FEED.pqTeam ? '<label class="mw-ho"><input type="checkbox" id="mw-pho"> Handed Over – the prints are given to the next team</label>' : '';
+  close?.before(el);
+  const c = el.querySelector('#mw-pho'); if (c) c.onchange = () => { if (c.checked) pqSend(f, 'handedOver', { id }, 'Handed Over', () => { f.ho = { by: FEED.name || '', at: new Date().toISOString() }; }); };
+}; }
+/* Update Stock: a photo of a bill, a stock list (Excel), a voice note or words – only stock changes are shown */
+function mwStock() { SMA.stock = true; smOpen(); const h = $('.sheet-bg .sms h3'); if (h) h.innerHTML = (I.inv || '') + 'Update Stock'; const t = $('#sm-t'); if (t) t.placeholder = 'e.g. 5 rolls Star Flex 10 ft received · used 2 sheets Sun Board 5 mm · eyelets stock is 450 – or add a photo of the bill, an Excel stock list or a voice note'; }
+{ const _e = smEnd; smEnd = function () { SMA.stock = false; return _e(); }; }
+{ const _s = smSend; smSend = function () { if (!SMA.stock) return _s(); const t0 = tab; tab = 'stockup'; let p; try { p = _s(); } finally { tab = t0; } return p; }; }
+const mwStockBtn = () => `<button class="btn ghost mw-stk" onclick="mwStock()">${I.inv || ''}<span>Update Stock</span></button>`;
+{ const _v = vInv; vInv = function () { return mwStockBtn() + _v(); }; }
+{ const _v = vStock; vStock = function () { return mwStockBtn() + _v(); }; }
 </script>
 </body>
 </html>
