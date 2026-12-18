@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.69">
+<meta name="pf-ver" content="2.70">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -180,6 +180,7 @@ nav.tabs.six button{font-size:10.5px;letter-spacing:-.15px}nav.tabs.six button s
 .card.ev.past .pact .btn{white-space:nowrap;font-size:14px;padding-left:8px;padding-right:8px}.card.ev.past .pact .btn svg{flex:none}
 .pv #app::before{content:'Preview · view only';display:block;position:sticky;top:0;z-index:60;text-align:center;font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;background:#fef0c7;color:#93370d;padding:5px}
 .erv-s{width:100%;height:44px;border:1px solid #d0d5dd;border-radius:10px;margin-top:8px;font:inherit;font-size:14px;background:#fff}
+.evf-as{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.evf-as span{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:#f2f4f7;color:#98a2b3}.evf-as span.on{background:#dcfae6;color:#067647}.evf-aa{display:flex;gap:8px;margin-top:8px;width:100%}.evf-aa select{flex:1;height:38px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:13px;background:#fff}
 .prc #app::before{content:'Practice Copy · Nothing Is Sent';display:block;position:sticky;top:0;z-index:60;text-align:center;font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;background:#ede9fe;color:#5b21b6;padding:5px}
 .chev{color:#cbd5e1;width:20px;height:20px;flex-shrink:0}
 .empty{text-align:center;color:var(--mut);padding:40px 20px}
@@ -868,7 +869,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.69</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.70</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -3730,11 +3731,12 @@ function mgDept(k, again = false) {
   const acts = (FEED.activity || []).filter((a) => mgActDept(a, d)), projs = (w.projects || []).filter((p) => (p.depts || []).some((x) => fam.includes(x.k) && x.total));
   const stock = typeof IVD !== 'undefined' && IVD ? IVD.items.filter((x) => fam.includes(x.dept || 'inventory') || (k === 'inventory' && !x.dept)) : null;
   if (!stock && typeof invSync === 'function' && FEED.invAt !== undefined) invSync().then(() => { if (SUB?.mg === k) mgDept(k, true); }).catch(() => {});
-  const tabs = [['pend', 'Pending', live.length + appr.length], ['upd', 'Updates', (d.ev || []).length], ['act', 'Activity', acts.length], ['ev', 'Events', projs.length], ['stock', 'Stock', stock ? stock.length : 0]];
+  const tabs = [['pend', 'Pending', live.length + appr.length], ['upd', 'Updates', (d.ev || []).length], ['act', 'Activity', acts.length], ['ev', 'Events', projs.length], ['stock', 'Stock', stock ? stock.length : 0], ...(['creative', 'events'].includes(k) ? [['files', 'Event Files', evfAppList().length]] : [])]; /* v2.70 */
   let body;
   if (MGD.tab === 'upd') body = (d.ev || []).length ? `<div class="mg-u">${d.ev.map((e) => `<div><b>${esc(e.a)}: ${esc(e.t)}</b><small>${esc(nice(e.n || ''))} · ${esc(ago(e.at))}${e.p ? ' · ' + esc(e.p) : ''}${e.x ? ' – ' + esc(e.x) : ''}</small></div>`).join('')}</div>` : emptyBox('No updates in the last 4 days.');
   else if (MGD.tab === 'act') body = acts.length ? acts.slice(0, 40).map(actRow).join('') : emptyBox('No file activity for this department.');
   else if (MGD.tab === 'ev') body = projs.length ? projs.map((p) => { const x = p.depts.find((y) => y.k === k), pc = x.total ? Math.round((x.done / x.total) * 100) : 0; return `<div class="mg-p"><b>${esc(p.name || p.client)}</b><small>${esc(p.client || '')}${p.from ? ' · ' + esc(dmy(p.from)) : ''}${p.venue ? ' · ' + esc(p.venue) : ''} · ${esc(p.step || '')}</small><div class="edl"><div><b>${esc(d.label)}</b><span class="mb"><i class="${pc >= 100 ? 'ok' : ''}" style="width:${pc}%"></i></span><span class="${x.late ? 'lt' : ''}">${x.done}/${x.total}${x.late ? ' · late' : ''}</span></div></div></div>`; }).join('') : emptyBox('No events / projects with work for this department.');
+  else if (MGD.tab === 'files') body = evfAppBody(k);
   else if (MGD.tab === 'stock') body = !stock ? emptyBox('Getting the stock…') : stock.length ? stock.slice(0, 120).map(ivRow).join('') : emptyBox('No stock items in this department.');
   else body = (appr.length ? `<div class="lvl">Waiting for your OK (${appr.length})</div>${appr.map(apprCard).join('')}` : '') + (live.length ? live.slice(0, 120).map(taskRow).join('') : emptyBox('Nothing pending.'));
   const box = again ? $('#sub') : document.createElement('div'); if (!box) return;
@@ -4549,6 +4551,28 @@ function esiPreview(r) {
     for (const x of ESA.secs) { const lines = x.lines.filter((l) => !l.off).map((l) => ({ ...l, id: id(), fr: !!l.fr, off: undefined })); if (!lines.length) continue; n += lines.length; let tg = d.secs.find((y) => y.dept === x.dept && y.name.toLowerCase() === x.name.toLowerCase()); if (!tg) { tg = { id: id(), name: x.name, dept: x.dept, pkg: '', lines: [] }; d.secs.push(tg); } tg.lines.push(...lines); }
     b.remove(); render(); toast(`${n} line${n === 1 ? '' : 's'} added – check and Save`); };
 }
+
+/* v2.70: Event Files – every print file Creative shared, by event, with its journey; Management adds a venue photo or sets the print status */
+function evfAppList() { if (!EVA.d && typeof evaLoad === 'function' && !EVA.ld) { EVA.ld = 1; evaLoad().then(() => { EVA.ld = 0; if (SUB?.mg) mgDept(SUB.mg, true); }).catch(() => { EVA.ld = 0; }); } return (EVA.d?.events || []).filter((e) => !e.deptOnly && (e.files || []).length && !e.older); }
+const evfDoneA = (f) => f.done || !!f.venue || (f.pq && ['done', 'handed'].includes(f.pq.s));
+function evfAppBody() {
+  const L = evfAppList(); if (!L.length) return emptyBox(EVA.d ? 'No shared files in events yet.' : 'Getting the events…');
+  return L.map((e) => { const F = e.files, vn = F.filter((f) => f.venue).length, pr = F.filter((f) => evfDoneA(f) || ['ready', 'dispatched'].includes(f.vs)).length, np = F.filter((f) => !evfDoneA(f) && e.when === 'finished').length;
+    return `<div class="mg-p" onclick="evaOpen('${esc(e.id)}');setTimeout(()=>{const b=[...document.querySelectorAll('.eva-tbs button')][1];b&&b.click();},60)"><b>${esc(e.name)}${e.noList ? ' <span class="eva-p wn">No List Yet</span>' : ''}</b><small style="display:block">${esc([e.client, evaDates(e)].filter(Boolean).join(' · '))}</small>
+      <small style="display:block">${F.length} shared · ${pr} printed · ${vn} at venue${np ? ` · ${np} no photo` : ''}</small></div>`; }).join('');
+}
+function evfAppSteps(f) {
+  const s = f.venue ? 'Reached Venue' : f.pq ? (['done', 'handed'].includes(f.pq.s) ? (f.pq.s === 'handed' ? 'Handed Over' : 'Printed') : 'Print Queue') : ({ received: 'Received', printing: 'Printing', ready: 'Ready', dispatched: 'Dispatched' })[f.vsi?.s || f.vs] || 'Shared';
+  const ord = ['Shared', 'Received', 'Printing', 'Ready', 'Dispatched', 'Reached Venue'], pqOrd = ['Shared', 'Print Queue', 'Printed', 'Reached Venue'], O = f.pq ? pqOrd : ord, cur = Math.max(0, O.indexOf(s === 'Handed Over' ? 'Printed' : s));
+  return `<div class="evf-as">${O.map((x, i) => `<span class="${i <= cur ? 'on' : ''}">${x}</span>`).join('')}</div>${f.venue ? `<small style="color:var(--mut)">${esc([f.venue.by, dmy(String(f.venue.at || '').slice(0, 10))].filter(Boolean).join(' · '))}</small>` : ''}`;
+}
+{ const _o = evaOpen; evaOpen = function (id) {
+  _o(id); const e = (EVA.d?.events || []).find((x) => x.id === id); if (!e || e.noList || e.deptOnly) return;
+  const tb = document.querySelector('.sheet .eva-tb[data-k="f"]'); if (!tb) return; const mg = !!EVA.d?.mg;
+  tb.innerHTML = (e.files || []).map((f) => `<div class="eva-fl" style="flex-wrap:wrap"><div class="n" style="flex:1 1 100%"><div>${esc(f.name)}</div><small>${esc([f.vendor, dmy(f.at)].filter(Boolean).join(' · '))}</small>${evfAppSteps(f)}</div>
+    ${mg ? `<div class="evf-aa">${!f.venue && typeof findItem === 'function' && findItem(f.id) ? `<button class="btn ghost sm" onclick="document.querySelector('.sheet-bg')?.remove();openCamera('${esc(f.id)}',true)">Venue Photo</button>` : ''}${!f.venue && !f.pq && f.vsi?.t ? `<select onchange="evfAppVs('${esc(f.vsi.t)}',${Number(f.vsi.i) || 0},this.value)"><option value="">Set Status…</option><option value="received">Received</option><option value="printing">Printing</option><option value="ready">Ready</option><option value="dispatched">Dispatched</option></select>` : ''}</div>` : ''}</div>`).join('') || '<div class="muted">No print files linked yet.</div>';
+}; }
+async function evfAppVs(t, i, s) { if (!s) return; await evaDo('vs', { t, i, s }, 'Print status sent'); }
 </script>
 </body>
 </html>
