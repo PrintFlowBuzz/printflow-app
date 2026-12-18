@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.67">
+<meta name="pf-ver" content="2.68">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -179,6 +179,7 @@ nav.tabs.six button{font-size:10.5px;letter-spacing:-.15px}nav.tabs.six button s
 .wk-btns .btn.ok{background:linear-gradient(135deg,#12b76a,#067647);color:#fff}.wks .btn.no,.wk-btns .btn.no{background:#fff;color:#b42318;border:1px solid #fda29b;box-shadow:none}
 .card.ev.past .pact .btn{white-space:nowrap;font-size:14px;padding-left:8px;padding-right:8px}.card.ev.past .pact .btn svg{flex:none}
 .pv #app::before{content:'Preview · view only';display:block;position:sticky;top:0;z-index:60;text-align:center;font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;background:#fef0c7;color:#93370d;padding:5px}
+.prc #app::before{content:'Practice Copy · Nothing Is Sent';display:block;position:sticky;top:0;z-index:60;text-align:center;font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;background:#ede9fe;color:#5b21b6;padding:5px}
 .chev{color:#cbd5e1;width:20px;height:20px;flex-shrink:0}
 .empty{text-align:center;color:var(--mut);padding:40px 20px}
 .empty svg{width:54px;height:54px;color:#cbd5e1;margin-bottom:10px}
@@ -522,7 +523,7 @@ function hidePop() { const p = $('#pop'); clearTimeout(popT); p.classList.remove
 // ---------------------------------------------------------------- API (Google connector of the Master)
 let CFG = null, S = LS.get('session', null), FEED = LS.get('feed', null), tab = 'today', busy = false;
 async function loadCfg() {
-  if (PV) { CFG = { api: '/api/app-preview', company: window.PF_PREVIEW.company || 'PrintFlow' }; S = { token: 'preview', phone: PV, name: '' }; return; }
+  if (PV) { CFG = { api: window.PF_PREVIEW.api || '/api/app-preview', company: window.PF_PREVIEW.company || 'PrintFlow' }; S = { token: 'preview', phone: PV, name: '' }; return; }
   try { CFG = await (await fetch('config.json', { cache: 'no-store' })).json(); LS.set('cfg', CFG); } catch { CFG = LS.get('cfg', null); }
   if (!CFG?.api) throw new Error('App is not set up (config.json missing).');
 }
@@ -866,7 +867,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.67</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.68</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -1228,7 +1229,7 @@ async function qPut(o) { try { const db = await idb(); await tmo(new Promise((re
 async function qDel(qid) { MEMQ = MEMQ.filter((x) => x.qid !== qid); try { const db = await idb(); await tmo(new Promise((res) => { const t = db.transaction('q', 'readwrite'); t.objectStore('q').delete(qid); t.oncomplete = res; t.onerror = res; }), 4000); } catch { dbReset(); } }
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 async function enqueue(op) {
-  if (PV) { toast('Preview – view only. Nothing is changed.'); return; }
+  if (PV && !window.PF_PREVIEW.practice) { toast('Preview – view only. Nothing is changed.'); return; } /* v2.68: the practice copy – every button works */
   op.qid = Date.now().toString().padStart(15, '0') + '-' + uid(); op.at = new Date().toISOString(); op.tries = 0;
   await qPut(op); QUEUE = await qAll(); overlayQueue(); reRender(); runQueue();
 }
@@ -2053,7 +2054,7 @@ async function installApp() { if (!deferredInstall) return; deferredInstall.prom
 
 // ---------------------------------------------------------------- start
 (async () => {
-  if (PV) document.body.classList.add('pv');
+  if (PV) document.body.classList.add(window.PF_PREVIEW.practice ? 'prc' : 'pv');
   if ('serviceWorker' in navigator && !PV) {
     // new app versions are picked up by themselves while the app is open (checked every minute)
     const hadCtl = !!navigator.serviceWorker.controller; let reloading = false;
