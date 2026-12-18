@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.75">
+<meta name="pf-ver" content="2.76">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -889,7 +889,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.75</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.76</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -3179,7 +3179,7 @@ function erVerOpen(id, kind, dk, rev, el) {
   if (rev === '') return; el.value = ''; const src = kind === 'dept' ? (ERD.sheets || []).find((x) => x.id === id && x.dept === dk) : (ERD.sheets || []).find((x) => x.id === id); const r = ((kind === 'dept' ? src?.revs : src?.revl) || []).find((x) => String(x.rev) === String(rev)); if (!r) return;
   const k = `${kind}|${dk}|rev:${r.rev}|`;
   sheet(`<h3>Rev ${r.rev}</h3><div class="muted" style="margin:-4px 0 10px;font-size:13px">${esc(erDmy(r.at))} ${esc(String(r.at || '').slice(11, 16))} · ${esc(r.by || '')}</div>
-    <div class="er-al"><b>${r.rev === 0 ? 'First share' : 'Changes in Rev ' + r.rev}</b>${r.rev === 0 ? '' : (r.ch || []).map((x) => `<div>${x.p ? (x.sec ? esc(x.sec) + ' – ' : '') + esc(x.p) + ' – ' : ''}${esc(x.txt)}</div>`).join('') || '<div>No line changes</div>'}</div>
+    <div class="er-al"><b>${r.rev === 0 ? 'First share' : 'Changes in Rev ' + r.rev}</b>${r.rev === 0 && !(r.ch || []).length ? '' : (r.ch || []).map((x) => `<div>${x.p ? (x.sec ? esc(x.sec) + ' – ' : '') + esc(x.p) + ' – ' : ''}${esc(x.txt)}</div>`).join('') || '<div>No line changes</div>'}</div>
     <div class="er-f"><button class="btn ghost" onclick="erFile('${id}','${k}pdf')">PDF</button><button class="btn ghost" onclick="erFile('${id}','${k}xlsx')">Excel</button></div>`);
 }
 function erFiles(s, kind, dk = '', doc = '') {
