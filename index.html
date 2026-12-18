@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.66">
+<meta name="pf-ver" content="2.67">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -866,7 +866,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.66</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.67</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -4427,6 +4427,57 @@ function evaAug() { try { const w = WK(); if (!w || !EVA.d) return; w.projects =
   return seg + h;
 }; }
 { const _r = render; render = function () { _r(); try { if (tab === 'events' && Date.now() - EVA.last > 60000) evaLoad().then((ch) => { if (ch && tab === 'events') _r(); }); } catch { /* */ } }; }
+
+/* ============================================================ v2.67 (PrintFlow v10.71): Events made simpler – files that need a project wait in one Review list
+   (a strip on top and a count on the Events tab, no longer mixed into Live); an event opens with four tabs: Details, Files, Progress, Reports */
+(function () { const st = document.createElement('style'); st.textContent = `
+.eva-st{display:flex;align-items:center;gap:10px;background:#fffaeb;border:1px solid #fedf89;color:#93370d;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-weight:700;font-size:13.5px}.eva-st button{margin-left:auto;color:var(--blue);font-weight:800}
+.eva-nb{position:absolute;top:2px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:10px;font-weight:800;font-style:normal;display:flex;align-items:center;justify-content:center}
+.eva-tbs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:4px 0 10px}.eva-tbs button{padding:8px 9px;font-size:13px;font-weight:700;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px}.eva-tbs button.on{color:var(--blue);border-bottom-color:var(--blue)}
+.eva-tb{display:none}.eva-tb.on{display:block}.eva-rg{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin-bottom:10px}.eva-rg .h b{font-size:15px}
+.eva-sg{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #f2f4f7;font-size:13.5px}.eva-sg b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eva-sg small{color:var(--mut);font-size:11.5px;display:block;font-weight:400}
+.eva-sg .btn{flex:none;width:auto;padding:7px 14px;font-size:13px}.eva-rb{display:flex;gap:6px;padding-top:9px;border-top:1px solid #f2f4f7;flex-wrap:wrap}.eva-rb .btn{flex:1;padding:8px 6px;font-size:12.5px}`; document.head.appendChild(st); })();
+const evaNeed = () => { const D = EVA.d; return D && D.may ? (D.nolink || []).reduce((a, g) => a + g.files.length, 0) : 0; };
+function evaBadge() { const b = document.querySelector('nav.tabs button[data-t="events"]'); if (!b) return; let i = b.querySelector('.eva-nb'); const n = evaNeed(); if (!n) { i?.remove(); return; } if (!i) { i = document.createElement('i'); i.className = 'eva-nb'; b.appendChild(i); } i.textContent = n > 99 ? '99+' : n; }
+const evaStrip = () => { const n = evaNeed(); return n ? `<div class="eva-st">${n} file${n === 1 ? '' : 's'} need${n === 1 ? 's' : ''} a project<button onclick="evaReview()">Review</button></div>` : ''; };
+function evaReview() {
+  const D = EVA.d, may = D?.may, gs = D?.nolink || [];
+  const grp = (g) => { const c = (g.cands || []).slice().sort((a, b) => b.inWin - a.inWin), ids = JSON.stringify(g.files.map((f) => f.id)).replace(/"/g, '&quot;');
+    return `<div class="eva-rg"><div class="h"><b>${esc(g.client)}</b></div><small style="color:var(--mut);font-size:12px">${g.files.length} file${g.files.length === 1 ? '' : 's'} · ${esc(dmy(g.from) + (g.to !== g.from ? ' – ' + dmy(g.to) : ''))}${g.contacts.length ? ' · ' + esc(g.contacts.join(', ')) : ''}</small>
+      ${c.length ? c.map((x, i) => `<div class="eva-sg"><b>${esc(x.name)}<small>${esc([dmy(x.from), x.venue].filter(Boolean).join(' · '))}</small></b>${may ? `<button class="btn ${i === 0 && x.inWin ? '' : 'ghost'}" onclick="evaLinkTo('${esc(g.key)}','${esc(x.id)}')">Link</button>` : ''}</div>`).join('') : '<div class="eva-sg"><small>No matching project</small></div>'}
+      ${may ? `<div class="eva-rb">${c.length ? `<button class="btn ghost" onclick="evaLink('${esc(g.key)}')">Other Project</button>` : `<button class="btn ghost" onclick="evaLink('${esc(g.key)}')">Link</button>`}<button class="btn ${c.length ? 'ghost' : ''}" onclick="evaMake('${esc(g.key)}')">Make A Project</button><button class="btn ghost" onclick="evaNone('${esc(g.key)}')">Not A Project</button></div>` : ''}</div>`; };
+  sheet(`<h3>Files That Need A Project</h3>${gs.length ? gs.map(grp).join('') : '<div class="muted">All files have a project.</div>'}<div style="margin-top:6px"><button class="btn ghost" style="width:100%" onclick="document.querySelector('.sheet-bg')?.remove()">Close</button></div>`);
+}
+function evaDrop(key) { if (EVA.d) EVA.d.nolink = (EVA.d.nolink || []).filter((x) => x.key !== key); evaBadge(); }
+async function evaLinkTo(key, sh) { const g = (EVA.d?.nolink || []).find((x) => x.key === key); if (!g) return; document.querySelector('.sheet-bg')?.remove(); await evaDo('link', { recs: g.files.map((f) => f.id), sh }, 'Linked'); evaDrop(key); render(); }
+async function evaNone(key) { const g = (EVA.d?.nolink || []).find((x) => x.key === key); if (!g) return; document.querySelector('.sheet-bg')?.remove(); await evaDo('link', { recs: g.files.map((f) => f.id), none: true }, 'Marked: not a project'); evaDrop(key); render(); }
+function evaT(btn, k) { const s = btn.closest('.sheet'); s.querySelectorAll('.eva-tbs button').forEach((b) => b.classList.toggle('on', b === btn)); s.querySelectorAll('.eva-tb').forEach((x) => x.classList.toggle('on', x.dataset.k === k)); }
+evaOpen = function (id) {
+  const e = (EVA.d?.events || []).find((x) => x.id === id); if (!e) return;
+  const kv = (k, v) => (v ? `<span>${k}</span><b>${esc(v)}</b>` : '');
+  const deps = (e.depts || []).filter((d) => d.total).map((d) => { const pc = Math.round((d.done / d.total) * 100); return `<div class="eva-dp"><b>${esc(dLabel(d.k))}</b><span class="pj-bar" style="flex:1;margin:0"><i class="${pc >= 100 ? 'ok' : ''}" style="width:${pc}%"></i></span><em>${d.done}/${d.total}</em></div>`; }).join('');
+  const g = {}; for (const f of e.files || []) (g[f.lineName || 'Other'] ||= []).push(f);
+  const files = Object.entries(g).map(([k, l]) => `<div class="eva-g">${esc(k)}</div>${l.map((f) => `<div class="eva-fl"><div class="n"><div>${esc(f.name)}</div><small>${esc([f.vendor, dmy(f.at)].filter(Boolean).join(' · '))}</small></div>${evaSt(f)}</div>`).join('')}`).join('');
+  const tabs = [['d', 'Details'], ...(e.deptOnly ? [] : [['f', `Files ${(e.files || []).length}`]]), ['p', 'Progress'], ['r', 'Reports']];
+  const rep = `<div class="muted" style="font-size:13px;margin-bottom:10px">The Final Report comes after the event.</div>${tabsFor().some(([k]) => k === 'reports') ? `<button class="btn ghost" style="width:100%" onclick="document.querySelector('.sheet-bg')?.remove();go('reports')">Open Final Reports</button>` : ''}`;
+  sheet(`<h3>${esc(e.name)}</h3><div style="font-size:12.5px;color:var(--mut);margin:-4px 0 6px">${esc([e.client, evaDates(e), e.venue].filter(Boolean).join(' · '))} ${evaWhen(e)}</div>
+    <div class="eva-tbs">${tabs.map(([k, l], i) => `<button class="${i ? '' : 'on'}" onclick="evaT(this,'${k}')">${l}</button>`).join('')}</div>
+    <div class="eva-tb on" data-k="d"><div class="eva-k">${kv('Client', e.client)}${kv('Project ID', e.no)}${kv('Venue', e.venue)}${kv('Event Dates', evaDates(e))}${kv('Setup By', e.setupBy ? dmy(e.setupBy) : '')}${kv('Creative By', e.creativeBy ? dmy(e.creativeBy) : '')}${kv('Project Head', e.phName ? nice(e.phName) : '')}${kv('Coordinators', (e.coords || []).join(', '))}</div></div>
+    ${e.deptOnly ? '' : `<div class="eva-tb" data-k="f">${files || '<div class="muted">No print files linked yet.</div>'}</div>`}
+    <div class="eva-tb" data-k="p">${deps || '<div class="muted">Not shared yet.</div>'}</div><div class="eva-tb" data-k="r">${rep}</div>
+    <div style="margin-top:14px"><button class="btn ghost" style="width:100%" onclick="document.querySelector('.sheet-bg')?.remove()">Close</button></div>`);
+};
+evaCard = function (e) {
+  const tot = (e.depts || []).reduce((a, d) => a + d.total, 0), dn = (e.depts || []).reduce((a, d) => a + d.done, 0), pc = tot ? Math.round((dn / tot) * 100) : 0;
+  return `<div class="eva-c" onclick="evaOpen('${esc(e.id)}')"><div class="h"><b>${esc(e.name)}</b>${evaWhen(e)}</div><small>${esc([e.client, evaDates(e), e.deptOnly ? '' : `${(e.files || []).length} file${(e.files || []).length === 1 ? '' : 's'}`].filter(Boolean).join(' · '))}</small>
+    ${tot ? `<div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span class="pj-bar" style="flex:1;margin:0"><i class="${pc >= 100 ? 'ok' : ''}" style="width:${pc}%"></i></span><em style="font-style:normal;color:var(--mut);font-size:12px">${pc}%</em></div>` : ''}</div>`;
+};
+{ const _ve = vEvents; vEvents = function () {
+  const D = EVA.d, nl = D ? D.nolink : null; if (D) D.nolink = []; let h; try { h = _ve(); } finally { if (D) D.nolink = nl; }
+  const st = evaStrip(); if (!st) return h;
+  const i = h.startsWith('<div class="seg2"') ? h.indexOf('</div>') + 6 : 0; return h.slice(0, i) + st + h.slice(i);
+}; }
+{ const _r = render; render = function () { _r(); try { evaBadge(); if (tab !== 'events' && Date.now() - EVA.last > 300000) evaLoad().then(() => evaBadge()); } catch { /* */ } }; }
 </script>
 </body>
 </html>
