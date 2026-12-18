@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.70">
+<meta name="pf-ver" content="2.71">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -445,6 +445,12 @@ nav.tabs{bottom:0;top:auto}
 .addph{width:100%!important;margin-top:8px;border-color:#fda29b!important;color:#b42318!important}
 .phmore{margin-top:8px;text-align:center}.phmore button{background:none;border:0;color:#1d4ed8;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;padding:4px 6px}.phmore button svg{width:14px;height:14px}
 .stb3 .d em{font-style:normal;font-size:11px;font-weight:800;background:rgba(255,255,255,.25);border-radius:999px;min-width:18px;height:18px;padding:0 5px;display:inline-grid;place-items:center;margin-left:5px;box-sizing:border-box}
+.wkg{padding:0;overflow:hidden}.wkg>summary{display:flex;align-items:center;gap:10px;padding:14px 16px;list-style:none;cursor:pointer}.wkg>summary::-webkit-details-marker{display:none}.wkg>summary>div{flex:1;min-width:0}.wkg>summary small{display:block;color:var(--mut,#667085);font-size:12.5px;margin-top:2px}.wkg-c{transition:transform .15s;display:inline-flex}.wkg[open] .wkg-c{transform:rotate(90deg)}.wkg>.card{margin:0 10px 10px;box-shadow:none;border:1px solid #eaecf0}
+.uday.evc>summary .ul,.ufin>summary .ul{display:flex;flex-direction:column;flex:1;min-width:0}.uday .ul small{font-weight:500;color:var(--mut,#667085);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.uday .ul .lv{font-style:normal;font-size:10px;font-weight:800;color:#067647;background:#ecfdf3;border-radius:6px;padding:1px 6px;align-self:flex-start;margin-top:2px}.ufin>.ub{padding:0 0 0 6px}.uthw{position:relative;flex:0 0 46px;width:46px;height:46px;display:block}.uthw .ith,.uthw .badge-no{width:46px;height:46px;border-radius:10px;object-fit:cover}.uthw .badge-no{font-size:11px}.uthw .ic{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;border:2px solid #fff}.uthw .ic svg{width:11px;height:11px}
+.shbar{position:sticky;top:-18px;z-index:3;display:flex;align-items:center;gap:6px;margin:-18px -16px 8px;padding:10px 8px;background:#fff;border-bottom:1px solid #eef0f3;border-radius:20px 20px 0 0}.shbar h3{flex:1;min-width:0;margin:0!important;font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shbar button{flex:0 0 38px;width:38px;height:38px;border:0;border-radius:12px;background:#f2f4f7;display:grid;place-items:center;color:#344054}.shbar button svg{width:18px;height:18px}
+.eva-fl.item{display:flex;align-items:center;gap:10px}.eva-fl .ith,.eva-fl .badge-no{flex:0 0 42px;width:42px;height:42px;border-radius:9px;object-fit:cover;font-size:10px}.eva-fl .n{flex:1;min-width:0}.eva-fl .n small{display:block}.eva-fl .fn{color:#98a2b3;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eva-gd{border:1px solid #eaecf0;border-radius:12px;margin:6px 0;padding:0 10px}.eva-gd>summary{display:flex;align-items:center;gap:8px;padding:11px 0;list-style:none;cursor:pointer}.eva-gd>summary::-webkit-details-marker{display:none}.eva-gd>summary b{flex:1}.eva-gd>summary span{font-size:12px;color:#667085;background:#f2f4f7;border-radius:8px;padding:1px 8px}.eva-gd>summary svg{width:16px;height:16px;transition:transform .15s}.eva-gd[open]>summary svg{transform:rotate(90deg)}
+.wkth{flex:0 0 40px;width:40px!important;height:40px!important;border-radius:9px;object-fit:cover;margin-right:8px;font-size:10px}
+.esa-co{display:inline-block;background:#ecfdf3;color:#067647;font-weight:700;font-size:12px;border-radius:8px;padding:3px 9px;margin-bottom:8px}.esa-ar{font-weight:700;font-style:italic;font-size:12.5px;color:#475467;background:#f2f4f7;border-radius:8px;padding:5px 9px;margin:6px 0 2px}.esa-hl{display:block;background:#fff3b0;color:#7a5b00;border-radius:6px;padding:2px 6px;margin-top:3px}.esa-bad{background:#fffaeb;border-radius:10px}
 </style>
 </head>
 <body>
@@ -719,7 +725,7 @@ function tabsFor() {
 function render() {
   if (!S) return;
   if (FEED && SHELL_ROLE !== null && (SHELL_ROLE !== (FEED.role || 'coordinator') || SHELL_TABS !== tabsFor().length)) { if (!tabsFor().some(([k]) => k === tab)) tab = tabsFor()[0][0]; shell(); return; }
-  if (FEED && !tabsFor().some(([k]) => k === tab)) tab = tabsFor()[0][0];
+  if (FEED && !tabsFor().some(([k]) => k === tab)) { tab = tabsFor()[0][0]; return render(); } /* v2.71: the first tab may be drawn by a later part (Home) */
   document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === tab));
   const titles = { today: 'Today', events: 'Live events', updates: 'Updates', me: 'My account', appr: 'Approvals', dash: 'Dashboard', activity: 'Activity', reports: 'Final Reports', mine: 'My Files', stock: 'Inventory', prod: 'Production', inv: 'Inventory' };
   $('#tt').textContent = tab === 'events' && evTab === 'past' ? 'Past events' : titles[tab];
@@ -836,11 +842,22 @@ function vUpdates() {
   if (!h.length) return emptyBox('No updates in the last 30 days.');
   const groups = [];
   if (UPBY === 'date') for (const a of h) { const k = new Date(a.at).toDateString(); let g = groups[groups.length - 1]; if (!g || g.k !== k) { g = { k, label: dayLabel(a.at), list: [] }; groups.push(g); } g.list.push(a); }
-  else { const m = new Map(); for (const a of h) { const lab = UPBY === 'event' ? (a.client || a.event?.client || 'Other') : (a.type === 'event' ? 'Events' : a.item?.dept || 'Other'); const k = 'g:' + lab; if (!m.has(k)) m.set(k, { k, label: lab, list: [] }); m.get(k).list.push(a); } groups.push(...m.values()); }
-  return upSeg() + `<div class="udays">${groups.map((g, i) => { const open = g.k in dayOpen ? dayOpen[g.k] : i === 0; const nu = g.list.filter((a) => Date.parse(a.at) > lr).length;
-    return `<details class="uday" ${open ? 'open' : ''} ontoggle="dayOpen['${g.k}']=this.open"><summary>${I.chev}<span>${esc(g.label === 'Today' || g.label === 'Yesterday' ? g.label + ' · ' + new Date(g.list[0].at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : g.label)}</span>${nu ? `<span class="n">${nu} new</span>` : ''}<span class="c">${g.list.length}</span></summary><div class="ub">${g.list.map((a) => upRow(a, lr)).join('')}</div></details>`; }).join('')}</div>
+  else { const m = new Map(); for (const a of h) { const lab = UPBY === 'event' ? (a.client || a.event?.client || 'Other') : (a.type === 'event' ? 'Events' : a.item?.dept || 'Other'); const k = 'g:' + lab; if (!m.has(k)) m.set(k, { k, label: lab, list: [] }); m.get(k).list.push(a); } groups.push(...m.values());
+    if (UPBY === 'event') { /* v2.71: one card per event – live events first, finished events fold after 2 days, Other last */
+      const nk = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ''), live = new Set((FEED?.events || []).map((e) => nk(e.client))), cut = new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10);
+      const pastEnd = new Map(); for (const e of FEED?.past || []) { const k = nk(e.client), d = String(e.endDay || e.doneAt || '').slice(0, 10); if (!pastEnd.has(k) || d > pastEnd.get(k)) pastEnd.set(k, d); }
+      for (const g of groups) { const k = nk(g.label); g.rk = g.label === 'Other' ? 4 : live.has(k) ? 0 : pastEnd.has(k) && pastEnd.get(k) < cut ? 3 : 1; g.sum = `${g.list.length} update${g.list.length === 1 ? '' : 's'} · last: ${upLine(g.list[0])}`; g.live = g.rk === 0; }
+      groups.sort((a, b) => a.rk - b.rk || String(b.list[0].at).localeCompare(String(a.list[0].at))); } }
+  setTimeout(() => { try { fetchThumbs(h.slice(0, 80).map((a) => a.item?.id).filter(Boolean)); } catch {} }, 50);
+  const one = (g, i) => { const open = g.k in dayOpen ? dayOpen[g.k] : i === 0; const nu = g.list.filter((a) => Date.parse(a.at) > lr).length;
+    return `<details class="uday ${g.sum ? 'evc' : ''}" ${open ? 'open' : ''} ontoggle="dayOpen['${g.k}']=this.open"><summary>${I.chev}<span class="ul"><b>${esc(g.label === 'Today' || g.label === 'Yesterday' ? g.label + ' · ' + new Date(g.list[0].at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : g.label)}</b>${g.live ? '<i class="lv">LIVE</i>' : ''}${g.sum ? `<small>${esc(g.sum)}</small>` : ''}</span>${nu ? `<span class="n">${nu} new</span>` : ''}<span class="c">${g.list.length}</span></summary><div class="ub">${g.list.map((a) => upRow(a, lr)).join('')}</div></details>`; };
+  const main = groups.filter((g) => g.rk !== 3), fin = groups.filter((g) => g.rk === 3);
+  return upSeg() + `<div class="udays">${main.map(one).join('')}${fin.length ? `<details class="uday ufin"><summary>${I.chev}<span class="ul"><b>Finished Events</b><small>${fin.length} event${fin.length === 1 ? '' : 's'}</small></span></summary><div class="ub">${fin.map((g) => one(g, 1)).join('')}</div></details>` : ''}</div>
     `;
 }
+const upLine = (a) => (a.type === 'event' ? 'Event update' : `${upTitle[a.type] || 'Update'} – ${a.item?.product || ''}`);
+/* v2.71: a file update shows its picture, so a file with an unclear name is clear */
+const upPic = (it, a) => `<span class="item uthw" data-id="${esc(it.id || '')}">${THUMB[it.id] ? `<img class="ith" src="${THUMB[it.id]}" alt="">` : `<div class="badge-no"><small>FILE</small>${esc(it.no || '–')}</div>`}<i class="ic ${a.type}">${upIcon[a.type] || ''}</i></span>`;
 function upRow(a, lr) {
   let out = '';
   {
@@ -851,9 +868,9 @@ function upRow(a, lr) {
         <div class="s">${[evDate(e.date), e.venue].filter(Boolean).map(esc).join(' · ')}</div>${(e.coordinators || []).length ? `<div class="s">Coordinators: ${e.coordinators.map(esc).join(', ')}</div>` : ''}<div class="t">${tm(a.at)}</div></div></div>`;
       return out;
     }
-    out += `<div class="up ${Date.parse(a.at) > lr ? 'unread' : ''}" onclick="openFile('${esc(it.id || '')}')"><div class="ic ${a.type}">${upIcon[a.type]}</div>
+    out += `<div class="up ${Date.parse(a.at) > lr ? 'unread' : ''}" onclick="openFile('${esc(it.id || '')}')">${upPic(it, a)}
       <div class="m"><b>${upTitle[a.type]} · ${it.no ? 'File ' + esc(it.no) + ' – ' : ''}${esc(it.product)}</b>
-      <div class="s">${esc(a.client)}${a.vendor ? ' · ' + esc(a.vendor) : ''}${it.size ? ' · ' + esc(it.size) : ''}${it.qty ? ' · Qty ' + esc(it.qty) : ''}</div>
+      <div class="s">${esc(a.client)}${a.vendor ? ' · ' + esc(a.vendor) : ''}${it.size ? ' · ' + esc(it.size) : ''}${it.qty ? ' · Qty ' + esc(it.qty) : ''}${it.material ? ' · ' + esc(it.material) : ''}</div>
       ${a.old ? `<div class="old">${esc(a.old)}</div>` : ''}<div class="t">${tm(a.at)}${it.by ? ' · ' + esc(nice(it.by)) : ''}</div></div></div>`;
   }
   return out;
@@ -869,7 +886,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.70</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.71</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -1093,7 +1110,11 @@ async function photoPdf(e, rows, step) {
 }
 function closeSub() { const s = $('#sub'); if (s) s.remove(); SUB = null; closeFile(); }
 function closeFile() { const s = $('#sub2'); if (s) s.remove(); FSUB = null; }
-window.addEventListener('popstate', () => { if ($('.phview')) { $('.phview').remove(); return; } if ($('#cam')) { closeCamera(); return; } if ($('.sheet-bg')) { $('.sheet-bg').remove(); return; } if ($('.pdfv')) { closePdf(); return; } if ($('#sub2')) { closeFile(); return; } if ($('#sub')) { closeSub(); } });
+let SKIPPOP = 0;
+function closeSheet() { $('.sheet-bg')?.remove(); }
+/* v2.71: a sheet closed by a button / tap also takes back its history step, so the next back gesture does not leave the page */
+try { new MutationObserver((ms) => { for (const m of ms) for (const n of m.removedNodes) if (n.nodeType === 1 && n.classList.contains('sheet-bg') && n.dataset.h === '1') { SKIPPOP++; window.history.back(); } }).observe(document.body, { childList: true }); } catch {}
+window.addEventListener('popstate', () => { if (SKIPPOP) { SKIPPOP--; return; } const sb = $('.sheet-bg'); if (sb) { delete sb.dataset.h; sb.remove(); return; } if ($('.phview')) { $('.phview').remove(); return; } if ($('#cam')) { closeCamera(); return; } if ($('.sheet-bg')) { $('.sheet-bg').remove(); return; } if ($('.pdfv')) { closePdf(); return; } if ($('#sub2')) { closeFile(); return; } if ($('#sub')) { closeSub(); } });
 
 // ---------------------------------------------------------------- one file (details + picture)
 const THUMB = {}; const thumbWait = {}; const NOPIC = LS.get('nopic', {});
@@ -1125,7 +1146,7 @@ async function prefetchThumbs() { // download the pictures of new files in the b
 }
 function putThumb(id) { // show a picture on every card / file page that is waiting for it
   if (!THUMB[id]) return;
-  document.querySelectorAll(`.item[data-id="${CSS.escape(id)}"] .badge-no`).forEach((b) => { const im = document.createElement('img'); im.className = 'ith'; im.src = THUMB[id]; b.replaceWith(im); });
+  document.querySelectorAll(`.item[data-id="${CSS.escape(id)}"] .badge-no`).forEach((b) => { const im = document.createElement('img'); im.className = 'ith' + (b.classList.contains('wkth') ? ' wkth' : ''); im.src = THUMB[id]; if (b.style.cssText) im.style.cssText = b.style.cssText; b.replaceWith(im); });
   if (FSUB && FSUB.id === id) showPic(id);
 }
 const thumbAsk = {};
@@ -2100,8 +2121,8 @@ async function installApp() { if (!deferredInstall) return; deferredInstall.prom
 </style>
 <script>
 // ---------------------------------------------------------------- v2.22: extra prints from the app, Updates by event / department, past event files
-let UPBY = 'date';
-function upSeg() { return `<div class="upseg">${[['date', 'By Date'], ['event', 'By Event'], ['dept', 'By Department']].map(([k, n]) => `<button class="${UPBY === k ? 'on' : ''}" onclick="UPBY='${k}';render()">${n}</button>`).join('')}</div>`; }
+let UPBY = LS.get('upby', 'event'); /* v2.71: updates by event first */
+function upSeg() { return `<div class="upseg">${[['date', 'By Date'], ['event', 'By Event'], ['dept', 'By Department']].map(([k, n]) => `<button class="${UPBY === k ? 'on' : ''}" onclick="UPBY='${k}';LS.set('upby','${k}');render()">${n}</button>`).join('')}</div>`; }
 const PR = () => FEED?.print || {};
 /** who may order more prints of a file: Management, Creative, the Project Head of the event, team members the Project Head allowed */
 function canPrint(it) {
@@ -2191,7 +2212,7 @@ function vWork() {
     ${(w.jobs || []).length ? `<div class="sec"><h3>Jobs</h3><span style="color:var(--mut);font-size:12.5px">${w.jobs.length} open</span></div>${w.jobs.slice(0, 30).map(jobCard).join('')}` : ''}
     <div class="muted" style="font-size:11.5px;text-align:center;margin:14px 0 4px">Departments updated ${esc(ago(w.at))}</div>`;
 }
-const taskRow = (t) => `<div class="card wkt ${t.urgent ? 'urg' : ''}" onclick="wkTask('${esc(t.id)}')"><div class="wkt-h"><b>${esc(t.title)}</b><span class="wst ${esc(t.status)}">${esc(WST[t.status] || t.status)}</span></div>
+const taskRow = (t) => (t.rec ? setTimeout(() => { try { fetchThumbs([t.rec]); } catch {} }, 40) && '' : '') + `<div class="card wkt ${t.urgent ? 'urg' : ''} ${t.rec ? 'item' : ''}" ${t.rec ? `data-id="${esc(t.rec)}"` : ''} onclick="wkTask('${esc(t.id)}')"><div class="wkt-h">${t.rec ? (THUMB[t.rec] ? `<img class="ith wkth" src="${THUMB[t.rec]}" alt="">` : '<div class="badge-no wkth"><small>FILE</small></div>') : ''}<b>${esc(t.title)}</b><span class="wst ${esc(t.status)}">${esc(WST[t.status] || t.status)}</span></div>
   <div class="wkt-s">${DPF.k && DPF.k === t.dept ? '' : `<span class="dtag">${esc(dLabel(t.dept))}</span>`}${appOff(t.dept) ? `<span class="dtag o">${esc(appOff(t.dept))}</span>` : ''}${t.urgent ? '<span class="dtag r">Urgent</span>' : ''}${t.jobNo ? `<span class="dtag">${esc(t.jobNo)}</span>` : ''}<span>${t.assigneeName ? esc(nice(t.assigneeName)) : 'Whole department'}</span>${t.due ? `<span class="${wkLate(t) ? 'late' : ''}">Due ${esc(dmy(t.due))}${t.dueT ? ' ' + esc(apTime(t.dueT)) : ''}</span>` : ''}${t.rep ? `<span class="dtag o">${esc(AP_REP[t.rep] || 'Repeats')}</span>` : ''}</div>
   ${t.last ? `<div class="wkt-l">${esc(t.last.act)} · ${esc(nice(t.last.name || ''))} · ${tm(t.last.at)}</div>` : ''}</div>`;
 const apprCard = (a) => `<div class="card wka"><div class="wkt-h"><b>${esc(a.title)}</b><span class="wst ${esc(a.status)}">${esc(WST[a.status] || a.status)}</span></div>
@@ -2201,6 +2222,14 @@ const apprCard = (a) => `<div class="card wka"><div class="wkt-h"><b>${esc(a.tit
 const jobCard = (j) => `<div class="card wkj"><div class="wkt-h"><b>${esc(j.no ? j.no + ' · ' : '')}${esc(j.title || j.client)}</b>${j.rev ? `<span class="wst">Rev ${j.rev}</span>` : ''}</div>
   <div class="wkt-s"><span>${esc(j.client)}</span>${j.date ? `<span>${esc(dmy(j.date))}${j.end && j.end !== j.date ? ' – ' + esc(dmy(j.end)) : ''}</span>` : ''}<span>${j.lines} line${j.lines === 1 ? '' : 's'}</span></div>
   ${Object.keys(j.depts || {}).length ? `<div class="wkj-d">${Object.entries(j.depts).map(([k, x]) => `<span class="${x.done >= x.all ? 'g' : ''}">${esc(dLabel(k))} <b>${x.done}/${x.all}</b></span>`).join('')}</div>` : ''}</div>`;
+/* v10.76: tasks PrintFlow makes by itself go under their event card (folded); tasks people make stay as they are */
+function wkGroupAuto(list) {
+  const man = list.filter((t) => !t.auto), g = new Map();
+  for (const t of list.filter((t) => t.auto)) { const k = t.project || 'Other'; if (!g.has(k)) g.set(k, []); g.get(k).push(t); }
+  const cards = [...g.entries()].map(([k, l]) => { const open = l.filter((t) => t.status === 'open' || t.status === 'progress').length, late = l.filter(wkLate).length;
+    return `<details class="card wkg"><summary><div><b>${esc(k)}</b><small>${l.length} automatic task${l.length === 1 ? '' : 's'}${open ? ` · ${open} open` : ''}</small></div>${late ? `<span class="dtag r">${late} late</span>` : ''}<span class="wkg-c">${I.chev || '›'}</span></summary>${l.map(taskRow).join('')}</details>`; }).join('');
+  return man.map(taskRow).join('') + (cards ? `<div class="sec"><h3>From PrintFlow – By Event</h3></div>${cards}` : '');
+}
 function wkAll(kind) { DPF = { k: '', tab: kind === 'appr' ? 'appr' : kind === 'done' ? 'done' : kind === 'late' ? 'late' : 'open' }; openDept(''); }
 function openDept(k, again = false) {
   const w = WK(); if (!w) return;
@@ -2218,7 +2247,7 @@ function openDept(k, again = false) {
     <main style="padding-bottom:40px"><div class="view">
       <div class="wk-act"><button class="btn" onclick="wkNewTask('${esc(k)}')">${I.plus} New Task</button><button class="btn ghost" onclick="wkReport('${esc(k)}')">${I.pdf} Report</button></div>
       <div class="wk-tabs">${[['open', 'Open'], ['late', 'Overdue'], ['appr', 'Requests'], ['done', 'Done']].map(([x, n]) => `<button class="${DPF.tab === x ? 'on' : ''}" onclick="DPF.tab='${x}';openDept('${esc(k)}',true)">${n} <b>${x === 'appr' ? lists.appr.filter((a) => a.status === 'pending').length || lists.appr.length : lists[x].length}</b></button>`).join('')}</div>
-      ${cur.length ? (DPF.tab === 'appr' ? cur.map(apprCard).join('') : cur.slice(0, 200).map(taskRow).join('')) : emptyBox(DPF.tab === 'appr' ? 'No requests.' : DPF.tab === 'done' ? 'Nothing done in the last 14 days.' : DPF.tab === 'late' ? 'Nothing overdue.' : 'No open tasks.')}
+      ${cur.length ? (DPF.tab === 'appr' ? cur.map(apprCard).join('') : wkGroupAuto(cur.slice(0, 300))) : emptyBox(DPF.tab === 'appr' ? 'No requests.' : DPF.tab === 'done' ? 'Nothing done in the last 14 days.' : DPF.tab === 'late' ? 'Nothing overdue.' : 'No open tasks.')}
       ${k && (w.jobs || []).some((j) => j.depts && j.depts[k]) ? `<div class="sec"><h3>Jobs</h3></div>${w.jobs.filter((j) => j.depts && j.depts[k]).map(jobCard).join('')}` : ''}
     </div></main>`;
   if (!again) { document.body.appendChild(box); try { window.history.pushState({ sub: 1 }, ''); } catch {} } else box.scrollTop = y;
@@ -2226,9 +2255,12 @@ function openDept(k, again = false) {
 // ---- actions (sheets – no browser pop-ups)
 const WSENT = {}; const wkSent = (k) => WSENT[k] && Date.now() - WSENT[k] < 5 * 60000;
 function sheet(html, onOk) {
-  $('.sheet-bg')?.remove();
+  const old = $('.sheet-bg'), had = old?.dataset.h; if (old) { delete old.dataset.h; old.remove(); }
   const b = document.createElement('div'); b.className = 'sheet-bg';
+  /* v2.71: every sheet has a fixed top bar with Back and ×, and the phone's back gesture closes it */
+  html = String(html).replace(/^\s*<h3>([\s\S]*?)<\/h3>/, (m, t) => `<div class="shbar"><button class="shb" aria-label="Back" onclick="closeSheet()">${I.back}</button><h3>${t}</h3><button class="shx" aria-label="Close" onclick="closeSheet()">${I.x}</button></div>`);
   b.innerHTML = `<div class="sheet wks" onclick="event.stopPropagation()">${html}</div>`; b.onclick = () => b.remove();
+  if (had) b.dataset.h = '1'; else { try { window.history.pushState({ sh: 1 }, ''); b.dataset.h = '1'; } catch {} }
   document.body.appendChild(b); const ok = b.querySelector('[data-ok]'); if (ok) ok.onclick = () => onOk(b, ok); return b;
 }
 function wkNewTask(k) {
@@ -3206,9 +3238,10 @@ function erEditor() {
     <div class="fl2"><label class="fl">Setup Complete By${inp('ev.setupBy', d.ev.setupBy, '', 'datetime-local')}</label><label class="fl">Creative By${inp('ev.creativeBy', d.ev.creativeBy, '', 'datetime-local')}</label></div>
     <label class="fl chk"><input type="checkbox" ${mon ? 'checked' : ''} onchange="ERX.draft.money=this.checked;render()"> Rate &amp; Amount</label></div></div>
     ${d.secs.map((x, si) => `<div class="er-sec"><div class="er-sh"><span class="l">${String.fromCharCode(65 + si)}</span><b>${esc(x.name)}</b><small>${esc(erDL(x.dept))}${mon && erPk(x) ? ' · package ₹ ' + erInr(x.pkg) : ''}</small><button class="btn ghost sm" style="padding:6px 10px" onclick="erSecEd(${si})">Edit</button></div>
-      ${x.lines.map((l, li) => `<div class="er-ln" onclick="erLineEd(${si},${li})"><div class="m"><b>${esc(l.p || 'New line')}</b><small>${[l.mat, erSize(l), l.unit === 'lump' ? '' : 'Qty ' + l.qty, l.fr ? 'Framing: ' + (l.ft || 'type?') : ''].filter(Boolean).map(esc).join(' · ')}</small></div><div class="a">${!mon || erPk(x) ? '' : '₹ ' + erInr(erAmt(l))}</div></div>`).join('')}
+      ${x.lines.map((l, li) => `${(() => { const hd = [l.grp, l.area].filter(Boolean).join(' – '), h0 = li ? [x.lines[li - 1].grp, x.lines[li - 1].area].filter(Boolean).join(' – ') : ''; return hd && hd !== h0 ? `<div class="esa-ar">${esc(hd)}</div>` : ''; })()}<div class="er-ln" onclick="erLineEd(${si},${li})"><div class="m"><b>${esc(l.p || 'New line')}</b><small>${[l.mat, erSize(l), l.unit === 'lump' ? '' : 'Qty ' + l.qty, l.fr ? 'Framing: ' + (l.ft || 'type?') : '', l.dtx || ''].filter(Boolean).map(esc).join(' · ')}</small>${l.hl ? `<small class="esa-hl">${esc(l.hl)}</small>` : ''}</div><div class="a">${!mon || erPk(x) ? '' : '₹ ' + erInr(erAmt(l))}</div></div>`).join('')}
       <div class="er-tot"><button class="btn ghost sm" style="padding:6px 12px" onclick="erLineEd(${si},-1)">+ Line</button><span>${mon ? '₹ ' + erInr(erSecT(x)) : ''}</span></div></div>`).join('')}
     <div class="row2" style="margin-bottom:10px"><button class="btn ghost" onclick="erSecEd(-1)">+ Add Section</button><button class="btn ghost" onclick="esiApp()">Upload Picture / Excel</button></div>
+    <label class="fl">Notes<textarea rows="3" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit" oninput="ERX.draft.notes=this.value">${esc(d.notes || '')}</textarea></label>
     ${mon ? `<div class="er-c"><div class="er-g"><span>Gross Amount</span><b>₹ ${erInr(t.gross)}</b>${t.inter ? `<span>IGST ${t.rate} %</span><b>${erInr(t.igst)}</b>` : `<span>CGST + SGST ${t.rate} %</span><b>${erInr(t.cgst + t.sgst)}</b>`}<span class="big">Net Amount</span><b class="big">₹ ${erInr(t.net)}</b></div></div>` : ''}
     <div class="wk-btns"><button class="btn ghost" onclick="ERX.draft=null;render()">Cancel</button><button class="btn" onclick="erSave()">Save</button></div>`;
 }
@@ -3710,8 +3743,11 @@ function vMHome() {
     <div class="mh-sec"><h3>Departments</h3><button onclick="go('depts')">All ${on.length} ›</button></div>
     <div class="mdg">${on.map((d) => `<button class="mdc ${d.parent ? 'subd' : ''}" onclick="mgDept('${esc(d.k)}')"><div class="h"><i class="dt" style="background:${mgDot(d)}"></i><b>${esc(d.label)}</b></div>${d.parent ? `<span class="mdc-p">Under ${esc(mgLabel(d.parent))}</span>` : ''}<small>${d.heads.length ? 'Head: ' + esc(d.heads.map(nice).join(', ')) : 'No Head picked'}</small>${d.office ? `<span class="mdc-o">${I.pin}${esc(d.office)}</span>` : ''}
       <div class="n"><span>${d.open + d.progress} open</span>${d.late ? `<span class="l">${d.late} late</span>` : ''}${d.appr ? `<span class="o">${d.appr} for OK</span>` : ''}<span class="d">${d.doneToday || 0} done</span></div><div class="last">${mgLast(d)}</div></button>`).join('')}</div>
+    ${mhUpdates()}
     <div class="muted" style="font-size:11.5px;text-align:center;margin:14px 0 4px">Departments updated ${esc(ago(WK().at))}</div>`;
 }
+/* v2.71: Home – updates as one card per event (live first) */
+function mhUpdates() { const u0 = UPBY; UPBY = 'event'; let h = ''; try { if (history().length) h = vUpdates().replace(upSeg(), ''); } catch { h = ''; } finally { UPBY = u0; } return h ? `<div class="mh-sec"><h3>Updates By Event</h3><button onclick="UPBY='event';LS.set('upby','event');go('updates')">All ›</button></div>${h}` : ''; }
 function vMDepts() {
   const on = mgOn(), tot = (f) => on.reduce((a, d) => a + (d[f] || 0), 0);
   return `<div class="mh-top"><span class="d">${on.length} departments</span><button class="btn ghost" onclick="wkReport('')">${I.pdf} Report</button><button class="btn" onclick="wkAssign()">${I.plus} Assign Task</button></div>
@@ -3733,12 +3769,12 @@ function mgDept(k, again = false) {
   if (!stock && typeof invSync === 'function' && FEED.invAt !== undefined) invSync().then(() => { if (SUB?.mg === k) mgDept(k, true); }).catch(() => {});
   const tabs = [['pend', 'Pending', live.length + appr.length], ['upd', 'Updates', (d.ev || []).length], ['act', 'Activity', acts.length], ['ev', 'Events', projs.length], ['stock', 'Stock', stock ? stock.length : 0], ...(['creative', 'events'].includes(k) ? [['files', 'Event Files', evfAppList().length]] : [])]; /* v2.70 */
   let body;
-  if (MGD.tab === 'upd') body = (d.ev || []).length ? `<div class="mg-u">${d.ev.map((e) => `<div><b>${esc(e.a)}: ${esc(e.t)}</b><small>${esc(nice(e.n || ''))} · ${esc(ago(e.at))}${e.p ? ' · ' + esc(e.p) : ''}${e.x ? ' – ' + esc(e.x) : ''}</small></div>`).join('')}</div>` : emptyBox('No updates in the last 4 days.');
+  if (MGD.tab === 'upd') body = (d.ev || []).length ? (() => { const g = new Map(); for (const e of d.ev) { const k = e.p || 'Other'; if (!g.has(k)) g.set(k, []); g.get(k).push(e); } /* v2.71: one card per event */ return [...g.entries()].sort((a, b) => (a[0] === 'Other') - (b[0] === 'Other')).map(([k, l], i) => `<details class="card wkg" ${i === 0 ? 'open' : ''}><summary><div><b>${esc(k)}</b><small>${l.length} update${l.length === 1 ? '' : 's'} · last: ${esc(l[0].a)}: ${esc(l[0].t)}</small></div><span class="wkg-c">${I.chev}</span></summary><div class="mg-u" style="padding:0 12px 10px">${l.map((e) => `<div><b>${esc(e.a)}: ${esc(e.t)}</b><small>${esc(nice(e.n || ''))} · ${esc(ago(e.at))}${e.x ? ' – ' + esc(e.x) : ''}</small></div>`).join('')}</div></details>`).join(''); })() : emptyBox('No updates in the last 4 days.');
   else if (MGD.tab === 'act') body = acts.length ? acts.slice(0, 40).map(actRow).join('') : emptyBox('No file activity for this department.');
   else if (MGD.tab === 'ev') body = projs.length ? projs.map((p) => { const x = p.depts.find((y) => y.k === k), pc = x.total ? Math.round((x.done / x.total) * 100) : 0; return `<div class="mg-p"><b>${esc(p.name || p.client)}</b><small>${esc(p.client || '')}${p.from ? ' · ' + esc(dmy(p.from)) : ''}${p.venue ? ' · ' + esc(p.venue) : ''} · ${esc(p.step || '')}</small><div class="edl"><div><b>${esc(d.label)}</b><span class="mb"><i class="${pc >= 100 ? 'ok' : ''}" style="width:${pc}%"></i></span><span class="${x.late ? 'lt' : ''}">${x.done}/${x.total}${x.late ? ' · late' : ''}</span></div></div></div>`; }).join('') : emptyBox('No events / projects with work for this department.');
   else if (MGD.tab === 'files') body = evfAppBody(k);
   else if (MGD.tab === 'stock') body = !stock ? emptyBox('Getting the stock…') : stock.length ? stock.slice(0, 120).map(ivRow).join('') : emptyBox('No stock items in this department.');
-  else body = (appr.length ? `<div class="lvl">Waiting for your OK (${appr.length})</div>${appr.map(apprCard).join('')}` : '') + (live.length ? live.slice(0, 120).map(taskRow).join('') : emptyBox('Nothing pending.'));
+  else body = (appr.length ? `<div class="lvl">Waiting for your OK (${appr.length})</div>${appr.map(apprCard).join('')}` : '') + (live.length ? wkGroupAuto(live.slice(0, 200)) : emptyBox('Nothing pending.'));
   const box = again ? $('#sub') : document.createElement('div'); if (!box) return;
   if (!again) { box.className = 'sub'; box.id = 'sub'; }
   const y = box.scrollTop; DPF.k = k;
@@ -3856,7 +3892,7 @@ function vMHome0() {
     ${ok.n ? `<div class="mh-sec" id="mh-ok"><h3>Needs Your OK</h3>${ok.more ? `<button onclick="wkAll('appr')">See all ›</button>` : ''}</div>${ok.html}` : ''}
     ${live.length ? `<div class="mh-sec"><h3>Live Events</h3><button onclick="evTab='live';go('events')">All ${live.length} ›</button></div>${live.slice(0, 4).map((e) => { const p = mgProj(e), m = marks(e); return `<button class="mle" onclick="evTab='live';EVO.add('${esc(evId(e)).replace(/'/g, "\\'")}');go('events')"><div class="av" style="background:${color(e.client)}">${esc(initials(e.client))}</div><div class="m"><b>${esc(e.client)}</b><small>${esc(dmy(e.startDay))} – ${e.doneAt ? esc(dmy(e.endDay || e.doneAt)) : 'Ongoing'} · ${m.ap}/${m.n} done${p && p.depts.some((x) => x.late) ? ' · <span style="color:#b42318;font-weight:700">late</span>' : ''}</small></div>${p ? `<span class="pc">${p.pct || 0}%</span>` : ''}${I.chev}</button>`; }).join('')}` : ''}
     <div class="mh-sec"><h3>Latest Updates</h3><button onclick="go('depts')">Departments ›</button></div>
-    ${ups.length ? `<div class="mlu">${ups.map((u) => `<button onclick="MGD.tab='upd';mgDept('${esc(u.d.k)}')"><span class="dg">${esc(u.d.label)}</span><div class="m"><b>${esc(u.a)}: ${esc(u.t)}</b><small>${esc(nice(u.n || ''))} · ${esc(ago(u.at))}</small></div></button>`).join('')}</div>` : emptyBox('No updates from the departments in the last 4 days.')}
+    ${ups.length ? mhEvGroups(on) : emptyBox('No updates from the departments in the last 4 days.')}
     <div class="muted" style="font-size:11.5px;text-align:center;margin:10px 0 4px">Departments updated ${esc(ago(w.at))}</div>`;
 }
 // Reports (Management): every Final Report, event wise
@@ -3939,9 +3975,17 @@ vMHome = function () { try {
     <div class="mact"><button class="btn" onclick="wkAssign()">${I.plus}<span>Assign Task</span></button><button class="btn ghost" onclick="CLA.seg='cal';go('cal')">${I.cal || I.events}<span>Calendar</span></button></div>
     ${ok.n ? `<div class="mh-sec" id="mh-ok"><h3>Needs Your OK</h3>${ok.more ? `<button onclick="wkAll('appr')">See all</button>` : ''}</div>${ok.html}` : ''}
     <div class="mh-sec"><h3>Latest Updates</h3><button onclick="go('depts')">All departments</button></div>
-    ${ups.length ? `<div class="mlu">${ups.map((u) => `<button onclick="MGD.tab='upd';mgDept('${esc(u.d.k)}')"><span class="dg">${esc(u.d.label)}</span><div class="m"><b>${esc(u.a)}: ${esc(u.t)}</b><small>${esc(nice(u.n || ''))} · ${esc(ago(u.at))}</small></div></button>`).join('')}</div>` : emptyBox('No updates from the departments in the last 4 days.')}
+    ${ups.length ? mhEvGroups(on) : emptyBox('No updates from the departments in the last 4 days.')}
     <div class="muted" style="font-size:11.5px;text-align:center;margin:10px 0 4px">Updated ${esc(ago(w.at))}</div>`;
 } catch (e) { console.warn(e); return emptyBox('Could not show Home – pull down to refresh.'); } };
+/* v2.71: Home – latest updates as one card per event (live first, Other last) */
+function mhEvGroups(on) {
+  const all = on.flatMap((d) => (d.ev || []).map((e) => ({ ...e, d }))).sort((a, b) => String(b.at).localeCompare(String(a.at))), g = new Map();
+  const nk = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ''), live = [...new Set((FEED.events || []).map((e) => nk(e.client)))], isLive = (k) => live.some((c) => c && nk(k).includes(c));
+  for (const u of all) { const k = u.p || 'Other'; if (!g.has(k)) g.set(k, []); g.get(k).push(u); }
+  const arr = [...g.entries()].sort((a, b) => (a[0] === 'Other') - (b[0] === 'Other') || (isLive(b[0]) - isLive(a[0])) || String(b[1][0].at).localeCompare(String(a[1][0].at))).slice(0, 8);
+  return arr.map(([k, l], i) => `<details class="card wkg" ${i === 0 ? 'open' : ''}><summary><div><b>${esc(k)}</b><small>${l.length} update${l.length === 1 ? '' : 's'} · last: ${esc(l[0].a)}: ${esc(l[0].t)}</small></div><span class="wkg-c">${I.chev}</span></summary><div class="mlu" style="margin:0 10px 10px">${l.slice(0, 8).map((u) => `<button onclick="MGD.tab='upd';mgDept('${esc(u.d.k)}')"><span class="dg">${esc(u.d.label)}</span><div class="m"><b>${esc(u.a)}: ${esc(u.t)}</b><small>${esc(nice(u.n || ''))} · ${esc(ago(u.at))}</small></div></button>`).join('')}</div></details>`).join('');
+}
 // Departments: only the departments (the totals are on Home)
 vMDepts = function () {
   const on = mgOn();
@@ -4398,12 +4442,20 @@ function evaNl(g) {
   return `<div class="eva-c nl"><div class="h"><b>${esc(g.client)}</b><span class="eva-p bd">No Project</span></div><small>${esc(dmy(g.from) + (g.to !== g.from ? ' – ' + dmy(g.to) : ''))} · ${g.files.length} file${g.files.length === 1 ? '' : 's'}${g.contacts.length ? ' · ' + esc(g.contacts.join(', ')) : ''}</small>
     ${may ? `<div class="eva-b"><button class="btn ghost" onclick="evaLink('${esc(g.key)}')">Link To A Project</button><button class="btn" onclick="evaMake('${esc(g.key)}')">Make A Project</button></div>` : ''}</div>`;
 }
+/* v2.71: print files of an event – grouped by item (and hall), long groups folded; each file shows its picture, item, size, qty and vendor */
+function evaFiles(list) {
+  if (!list.length) return '';
+  const g = new Map(); for (const f of list) { const k = f.lineName || f.product || 'Other'; if (!g.has(k)) g.set(k, []); g.get(k).push(f); }
+  const row = (f) => `<div class="eva-fl item" data-id="${esc(f.id)}">${THUMB[f.id] ? `<img class="ith" src="${THUMB[f.id]}" alt="">` : `<div class="badge-no"><small>FILE</small>${esc(f.no || '–')}</div>`}<div class="n"><div>${esc(f.product || f.name)}</div><small>${esc([f.size, f.qty ? 'Qty ' + f.qty : '', f.vendor, dmy(f.at)].filter(Boolean).join(' · '))}</small>${f.product ? `<small class="fn">${esc(f.name)}</small>` : ''}</div>${evaSt(f)}</div>`;
+  setTimeout(() => { try { fetchThumbs(list.slice(0, 120).map((f) => f.id)); } catch {} }, 30);
+  const many = list.length > 8;
+  return [...g.entries()].map(([k, l]) => many ? `<details class="eva-gd"><summary><b>${esc(k)}</b><span>${l.length}</span>${I.chev}</summary>${l.map(row).join('')}</details>` : `<div class="eva-g">${esc(k)}</div>${l.map(row).join('')}`).join('');
+}
 function evaOpen(id) {
   const e = (EVA.d?.events || []).find((x) => x.id === id); if (!e) return;
   const kv = (k, v) => (v ? `<span>${k}</span><b>${esc(v)}</b>` : '');
   const deps = (e.depts || []).filter((d) => d.total).map((d) => { const pc = Math.round((d.done / d.total) * 100); return `<div class="eva-dp"><b>${esc(dLabel(d.k))}</b><span class="pj-bar" style="flex:1;margin:0"><i class="${pc >= 100 ? 'ok' : ''}" style="width:${pc}%"></i></span><em>${d.done}/${d.total}</em></div>`; }).join('');
-  const g = {}; for (const f of e.files || []) (g[f.lineName || 'Other'] ||= []).push(f);
-  const files = Object.entries(g).map(([k, l]) => `<div class="eva-g">${esc(k)}</div>${l.map((f) => `<div class="eva-fl"><div class="n"><div>${esc(f.name)}</div><small>${esc([f.vendor, dmy(f.at)].filter(Boolean).join(' · '))}</small></div>${evaSt(f)}</div>`).join('')}`).join('');
+  const files = evaFiles(e.files || []);
   sheet(`<h3>${esc(e.name)}</h3><div style="font-size:12.5px;color:var(--mut);margin:-4px 0 8px">${esc([e.no, evaDates(e), e.venue].filter(Boolean).join(' · '))} ${evaWhen(e)}</div>
     <div class="eva-k">${kv('Client', e.client)}${kv('Setup By', e.setupBy ? dmy(e.setupBy) : '')}${kv('Creative By', e.creativeBy ? dmy(e.creativeBy) : '')}${kv('Project Head', e.phName ? nice(e.phName) : '')}${kv('Coordinators', (e.coords || []).join(', '))}</div>
     ${deps ? `<div class="eva-h3">Departments</div>${deps}` : ''}${e.deptOnly ? '' : `<div class="eva-h3">Print Files ${(e.files || []).length}</div>${files || '<div class="muted">No print files linked yet.</div>'}`}
@@ -4473,8 +4525,7 @@ evaOpen = function (id) {
   const e = (EVA.d?.events || []).find((x) => x.id === id); if (!e) return;
   const kv = (k, v) => (v ? `<span>${k}</span><b>${esc(v)}</b>` : '');
   const deps = (e.depts || []).filter((d) => d.total).map((d) => { const pc = Math.round((d.done / d.total) * 100); return `<div class="eva-dp"><b>${esc(dLabel(d.k))}</b><span class="pj-bar" style="flex:1;margin:0"><i class="${pc >= 100 ? 'ok' : ''}" style="width:${pc}%"></i></span><em>${d.done}/${d.total}</em></div>`; }).join('');
-  const g = {}; for (const f of e.files || []) (g[f.lineName || 'Other'] ||= []).push(f);
-  const files = Object.entries(g).map(([k, l]) => `<div class="eva-g">${esc(k)}</div>${l.map((f) => `<div class="eva-fl"><div class="n"><div>${esc(f.name)}</div><small>${esc([f.vendor, dmy(f.at)].filter(Boolean).join(' · '))}</small></div>${evaSt(f)}</div>`).join('')}`).join('');
+  const files = evaFiles(e.files || []);
   const tabs = [['d', 'Details'], ...(e.deptOnly ? [] : [['f', `Files ${(e.files || []).length}`]]), ['p', 'Progress'], ['r', 'Reports']];
   const rep = `<div class="muted" style="font-size:13px;margin-bottom:10px">The Final Report comes after the event.</div>${tabsFor().some(([k]) => k === 'reports') ? `<button class="btn ghost" style="width:100%" onclick="document.querySelector('.sheet-bg')?.remove();go('reports')">Open Final Reports</button>` : ''}`;
   sheet(`<h3>${esc(e.name)}</h3><div style="font-size:12.5px;color:var(--mut);margin:-4px 0 6px">${esc([e.client, evaDates(e), e.venue].filter(Boolean).join(' · '))} ${evaWhen(e)}</div>
@@ -4500,7 +4551,7 @@ evaCard = function (e) {
 { const _c = evaCard; evaCard = function (e) { const h = _c(e); return e.noList ? h.replace('</b>', '</b><span class="eva-p wn" style="margin-left:6px">No List Yet</span>') : h; }; }
 { const _o = evaOpen; evaOpen = function (id) {
   const e = (EVA.d?.events || []).find((x) => x.id === id); if (!e || !e.noList) return _o(id);
-  const D = EVA.d, files = (e.files || []).map((f) => `<div class="eva-fl"><div class="n"><div>${esc(f.name)}</div><small>${esc([f.vendor, dmy(f.at)].filter(Boolean).join(' · '))}</small></div>${evaSt(f)}</div>`).join('');
+  const D = EVA.d, files = evaFiles(e.files || []);
   sheet(`<h3>${esc(e.name)}</h3><div style="font-size:12.5px;color:var(--mut);margin:-4px 0 8px">${(e.files || []).length} file${(e.files || []).length === 1 ? '' : 's'} · ${esc(dmy(e.from) + (e.to !== e.from ? ' – ' + dmy(e.to) : ''))} <span class="eva-p wn">No List Yet</span></div>
     ${D.mk ? `<button class="btn" style="width:100%;margin-bottom:8px" onclick="document.querySelector('.sheet-bg')?.remove();evaMake('${esc(e.nl)}')">Add Event With List</button>` : ''}${D.may && (e.cands || []).length ? `<button class="btn ghost" style="width:100%;margin-bottom:8px" onclick="document.querySelector('.sheet-bg')?.remove();evaLink('${esc(e.nl)}')">Link To An Event</button>` : ''}
     ${files}<div style="margin-top:14px"><button class="btn ghost" style="width:100%" onclick="document.querySelector('.sheet-bg')?.remove()">Close</button></div>`);
@@ -4544,11 +4595,14 @@ function esiApp() {
 let ESA = null;
 function esiPreview(r) {
   ESA = r; if (!r.n) { toast('No lines found'); return; }
-  const b = sheet(`<h3>${r.n} Line${r.n === 1 ? '' : 's'} Found</h3>${r.secs.map((x, si) => `<div class="er-sec"><div class="er-sh"><b>${esc(x.name)}</b><small>${esc(erDL(x.dept))}</small></div>${x.lines.map((l, li) => `<label class="er-ln" style="display:flex;gap:10px;align-items:center"><input type="checkbox" checked onchange="ESA.secs[${si}].lines[${li}].off=!this.checked"><div class="m"><b>${esc(l.p)}</b><small>${[l.mat, erSize(l), 'Qty ' + l.qty].filter(Boolean).map(esc).join(' · ')}</small></div></label>`).join('')}</div>`).join('')}
+  const hdOf = (l) => [l.grp, l.area].filter(Boolean).join(' – ');
+  const b = sheet(`<h3>${r.n} Line${r.n === 1 ? '' : 's'} Found</h3>${r.company ? '<div class="esa-co">Company Format' + (r.doubt?.length ? ` · ${r.doubt.length} to check` : '') + '</div>' : ''}${r.secs.map((x, si) => `<div class="er-sec"><div class="er-sh"><b>${r.company ? String.fromCharCode(65 + si) + '. ' : ''}${esc(x.name)}</b><small>${esc(erDL(x.dept))}</small></div>${x.lines.map((l, li) => `${hdOf(l) && hdOf(l) !== hdOf(x.lines[li - 1] || {}) ? `<div class="esa-ar">${esc(hdOf(l))}</div>` : ''}<label class="er-ln ${(l.doubt || []).length ? 'esa-bad' : ''}" style="display:flex;gap:10px;align-items:center"><input type="checkbox" checked onchange="ESA.secs[${si}].lines[${li}].off=!this.checked"><div class="m"><b>${esc(l.p)}</b><small>${[l.mat, l.fr && l.ft ? l.ft + ' framing' : '', erSize(l), 'Qty ' + l.qty, l.sq !== undefined && l.sq !== '' ? 'Sq.Ft. ' + l.sq : '', l.dtx || ''].filter(Boolean).map(esc).join(' · ')}</small>${l.hl ? `<small class="esa-hl">${esc(l.hl)}</small>` : ''}</div></label>`).join('')}</div>`).join('')}
+    ${r.notes ? `<div class="er-sec"><div class="er-sh"><b>Notes</b></div><div style="white-space:pre-wrap;font-size:13px">${esc(r.notes)}</div></div>` : ''}
     <div class="row2"><button class="btn ghost" id="esp-x">Cancel</button><button class="btn" id="esp-ok">Add To Sheet</button></div>`);
   b.querySelector('#esp-x').onclick = () => b.remove();
   b.querySelector('#esp-ok').onclick = () => { const d = ERX.draft; let n = 0; const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-    for (const x of ESA.secs) { const lines = x.lines.filter((l) => !l.off).map((l) => ({ ...l, id: id(), fr: !!l.fr, off: undefined })); if (!lines.length) continue; n += lines.length; let tg = d.secs.find((y) => y.dept === x.dept && y.name.toLowerCase() === x.name.toLowerCase()); if (!tg) { tg = { id: id(), name: x.name, dept: x.dept, pkg: '', lines: [] }; d.secs.push(tg); } tg.lines.push(...lines); }
+    for (const x of ESA.secs) { const lines = x.lines.filter((l) => !l.off).map((l) => ({ ...l, id: id(), fr: !!l.fr, off: undefined, doubt: undefined, days: /^\d+$/.test(String(l.dtx || '')) ? +l.dtx : l.days || 1 })); if (!lines.length) continue; n += lines.length; let tg = d.secs.find((y) => y.dept === x.dept && y.name.toLowerCase() === x.name.toLowerCase()); if (!tg) { tg = { id: id(), name: x.name, dept: x.dept, pkg: '', lines: [] }; d.secs.push(tg); } tg.lines.push(...lines); }
+    if (ESA.notes) d.notes = [d.notes, ESA.notes].filter((x) => String(x || '').trim()).join('\n'); /* v2.71: Notes of the list */
     b.remove(); render(); toast(`${n} line${n === 1 ? '' : 's'} added – check and Save`); };
 }
 
@@ -4571,7 +4625,15 @@ function evfAppSteps(f) {
   const tb = document.querySelector('.sheet .eva-tb[data-k="f"]'); if (!tb) return; const mg = !!EVA.d?.mg;
   tb.innerHTML = (e.files || []).map((f) => `<div class="eva-fl" style="flex-wrap:wrap"><div class="n" style="flex:1 1 100%"><div>${esc(f.name)}</div><small>${esc([f.vendor, dmy(f.at)].filter(Boolean).join(' · '))}</small>${evfAppSteps(f)}</div>
     ${mg ? `<div class="evf-aa">${!f.venue && typeof findItem === 'function' && findItem(f.id) ? `<button class="btn ghost sm" onclick="document.querySelector('.sheet-bg')?.remove();openCamera('${esc(f.id)}',true)">Venue Photo</button>` : ''}${!f.venue && !f.pq && f.vsi?.t ? `<select onchange="evfAppVs('${esc(f.vsi.t)}',${Number(f.vsi.i) || 0},this.value)"><option value="">Set Status…</option><option value="received">Received</option><option value="printing">Printing</option><option value="ready">Ready</option><option value="dispatched">Dispatched</option></select>` : ''}</div>` : ''}</div>`).join('') || '<div class="muted">No print files linked yet.</div>';
+  evaGroupDom(tb, e.files || []); /* v2.71: pictures + grouped by item */
 }; }
+function evaGroupDom(tb, files) {
+  const rows = [...tb.querySelectorAll(':scope > .eva-fl')]; if (rows.length !== files.length) return;
+  rows.forEach((r, i) => { const f = files[i]; r.classList.add('item'); r.dataset.id = f.id; const n = r.querySelector('.n'); if (n) { n.style.flex = '1 1 0'; const d = document.createElement('div'); const st = 'flex:0 0 46px;width:46px;height:46px;min-width:46px;border-radius:10px;object-fit:cover;margin-right:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;background:#f2f4f7;color:#667085;font-weight:700'; d.innerHTML = THUMB[f.id] ? `<img class="ith" style="${st}" src="${THUMB[f.id]}" alt="">` : `<div class="badge-no" style="${st}"><small>FILE</small>${esc(f.no || '–')}</div>`; r.insertBefore(d.firstChild, n); const info = [f.product, f.size, f.qty ? 'Qty ' + f.qty : ''].filter(Boolean).join(' · '); if (info) n.querySelector('small')?.insertAdjacentHTML('beforebegin', `<small><b>${esc(info)}</b></small>`); } });
+  setTimeout(() => { try { fetchThumbs(files.slice(0, 120).map((f) => f.id)); } catch {} }, 30);
+  if (files.length <= 8) return; const g = new Map(); files.forEach((f, i) => { const k = f.lineName || f.product || 'Other'; if (!g.has(k)) g.set(k, []); g.get(k).push(rows[i]); });
+  tb.innerHTML = ''; for (const [k, l] of g) { const d = document.createElement('details'); d.className = 'eva-gd'; d.innerHTML = `<summary><b>${esc(k)}</b><span>${l.length}</span>${I.chev}</summary>`; l.forEach((r) => d.appendChild(r)); tb.appendChild(d); }
+}
 async function evfAppVs(t, i, s) { if (!s) return; await evaDo('vs', { t, i, s }, 'Print status sent'); }
 </script>
 </body>
