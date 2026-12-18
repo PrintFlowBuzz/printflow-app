@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.71">
+<meta name="pf-ver" content="2.72">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -886,7 +886,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.71</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.72</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -2534,6 +2534,7 @@ setTimeout(() => { invLoadSaved().then(() => { if (tab === 'inv') render(); }); 
   .tgrid.t3{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
 }
 @media (min-width:768px) and (orientation:landscape) and (max-height:820px){ .fimg img{max-height:55vh} }
+/* v2.71: department tabs all visible in two rows – no sliding strip that jumps back */.mg-tabs{display:grid!important;grid-template-columns:repeat(3,1fr);gap:4px;overflow:visible!important}.mg-tabs button{min-width:0;padding:9px 4px!important;display:flex;align-items:center;justify-content:center;gap:5px;overflow:hidden;text-overflow:ellipsis}
 </style>
 <script>
 /* v2.28: on a tablet, cards that follow each other are shown side by side (2 columns, 3 for event cards on a wide screen) */
@@ -3200,6 +3201,10 @@ function erShare(id) {
   const s = (ERD.sheets || []).find((x) => x.id === id); if (!s) return;
   if (s.rev >= 0 && !s.pending) return toast(`Nothing changed since Rev ${s.rev}.`);
   const to = [...new Set(s.secs.flatMap((x) => x.lines.flatMap((l) => erDeptsOf(x, l))))];
+  if (s.pastEv) { /* v2.71: past event – nothing is sent unless ticked */
+    const opts = [...to.map((k) => [k, erDL(k)]), ['finance', 'Finance'], ['team', 'Project Head & Coordinators']];
+    return sheet(`<h3>Share – Past Event</h3><div class="muted" style="font-size:13px;margin-bottom:8px">Lines are marked done by themselves and files are linked from Drive. Tick only who should be told.</div>${opts.map(([k, l]) => `<label class="fl chk"><input type="checkbox" class="psh" value="${esc(k)}"> ${esc(l)}</label>`).join('')}<div class="wk-btns"><button class="btn ghost" onclick="$('.sheet-bg').remove()">Cancel</button><button class="btn" data-ok>Share</button></div>`, (bg) => { const send = [...bg.querySelectorAll('.psh:checked')].map((x) => x.value); erDo('shareSheet', { id, send }, `Share ${s.ev.name}`); });
+  }
   const b = sheet(`<h3>${s.rev < 0 ? 'Share to Departments?' : `Share Rev ${s.rev + 1}?`}</h3><div class="er-c">${s.rev < 0 ? to.map((k) => `<div>${esc(erDL(k))}: ${s.secs.reduce((c, x) => c + x.lines.filter((l) => erDeptsOf(x, l).includes(k)).length, 0)} line(s)</div>`).join('') : `${s.pending} change(s) go to the departments whose lines changed.`}</div><div class="wk-btns"><button class="btn ghost" onclick="$('.sheet-bg').remove()">Cancel</button><button class="btn" data-ok>Share</button></div>`, () => erDo('shareSheet', { id }, `Share ${s.ev.name}`));
   return b;
 }
