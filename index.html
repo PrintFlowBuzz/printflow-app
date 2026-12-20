@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.82">
+<meta name="pf-ver" content="2.83">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -892,7 +892,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.82</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.83</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -5481,6 +5481,14 @@ setInterval(() => { try { if ($('#sub2') && EVC.dk === 'production' && !document
 setInterval(() => { try { const box = document.querySelector('#sub2'); if (!box) return; box.querySelectorAll('.ph[data-pid]').forEach((el) => { const pid = el.dataset.pid; if (el.querySelector('img') || !pid || PHOTO[pid] || el.dataset.ff) return; el.dataset.ff = '1';
   setTimeout(() => { if (el.querySelector('img') || PHOTO[pid]) return; fullPhoto(pid).then((u) => { if (u && !el.querySelector('img')) { PHOTO[pid] = u; el.insertAdjacentHTML('afterbegin', `<img src="${u}" alt="">`); } }).catch(() => {}); }, 4000); }); } catch { /* */ } }, 3000);
 (() => { const st = document.createElement('style'); st.textContent = '.cr-th{background:#eef1f5}.cr-th img{object-fit:contain!important}.a4-b{height:316px!important}.a4-b .im{height:160px!important}'; document.head.appendChild(st); })();
+
+
+/* v2.83 (PrintFlow v10.88): Printing's work is done when the file is printed (in-house Printing Done / Handed Over) or the vendor marks
+   it Ready / Dispatched – every such file shows "Work Done"; the Printing card says how many are done. */
+{ const _r = evcFileRow; evcFileRow = function (f, w) { let h = _r(f, w); try { if (evcPrinted(f)) { const tag = '<span class="g">Work Done</span>'; h = h.includes('<div class="evc-c">') ? h.replace('<div class="evc-c">', '<div class="evc-c">' + tag) : h.replace('</small>', `</small><div class="evc-c">${tag}</div>`); } } catch { /* */ } return h; }; }
+{ const _p = evcDeps; evcDeps = function (e) { let h = _p(e); try { const fl = e.files || []; if (!fl.length) return h; const dn = fl.filter(evcPrinted).length, key = `evcDept('${esc(e.id)}','printing')`;
+  const parts = h.split('<div class="card evc">'); for (let i = 1; i < parts.length; i++) if (parts[i].includes(key)) parts[i] = parts[i].replace(/(<div class="evc-m">)/, `<div class="evc-m"><b style="color:${dn >= fl.length ? '#067647' : '#344054'}">${dn} of ${fl.length} printed / dispatched${dn >= fl.length ? ' – done' : ''}</b></div>$1`);
+  h = parts.join('<div class="card evc">'); } catch { /* */ } return h; }; }
 
 </script>
 </body>
