@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.85">
+<meta name="pf-ver" content="2.86">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -892,7 +892,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.85</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.86</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -5514,6 +5514,59 @@ setInterval(() => { try { const box = document.querySelector('#sub2'); if (!box)
 /* v2.85 (PrintFlow v10.90): a file is at the venue only when every copy has its photo (Qty, at most the Photo Max rule) */
 function evcNeed(f) { const q = Number(evcJob(f.name).qty || f.qty || 1) || 1; return Math.max(1, Math.min(FEED?.rules?.photoMax || 15, q)); }
 function evcAtV(f) { return !!f.venue || evcPics(f).length >= evcNeed(f); }
+
+
+/* v2.86 (PrintFlow v10.91): Received At Venue – Management, Project Heads, Coordinators and Operations tick a print file when it
+   arrives (copies, condition, note). Printing files only (Event Card › Printing and Files, the event's Files) – not Creative.
+   Saved by Google (connector v57): works even with the Master PC off. Only Management takes a tick back. */
+const RCVL = {}, RCV_C2 = { good: 'All Good', damaged: 'Damaged', size: 'Wrong Size', print: 'Wrong Print' };
+const rcvOf = (f) => { const id = f.id || f; if (id in RCVL) return RCVL[id]; const it = typeof findItem === 'function' ? findItem(id) : null; return (it && it.st && it.st.rcv) || f.rcv || null; };
+const rcvMay = () => ['ceo', 'director', 'admin', 'projecthead', 'coordinator'].includes(FEED?.role) || !!FEED?.print?.ops;
+const rcvBoss = () => ['ceo', 'director', 'admin'].includes(FEED?.role);
+function rcvFile(id) { for (const e of (EVA.d?.events || [])) { const f = (e.files || []).find((x) => x.id === id); if (f) return f; } const it = typeof findItem === 'function' ? findItem(id) : null; return it ? { id, name: it.file || it.name, qty: it.qty, product: it.product, vendor: it.vendor } : null; }
+function rcvQ(f) { return Math.max(1, Number(String((f && (f.qty || evcJob(f.name).qty)) || '1').replace(/\D/g, '')) || 1); }
+function rcvHtml(id) {
+  const f = rcvFile(id); if (!f) return ''; const r = rcvOf(f), q = rcvQ(f), may = rcvMay();
+  if (r) return `<div class="rv-b" onclick="event.stopPropagation()"><span class="${r.n >= r.q ? 'rv-ok' : 'rv-pt'}">${r.n >= r.q ? `<i>✓</i>Received At Venue ${r.n}/${r.q}` : `Received ${r.n} of ${r.q}`}</span>${r.cond && r.cond !== 'good' ? `<span class="rv-bad">${esc(RCV_C2[r.cond] || r.cond)}</span>` : ''}<span class="rv-sm">${esc(nice(r.by || ''))} · ${esc(evcT(r.at))}</span>${may && r.n < r.q ? `<button class="rv-btn" onclick="rcvOpen('${esc(id)}')"><i></i>Update</button>` : ''}${rcvBoss() ? `<button class="rv-tb" onclick="rcvUndo('${esc(id)}')">Take Back</button>` : ''}</div>`;
+  return may ? `<div class="rv-b" onclick="event.stopPropagation()"><button class="rv-btn" onclick="rcvOpen('${esc(id)}')"><i></i>Received At Venue</button></div>` : '';
+}
+function rcvOpen(id) {
+  const f = rcvFile(id); if (!f) return; const q = rcvQ(f), j = evcJob(f.name), r0 = rcvOf(f); let n = q, cond = 'good';
+  document.querySelector('.rv-bg')?.remove(); const bg = document.createElement('div'); bg.className = 'rv-bg'; bg.innerHTML = `<div class="rv-card"><div class="rv-hd"><b>Received At Venue</b><button data-x aria-label="Close">×</button></div><div class="rv-sh"><div class="rv-f"><span class="item rv-im" data-id="${esc(id)}">${THUMB[id] ? `<img class="ith" src="${THUMB[id]}" alt="">` : '<div class="badge-no"><small>FILE</small></div>'}</span><div><b>${esc([j.no, f.product || j.prod].filter(Boolean).join(' · ') || f.name)}</b><small>${esc([j.w ? `${j.w} × ${j.h} in` : f.size, j.mat, 'Qty ' + q, f.vendor].filter(Boolean).join(' · '))}</small></div></div>
+    <div class="rv-q"><b>Copies received</b><div class="rv-st"><button data-d="-1">−</button><span id="rv-n"></span><button data-d="1">+</button></div></div>
+    <div style="font-size:13px;font-weight:700;margin-top:10px">Condition</div><div class="rv-o">${Object.entries(RCV_C2).map(([k, l]) => `<button data-c="${k}">${l}</button>`).join('')}</div>
+    <textarea id="rv-note" placeholder="Note (optional)" style="width:100%;border:1px solid #d0d5dd;border-radius:12px;padding:10px;font:inherit;font-size:14px;height:64px"></textarea>
+    <div class="rv-n">${r0 ? `Now: ${r0.n} of ${r0.q} received (${esc(nice(r0.by || ''))}). ` : ''}Saved straight to Google – works even when the Master PC is off. Damaged, Wrong Size or Wrong Print alerts the Printing and Creative Heads.</div>
+    <div class="wk-btns" style="margin-top:12px"><button class="btn ghost" data-x>Cancel</button><button class="btn" id="rv-go">Mark Received</button></div></div></div>`; document.body.appendChild(bg); const b = bg.querySelector('.rv-card');
+  bg.addEventListener('click', (e) => { if (e.target === bg) bg.remove(); });
+  const draw = () => { b.querySelector('#rv-n').textContent = `${n} of ${q}`; b.querySelectorAll('[data-c]').forEach((x) => x.classList.toggle('on', x.dataset.c === cond)); };
+  b.addEventListener('click', async (e) => { const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.d) { n = Math.max(1, Math.min(q, n + Number(t.dataset.d))); draw(); }
+    if (t.dataset.c) { cond = t.dataset.c; draw(); }
+    if (t.hasAttribute('data-x')) bg.remove();
+    if (t.id === 'rv-go') { t.disabled = true; try { const r = await call('file_rcv', { id, n, cond, note: b.querySelector('#rv-note').value }); RCVL[id] = r?.st?.rcv || { n, q, cond, by: ME()?.name || 'You', at: new Date().toISOString() }; const it = typeof findItem === 'function' ? findItem(id) : null; if (it && r?.st) it.st = r.st;
+        bg.remove(); toast(n >= q ? 'Marked received at the venue' : `Received ${n} of ${q}`); rcvPaint(true); } catch (er) { t.disabled = false; toast(er.message || 'Could not save'); } } });
+  draw(); setTimeout(() => { try { fetchThumbs([id]); } catch {} }, 30);
+}
+async function rcvUndo(id) { if (!confirm('Take back the Received tick? The file shows as not received again.')) return; try { const r = await call('file_rcv', { id, undo: true }); RCVL[id] = null; const it = typeof findItem === 'function' ? findItem(id) : null; if (it && r?.st) it.st = r.st; toast('Received tick taken back'); rcvPaint(true); } catch (e) { toast(e.message || 'Could not save'); } }
+/* paint the tick on every printing file row: Event Card › Printing / Files and the event's Files sheet (never on Creative) */
+function rcvPaint(force) {
+  try {
+    const rows = [...document.querySelectorAll('#sub2 .evc-f.item[data-id], #sub .evc-f.item[data-id], .sheet .eva-fl[data-id]')].filter((r) => !(r.closest('#sub2') && EVC.dk === 'creative'));
+    rows.forEach((r) => { const id = r.dataset.id; let x = r.querySelector('.rv-b'); if (x && !force) return; const h = rcvHtml(id); if (!h) return; if (x) x.remove();
+      const box = r.querySelector('.evc-fi') || r.querySelector('.n') || r; box.insertAdjacentHTML('beforeend', h); });
+  } catch { /* */ }
+}
+new MutationObserver(() => { if (!document.querySelector('#sub2, #sub, .sheet .eva-fl')) return; clearTimeout(window.__rvT); window.__rvT = setTimeout(() => rcvPaint(false), 60); }).observe(document.body, { childList: true, subtree: true });
+(() => { const st = document.createElement('style'); st.textContent = `.rv-b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:7px}.rv-btn{border:1.5px solid #12b76a;background:#fff;color:#067647;font:inherit;font-size:12.5px;font-weight:800;border-radius:9px;padding:6px 10px;display:inline-flex;align-items:center;gap:6px}
+.rv-btn i{width:15px;height:15px;border:2px solid #12b76a;border-radius:4px;display:inline-block}.rv-ok{background:#ecfdf3;color:#067647;font-size:12px;font-weight:800;border-radius:8px;padding:5px 9px;display:inline-flex;gap:6px;align-items:center}.rv-ok i{width:16px;height:16px;border-radius:4px;background:#12b76a;color:#fff;font-style:normal;font-size:11px;display:grid;place-items:center}
+.rv-pt{background:#fffaeb;color:#b54708;font-size:12px;font-weight:800;border-radius:8px;padding:5px 9px}.rv-bad{background:#fef3f2;color:#b42318;font-size:12px;font-weight:800;border-radius:8px;padding:5px 9px}.rv-sm{font-size:11px;color:#667085}.rv-tb{border:0;background:none;color:#b42318;font:inherit;font-size:12px;font-weight:700;padding:4px}
+.rv-sh .rv-f{display:flex;gap:10px;align-items:center;margin-bottom:12px}.rv-im{flex:0 0 74px;width:74px;height:56px;border-radius:8px;overflow:hidden;background:#eef1f5;display:grid;place-items:center}.rv-im img{width:100%;height:100%;object-fit:contain}.rv-sh .rv-f b{display:block;font-size:14px}.rv-sh .rv-f small{color:#667085;font-size:12px}
+.rv-q{display:flex;align-items:center;justify-content:space-between;background:#f8fafc;border:1px solid #e4e7ec;border-radius:12px;padding:10px 12px;margin:8px 0}.rv-q b{font-size:14px}.rv-st{display:flex;align-items:center;border:1px solid #d0d5dd;border-radius:10px;overflow:hidden}.rv-st button{border:0;background:#fff;width:40px;height:40px;font-size:18px;font-weight:800;color:#1d4ed8}.rv-st span{min-width:60px;text-align:center;font-weight:800}
+.rv-o{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.rv-o button{border:1px solid #d0d5dd;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;color:#344054;background:#fff}.rv-o button.on{border-color:#1d4ed8;background:#eff4ff;color:#1d4ed8}.rv-n{font-size:12px;color:#667085;margin-top:6px;line-height:1.4}
+.rv-bg{position:fixed;inset:0;z-index:110;background:rgba(16,24,40,.45);display:flex;align-items:flex-end;justify-content:center}.rv-card{background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.rv-hd{display:flex;align-items:center;margin-bottom:12px}.rv-hd b{flex:1;font-size:18px;color:#101828}.rv-hd button{border:0;background:#f2f4f7;width:36px;height:36px;border-radius:10px;font-size:20px;color:#344054}
+@media(min-width:768px){.rv-bg{align-items:center}.rv-card{border-radius:20px}}`; document.head.appendChild(st); })();
 
 </script>
 </body>
