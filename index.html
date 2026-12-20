@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.83">
+<meta name="pf-ver" content="2.84">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -892,7 +892,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.83</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.84</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -5489,6 +5489,26 @@ setInterval(() => { try { const box = document.querySelector('#sub2'); if (!box)
 { const _p = evcDeps; evcDeps = function (e) { let h = _p(e); try { const fl = e.files || []; if (!fl.length) return h; const dn = fl.filter(evcPrinted).length, key = `evcDept('${esc(e.id)}','printing')`;
   const parts = h.split('<div class="card evc">'); for (let i = 1; i < parts.length; i++) if (parts[i].includes(key)) parts[i] = parts[i].replace(/(<div class="evc-m">)/, `<div class="evc-m"><b style="color:${dn >= fl.length ? '#067647' : '#344054'}">${dn} of ${fl.length} printed / dispatched${dn >= fl.length ? ' – done' : ''}</b></div>$1`);
   h = parts.join('<div class="card evc">'); } catch { /* */ } return h; }; }
+
+
+/* v2.84 (PrintFlow v10.89): iPhone / iPad refuse the share screen ("The request is not allowed by the user agent…") when the PDF or the
+   photos took a moment to download – Safari only allows sharing straight after a tap. Every share in the app now does this: if the phone
+   refuses, a small box "Ready To Share" opens and its Share button (a fresh tap) opens the share screen. */
+(() => { const P = window.Navigator && Navigator.prototype, orig = P && P.share; if (!orig || P.share.__pf) return;
+  const later = (data) => new Promise((ok, no) => {
+    document.querySelector('.shr-bg')?.remove();
+    const fs = (data && data.files) || [], nm = fs.length ? (fs.length === 1 ? fs[0].name : `${fs.length} files`) : (data?.title || 'Ready');
+    const bg = document.createElement('div'); bg.className = 'shr-bg';
+    bg.innerHTML = `<div class="shr"><b>Ready To Share</b><small>${esc(nm)}</small><div class="shr-b"><button class="btn ghost" data-k="no">Cancel</button><button class="btn" data-k="go">Share</button></div></div>`;
+    bg.onclick = (e) => { const k = e.target.closest('[data-k]')?.dataset.k; if (!k && e.target !== bg) return; bg.remove();
+      if (k === 'go') { try { orig.call(navigator, data).then(ok, no); } catch (er) { no(er); } } else { const er = new Error('Cancelled'); er.name = 'AbortError'; no(er); } };
+    document.body.appendChild(bg); });
+  const fn = function (data) { let p; try { p = orig.call(this || navigator, data); } catch (er) { return er && er.name === 'NotAllowedError' ? later(data) : Promise.reject(er); }
+    return Promise.resolve(p).catch((er) => (er && er.name === 'NotAllowedError' ? later(data) : Promise.reject(er))); };
+  fn.__pf = 1; try { P.share = fn; } catch { /* */ }
+  const st = document.createElement('style'); st.textContent = `.shr-bg{position:fixed;inset:0;z-index:120;background:rgba(16,24,40,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.shr{background:#fff;border-radius:18px;width:100%;max-width:420px;padding:18px 16px 14px;box-shadow:0 10px 30px rgba(16,24,40,.25)}.shr b{display:block;font-size:17px;color:#101828}.shr small{display:block;font-size:13px;color:#667085;margin-top:4px;word-break:break-word}
+.shr-b{display:flex;gap:8px;margin-top:14px}.shr-b .btn{flex:1;justify-content:center}`; document.head.appendChild(st); })();
 
 </script>
 </body>
