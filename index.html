@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.84">
+<meta name="pf-ver" content="2.85">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -892,7 +892,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.84</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.85</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -5418,11 +5418,11 @@ function evcSuOpen(eid, i) {
   const sh = evcSheet(id), lab = dLabel(dk), pics = evcSetupPics(e, sh);
   const lines = []; if (sh) for (const s of (sh.shared || sh).secs || []) for (const l of s.lines || []) if (erDeptsOf(s, l).includes(dk)) lines.push({ l, x: (sh.done || {})[l.id]?.[dk] || null });
   const lateNow = sh?.ev?.setupBy && Date.parse(sh.ev.setupBy) < Date.now(), done = lines.filter((x) => x.x).length;
-  const nf = (e.files || []).length, nat = (e.files || []).filter((f) => f.venue || evcPics(f).length).length;
+  const nf = (e.files || []).length, nat = (e.files || []).filter((f) => evcAtV(f)).length;
   const tabs = [['setup', nf ? `Final Setup ${nat}/${nf}` : `Final Setup ${pics.length}`], ['lines', `Lines ${lines.length}`], ['report', 'Report']];
   let body = '';
   if (EVC.dtab === 'setup') {
-    const fl = e.files || [], atv = fl.filter((f) => f.venue || evcPics(f).length).length, wk = pics.filter((x) => x.k === 'w');
+    const fl = e.files || [], atv = fl.filter((f) => evcAtV(f)).length, wk = pics.filter((x) => x.k === 'w');
     if (!fl.length && !wk.length) body = emptyBox('No final setup pictures yet. They show here as soon as the team adds a photo at the venue.');
     else { body = `<div class="su-h"><span class="evc-lv"><i></i>LIVE</span><b>${fl.length ? `${atv} of ${fl.length} at the venue` : `${wk.length} picture${wk.length === 1 ? '' : 's'}`}</b><small>${pics.length ? 'updated ' + esc(evcSuAgo(pics[0].at)) : ''}</small></div>`
       + (fl.length ? `<div class="evc-b" style="margin:0 0 10px"><button class="btn ghost" onclick="evcSharePdf('${esc(id)}','printing')">${I.pdf}<span>Share PDF</span></button><button class="btn" onclick="evcSharePhotos('${esc(id)}')">Share Photos On WhatsApp</button></div>${evcRepPrn(e)}` : '')
@@ -5438,7 +5438,7 @@ function evcSuOpen(eid, i) {
 }; }
 /* Departments tab: the Production card says how many final setup pictures there are (and shows even when Production has no lines yet) */
 { const _p = evcDeps; evcDeps = function (e) { let h = _p(e); try { const pics = evcSetupPics(e, evcSheet(e.id)); if (!pics.length) return h;
-  const nf = (e.files || []).length, nat = (e.files || []).filter((f) => f.venue || evcPics(f).length).length; const info = `<div class="evc-m su-m"><b>${nf ? `Final setup: ${nat} of ${nf} at the venue` : `${pics.length} final setup picture${pics.length === 1 ? '' : 's'}`}</b> · updated ${esc(evcSuAgo(pics[0].at))}</div>`, key = `evcDept('${esc(e.id)}','production')`;
+  const nf = (e.files || []).length, nat = (e.files || []).filter((f) => evcAtV(f)).length; const info = `<div class="evc-m su-m"><b>${nf ? `Final setup: ${nat} of ${nf} at the venue` : `${pics.length} final setup picture${pics.length === 1 ? '' : 's'}`}</b> · updated ${esc(evcSuAgo(pics[0].at))}</div>`, key = `evcDept('${esc(e.id)}','production')`;
   const parts = h.split('<div class="card evc">'); let hit = false;
   for (let i = 1; i < parts.length; i++) if (parts[i].includes(key)) { parts[i] = parts[i].replace('<div class="evc-b">', info + '<div class="evc-b">'); hit = true; }
   h = parts.join('<div class="card evc">');
@@ -5509,6 +5509,11 @@ setInterval(() => { try { const box = document.querySelector('#sub2'); if (!box)
   const st = document.createElement('style'); st.textContent = `.shr-bg{position:fixed;inset:0;z-index:120;background:rgba(16,24,40,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px}
 .shr{background:#fff;border-radius:18px;width:100%;max-width:420px;padding:18px 16px 14px;box-shadow:0 10px 30px rgba(16,24,40,.25)}.shr b{display:block;font-size:17px;color:#101828}.shr small{display:block;font-size:13px;color:#667085;margin-top:4px;word-break:break-word}
 .shr-b{display:flex;gap:8px;margin-top:14px}.shr-b .btn{flex:1;justify-content:center}`; document.head.appendChild(st); })();
+
+
+/* v2.85 (PrintFlow v10.90): a file is at the venue only when every copy has its photo (Qty, at most the Photo Max rule) */
+function evcNeed(f) { const q = Number(evcJob(f.name).qty || f.qty || 1) || 1; return Math.max(1, Math.min(FEED?.rules?.photoMax || 15, q)); }
+function evcAtV(f) { return !!f.venue || evcPics(f).length >= evcNeed(f); }
 
 </script>
 </body>
