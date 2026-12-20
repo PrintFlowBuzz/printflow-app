@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.81">
+<meta name="pf-ver" content="2.82">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -892,7 +892,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.81</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.82</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -5395,6 +5395,92 @@ async function pmSend() {
   const at = [...d.querySelectorAll('.sec')].find((s) => /Files/.test(s.textContent)); if (!at) return; at.insertAdjacentHTML('beforebegin', `<button class="btn pmb" onclick="pmOpen(['${esc(key).replace(/'/g, "\\'")}'],'${esc(e.client).replace(/'/g, "\\'")}')">${I.plus}<span>Print More – Select Files</span></button>`); } catch { /* */ } }; }
 { const _o = evcOpen; evcOpen = function (id, again) { _o(id, again); try { const d = $('#sub'), e = (EVA.d?.events || []).find((x) => x.id === id); if (!d || !e || d.querySelector('.pmb')) return; const keys = (e._feed || []).map((f) => f.key); if (!keys.length || !pmItems(keys).length) return;
   d.querySelector('.evc-t')?.insertAdjacentHTML('afterend', `<button class="btn pmb" onclick="pmOpen(${esc(JSON.stringify(keys))},'${esc(e.name).replace(/'/g, "\\'")}')">${I.plus}<span>Print More – Select Files</span></button>`); } catch { /* */ } }; }
+
+/* ============================================================ v2.82 (PrintFlow v10.87)
+   Management › Event Card › Production: Final Setup Pictures – the venue photos of the print files (the same photos the Printing
+   card shows) + Production's own Done photos, newest first, updating live. Other departments unchanged. */
+function evcSetupPics(e, sh) {
+  const L = [], seen = new Set();
+  for (const f of e.files || []) { const j = evcJob(f.name); for (const p of evcPics(f)) { if (!p.pid || seen.has(p.pid)) continue; seen.add(p.pid); L.push({ k: 'v', pid: p.pid, t: f.product || j.prod || f.name, no: j.no || '', by: p.by || f.venue?.by || '', at: p.at || f.venue?.at || '', fid: f.id, name: f.name }); } }
+  if (sh) for (const s of (sh.shared || sh).secs || []) for (const l of s.lines || []) { const x = (sh.done || {})[l.id]?.production; for (const p of x?.photos || []) { const w = p.th || p.id; if (!w || seen.has(w)) continue; seen.add(w); L.push({ k: 'w', wid: w, t: l.p, no: '', by: x.by || '', at: x.at || '' }); } }
+  return L.sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+}
+const evcSuAgo = (at) => { const t = Date.parse(at); if (!t) return ''; const m = Math.round((Date.now() - t) / 60e3); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : dmy(new Date(t).toISOString()); };
+const evcSuNew = (at) => at && Date.now() - Date.parse(at) < 30 * 60e3;
+function evcSuOpen(eid, i) {
+  const e = evcEv(eid); if (!e) return; const L = evcSetupPics(e, evcSheet(eid));
+  pvOpen(L.map((x) => ({ src: x.pid ? (PHOTO[x.pid] || '') : (WKPH[x.wid] || ''), title: [x.no, x.t].filter(Boolean).join(' · ') || 'Final setup', name: '', sub: [x.k === 'w' ? 'Production' : 'At venue', nice(x.by || ''), x.at ? evcT(x.at) : ''].filter(Boolean).join(' · '),
+    load: x.pid ? () => fullPhoto(x.pid) : null })), i);
+}
+{ const _d = evcDept; evcDept = function (id, dk, again) {
+  if (dk !== 'production') return _d(id, dk, again);
+  const e = evcEv(id); if (!e) return; if (!again) { EVC.dk = dk; EVC.dtab = 'setup'; } if (!['setup', 'lines', 'report'].includes(EVC.dtab)) EVC.dtab = 'setup';
+  const sh = evcSheet(id), lab = dLabel(dk), pics = evcSetupPics(e, sh);
+  const lines = []; if (sh) for (const s of (sh.shared || sh).secs || []) for (const l of s.lines || []) if (erDeptsOf(s, l).includes(dk)) lines.push({ l, x: (sh.done || {})[l.id]?.[dk] || null });
+  const lateNow = sh?.ev?.setupBy && Date.parse(sh.ev.setupBy) < Date.now(), done = lines.filter((x) => x.x).length;
+  const nf = (e.files || []).length, nat = (e.files || []).filter((f) => f.venue || evcPics(f).length).length;
+  const tabs = [['setup', nf ? `Final Setup ${nat}/${nf}` : `Final Setup ${pics.length}`], ['lines', `Lines ${lines.length}`], ['report', 'Report']];
+  let body = '';
+  if (EVC.dtab === 'setup') {
+    const fl = e.files || [], atv = fl.filter((f) => f.venue || evcPics(f).length).length, wk = pics.filter((x) => x.k === 'w');
+    if (!fl.length && !wk.length) body = emptyBox('No final setup pictures yet. They show here as soon as the team adds a photo at the venue.');
+    else { body = `<div class="su-h"><span class="evc-lv"><i></i>LIVE</span><b>${fl.length ? `${atv} of ${fl.length} at the venue` : `${wk.length} picture${wk.length === 1 ? '' : 's'}`}</b><small>${pics.length ? 'updated ' + esc(evcSuAgo(pics[0].at)) : ''}</small></div>`
+      + (fl.length ? `<div class="evc-b" style="margin:0 0 10px"><button class="btn ghost" onclick="evcSharePdf('${esc(id)}','printing')">${I.pdf}<span>Share PDF</span></button><button class="btn" onclick="evcSharePhotos('${esc(id)}')">Share Photos On WhatsApp</button></div>${evcRepPrn(e)}` : '')
+      + (wk.length ? `<div class="su-d">Production Work Photos</div><div class="su-g">${wk.map((x) => { const i = pics.indexOf(x); return `<div class="su-c${evcSuNew(x.at) ? ' nw' : ''}" onclick="evcSuOpen('${esc(id)}',${i})"><div class="evc-wp su-i" data-wid="${esc(x.wid)}">${WKPH[x.wid] ? `<img src="${WKPH[x.wid]}" alt="">` : ''}</div>${evcSuNew(x.at) ? '<i class="su-n">NEW</i>' : ''}<div class="su-t"><b>${esc(x.t)}</b><small>${esc([nice(x.by || ''), x.at ? evcT(x.at) : ''].filter(Boolean).join(' · '))}</small></div></div>`; }).join('')}</div>` : '');
+      setTimeout(() => { try { evcWkThumbs(wk.map((p) => p.wid)); } catch {} }, 30); }
+  } else if (EVC.dtab === 'lines') body = lines.length ? `<div class="card" style="padding:4px 12px">${lines.map(({ l, x }, i) => `<div class="evc-f"><div class="evc-fi"><b>${i + 1}. ${esc(l.p)}${l.area ? ` <small style="display:inline">(${esc(l.area)})</small>` : ''}</b><small>${esc([l.w && l.h ? `${l.w} × ${l.h} ft` : '', l.qty ? 'Qty ' + l.qty : '', l.mat].filter(Boolean).join(' · '))}</small><div class="evc-c">${x ? `<span class="g">Done</span>${(x.photos || []).length ? `<span>${x.photos.length} photo${x.photos.length === 1 ? '' : 's'}</span>` : ''}` : lateNow ? '<span class="r">Late</span>' : '<span>Open</span>'}</div>${x ? `<small>${esc(nice(x.by || ''))} · ${esc(evcT(x.at))}</small>` : ''}</div></div>`).join('')}</div>` : emptyBox(sh ? 'No Production lines for this event.' : 'Getting the event sheet…');
+  else { const k = `live|${dk}||pdf`; body = `<div class="card" style="padding:4px 12px"><button class="evc-rp" onclick="${evcHas(id, k) ? `evcPdf('${esc(id)}','${k}','${esc(e.name).replace(/'/g, "\\'")} – ${esc(lab)}')` : "toast('Being made on the Master PC – try again in a few minutes')"}"><i class="g">LIVE</i><span><b>${esc(lab)} – Live Report</b><small>its lines, who and when</small></span><em>Open</em></button>${evcHas(id, `dept|${dk}||pdf`) ? `<button class="evc-rp" onclick="evcPdf('${esc(id)}','dept|${dk}||pdf','${esc(e.name).replace(/'/g, "\\'")} – ${esc(lab)} Sheet')"><i>REQ</i><span><b>${esc(lab)} – Event Sheet</b><small>its lines from the latest Rev</small></span><em>Open</em></button>` : ''}</div>`; }
+  const box = again && $('#sub2') ? $('#sub2') : document.createElement('div'); const y = again ? box.querySelector('main')?.scrollTop || 0 : 0; if (!again) { closeFile(); box.className = 'sub'; box.id = 'sub2'; box.style.zIndex = 41; }
+  box.innerHTML = `<header class="top"><button class="icon-btn" onclick="closeFile()" aria-label="Back">${I.back}</button><div class="tt"><b>${esc(lab)}</b><small>${esc(e.name)}${e.when === 'live' ? ' · LIVE' : ''}</small></div></header>
+    <main style="padding-bottom:40px"><div class="view"><div class="evc-t"><div><b>${lines.length}</b><span>Lines</span></div><div><b class="g">${done}</b><span>Done</span></div><div><b class="g">${nf ? nat : pics.length}</b><span>${nf ? 'At Venue' : 'Setup Pics'}</span></div><div><b class="${lines.length - done && lateNow ? 'r' : ''}">${lines.length - done}</b><span>Open</span></div></div>
+      <div class="evc-tabs t3">${tabs.map(([k, l]) => `<button class="${EVC.dtab === k ? 'on' : ''}" onclick="EVC.dtab='${k}';evcDept('${esc(id)}','${dk}',true)">${l}</button>`).join('')}</div>${body}</div></main>`;
+  if (!again) { document.body.appendChild(box); try { window.history.pushState({ sub: 2 }, ''); } catch {} } else { const m = box.querySelector('main'); if (m) m.scrollTop = y; }
+}; }
+/* Departments tab: the Production card says how many final setup pictures there are (and shows even when Production has no lines yet) */
+{ const _p = evcDeps; evcDeps = function (e) { let h = _p(e); try { const pics = evcSetupPics(e, evcSheet(e.id)); if (!pics.length) return h;
+  const nf = (e.files || []).length, nat = (e.files || []).filter((f) => f.venue || evcPics(f).length).length; const info = `<div class="evc-m su-m"><b>${nf ? `Final setup: ${nat} of ${nf} at the venue` : `${pics.length} final setup picture${pics.length === 1 ? '' : 's'}`}</b> · updated ${esc(evcSuAgo(pics[0].at))}</div>`, key = `evcDept('${esc(e.id)}','production')`;
+  const parts = h.split('<div class="card evc">'); let hit = false;
+  for (let i = 1; i < parts.length; i++) if (parts[i].includes(key)) { parts[i] = parts[i].replace('<div class="evc-b">', info + '<div class="evc-b">'); hit = true; }
+  h = parts.join('<div class="card evc">');
+  if (!hit) h = `<div class="card evc"><div class="evc-h"><b>Production</b><span class="evc-n">${nf ? nat + '/' + nf : pics.length}</span></div>${info}<div class="evc-b"><button class="btn" onclick="${key}">Open ›</button></div></div>` + (h.includes('No department lines yet') ? '' : h);
+  } catch { /* */ } return h; }; }
+/* keep the event's pictures fresh while the Production part is open (the Printing card already follows the feed) */
+setInterval(() => { try { if ($('#sub2') && EVC.dk === 'production' && !document.hidden && typeof evaLoad === 'function' && Date.now() - (EVC.suAt || 0) > 60e3) { EVC.suAt = Date.now(); evaLoad().then(() => { if ($('#sub2') && EVC.dk === 'production' && SUB?.evc) evcDept(SUB.evc, 'production', true); }).catch(() => {}); } } catch { /* */ } }, 15e3);
+(() => { const st = document.createElement('style'); st.textContent = `.su-h{display:flex;align-items:center;gap:8px;margin:2px 2px 8px}.su-h b{font-size:14px;color:#101828}.su-h small{font-size:12px;color:#667085;margin-left:auto}
+.su-d{font-size:11.5px;font-weight:800;color:#667085;text-transform:uppercase;margin:10px 2px 6px}.su-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.su-c{position:relative;background:#fff;border:1px solid #e7eaf0;border-radius:12px;overflow:hidden;cursor:pointer}.su-c.nw{border-color:#12b76a;box-shadow:0 0 0 2px #d1fadf}
+.su-i{display:block;width:100%;height:132px;background:#eef1f5;border-radius:0!important;overflow:hidden}.su-i img{width:100%;height:100%;object-fit:contain}
+.su-t{padding:7px 9px}.su-t b{display:block;font-size:12.5px;line-height:1.3;color:#101828}.su-t small{display:block;font-size:11px;color:#667085;margin-top:2px}
+.su-n{position:absolute;top:6px;left:6px;font-style:normal;font-size:10px;font-weight:800;color:#fff;background:#12b76a;border-radius:6px;padding:2px 6px}.su-m{margin-top:4px}.su-m b{color:#067647}
+@media(min-width:600px){.su-g{grid-template-columns:repeat(3,minmax(0,1fr))}}`; document.head.appendChild(st); })();
+
+
+/* v10.87 (owner): Creative's work is complete when its files are shared to the printer – the Creative part shows every shared file
+   with its picture as Done (shared to the vendor, by, when) and the Files Shared For Print PDF. */
+{ const _c = evcDept; evcDept = function (id, dk, again) {
+  if (dk !== 'creative') return _c(id, dk, again);
+  const e = evcEv(id); if (!e) return; if (!again) { EVC.dk = dk; EVC.dtab = 'shared'; } if (!['shared', 'live'].includes(EVC.dtab)) EVC.dtab = 'shared';
+  const lab = dLabel(dk), fl = [...(e.files || [])].sort((a, b) => String(b.at).localeCompare(String(a.at))), vend = new Set(fl.map((f) => f.vendor).filter(Boolean));
+  const sq = fl.reduce((a, f) => { const j = evcJob(f.name); return a + (j.w ? j.w * j.h / 144 * (j.qty || 1) : 0); }, 0);
+  let body = '';
+  if (EVC.dtab === 'shared') { body = fl.length ? `<div class="card" style="padding:4px 12px">${fl.map((f) => { const j = evcJob(f.name);
+      return `<div class="evc-f item evc-tap" data-id="${esc(f.id)}" onclick="evcFile('${esc(id)}','${esc(f.id)}')"><div class="evc-th cr-th">${THUMB[f.id] ? `<img class="ith" src="${THUMB[f.id]}" alt="">` : '<div class="badge-no"><small>FILE</small></div>'}</div><div class="evc-fi"><b>${esc([j.no, f.product || j.prod].filter(Boolean).join(' · ') || f.name)}</b><small>${esc([j.w ? `${evcFt(j.w)} × ${evcFt(j.h)} ft` : f.size, j.qty ? 'Qty ' + j.qty : '', j.mat].filter(Boolean).join(' · '))}</small><div class="evc-c"><span class="g">Done · Shared to ${esc(f.vendor || 'the printer')}</span></div><small>${esc(nice(f.by || ''))} · ${esc(evcT(f.at))}</small></div><span class="evc-chev">›</span></div>`; }).join('')}</div>` : emptyBox('No files shared for print yet.');
+    evcThumbs(fl.map((f) => f.id)); }
+  else body = `<div class="evc-b" style="margin:0 0 10px"><button class="btn ghost" onclick="evcSharePdf('${esc(id)}','creative')">${I.pdf}<span>Share PDF</span></button><button class="btn" onclick="evcSharePdf('${esc(id)}','creative')">WhatsApp / Mail</button></div>${evcRepCre(e)}`;
+  const box = again && $('#sub2') ? $('#sub2') : document.createElement('div'); const y = again ? box.querySelector('main')?.scrollTop || 0 : 0; if (!again) { closeFile(); box.className = 'sub'; box.id = 'sub2'; box.style.zIndex = 41; }
+  box.innerHTML = `<header class="top"><button class="icon-btn" onclick="closeFile()" aria-label="Back">${I.back}</button><div class="tt"><b>${esc(lab)}</b><small>${esc(e.name)}${e.when === 'live' ? ' · LIVE' : ''}</small></div></header>
+    <main style="padding-bottom:40px"><div class="view"><div class="evc-t"><div><b>${fl.length}</b><span>Files</span></div><div><b class="g">${fl.length}</b><span>Done</span></div><div><b>${vend.size}</b><span>Vendors</span></div><div><b>${Math.round(sq).toLocaleString('en-IN')}</b><span>Sq Ft</span></div></div>
+      <div class="evc-tabs" style="grid-template-columns:1fr 1fr">${[['shared', `Files Shared ${fl.length}`], ['live', 'Live Report']].map(([k, l]) => `<button class="${EVC.dtab === k ? 'on' : ''}" onclick="EVC.dtab='${k}';evcDept('${esc(id)}','${dk}',true)">${l}</button>`).join('')}</div>${body}</div></main>`;
+  if (!again) { document.body.appendChild(box); try { window.history.pushState({ sub: 2 }, ''); } catch {} } else { const m = box.querySelector('main'); if (m) m.scrollTop = y; }
+}; }
+/* Departments tab: the Creative card says its files are shared (= done) */
+{ const _p = evcDeps; evcDeps = function (e) { let h = _p(e); try { const n = (e.files || []).length; if (!n) return h; const key = `evcDept('${esc(e.id)}','creative')`;
+  const parts = h.split('<div class="card evc">'); for (let i = 1; i < parts.length; i++) if (parts[i].includes(key)) parts[i] = parts[i].replace(/<div class="evc-m">[^<]*<\/div>/, `<div class="evc-m"><b style="color:#067647">${n} file${n === 1 ? '' : 's'} shared to the printer – done</b></div>`);
+  h = parts.join('<div class="card evc">'); } catch { /* */ } return h; }; }
+/* a venue photo that has no small copy on Drive yet: load the full photo instead (Production and Printing reports) */
+setInterval(() => { try { const box = document.querySelector('#sub2'); if (!box) return; box.querySelectorAll('.ph[data-pid]').forEach((el) => { const pid = el.dataset.pid; if (el.querySelector('img') || !pid || PHOTO[pid] || el.dataset.ff) return; el.dataset.ff = '1';
+  setTimeout(() => { if (el.querySelector('img') || PHOTO[pid]) return; fullPhoto(pid).then((u) => { if (u && !el.querySelector('img')) { PHOTO[pid] = u; el.insertAdjacentHTML('afterbegin', `<img src="${u}" alt="">`); } }).catch(() => {}); }, 4000); }); } catch { /* */ } }, 3000);
+(() => { const st = document.createElement('style'); st.textContent = '.cr-th{background:#eef1f5}.cr-th img{object-fit:contain!important}.a4-b{height:316px!important}.a4-b .im{height:160px!important}'; document.head.appendChild(st); })();
 
 </script>
 </body>
