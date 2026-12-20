@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.86">
+<meta name="pf-ver" content="2.87">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -892,7 +892,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.86</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.87</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -5568,6 +5568,38 @@ new MutationObserver(() => { if (!document.querySelector('#sub2, #sub, .sheet .e
 .rv-hd{display:flex;align-items:center;margin-bottom:12px}.rv-hd b{flex:1;font-size:18px;color:#101828}.rv-hd button{border:0;background:#f2f4f7;width:36px;height:36px;border-radius:10px;font-size:20px;color:#344054}
 @media(min-width:768px){.rv-bg{align-items:center}.rv-card{border-radius:20px}}`; document.head.appendChild(st); })();
 
+
+/* v2.87 (PrintFlow v10.93): Stock › At Events – the event team (Management, Project Heads, Coordinators) marks items back from
+   the venue (good / damaged / missing). It goes to the Master like the other event requests; the department is told about damaged or missing pieces. */
+const ivBackMay = () => ['ceo', 'director', 'admin', 'projecthead', 'coordinator'].includes(FEED?.role);
+const IVBK = {};
+{ const _l = ivListHtml; ivListHtml = function () {
+  const h = _l(); if (IVS.seg !== 'events' || !ivBackMay() || !IVD) return h;
+  const box = document.createElement('div'); box.innerHTML = h; const outs = IVD.outs || [];
+  box.querySelectorAll('.iv-ev').forEach((ev) => { const nm = ev.querySelector('.h b')?.textContent || '';
+    ev.querySelectorAll('.iv-it').forEach((row) => { const m = /ivOpen\('([^']+)'\)/.exec(row.getAttribute('onclick') || ''); if (!m) return;
+      const o = outs.find((x) => x.item === m[1] && x.event === nm && !row.dataset.out && !box.querySelector(`[data-out="${x.id}"]`)); if (!o) return; row.dataset.out = o.id;
+      row.querySelector('.iv-tot')?.insertAdjacentHTML('afterend', IVBK[o.id] ? '<span class="rv-pt" style="margin-left:6px">Sent</span>' : `<button class="rv-btn" style="margin-left:6px" onclick="event.stopPropagation();ivBack('${o.id}')">Back</button>`); }); });
+  return box.innerHTML; }; }
+(() => { const st = document.createElement('style'); st.textContent = '.iv-ev .iv-it[data-out] .iv-m small,.iv-ev .iv-it[data-out] .iv-m b{white-space:normal;overflow:visible;text-overflow:clip}'; document.head.appendChild(st); })();
+function ivBack(outId) {
+  const o = (IVD?.outs || []).find((x) => x.id === outId); if (!o) return; const it = IVD.items.find((x) => x.id === o.item) || { name: '', unit: 'pcs' };
+  const st = { good: o.qty, damaged: 0, lost: 0 };
+  const bg = document.createElement('div'); bg.className = 'rv-bg';
+  bg.innerHTML = `<div class="rv-card"><div class="rv-hd"><b>Items Back</b><button data-x aria-label="Back">×</button></div><div style="font-weight:800;color:#101828">${esc(it.name)}</div><div class="rv-sm" style="margin:2px 0 8px">${ivN(o.qty)} ${esc(it.unit)} at ${esc(o.event)}</div>
+    ${[['good', 'Good – back in store'], ['damaged', 'Damaged'], ['lost', 'Missing']].map(([k, l]) => `<div class="rv-q"><b>${l}</b><div class="rv-st"><button data-k="${k}" data-d="-1">−</button><span id="ib-${k}" style="min-width:34px;text-align:center;font-weight:800">${st[k]}</span><button data-k="${k}" data-d="1">+</button></div></div>`).join('')}
+    <div class="rv-sm" id="ib-msg" style="margin:6px 0"></div><div class="wk-btns" style="margin-top:12px"><button class="btn ghost" data-x>Back</button><button class="btn" id="ib-go">Mark Back</button></div></div>`;
+  document.body.appendChild(bg); const c = bg.querySelector('.rv-card');
+  const draw = () => { for (const k of Object.keys(st)) c.querySelector('#ib-' + k).textContent = st[k]; const t = st.good + st.damaged + st.lost; c.querySelector('#ib-msg').textContent = t > o.qty ? `Only ${o.qty} went to this event.` : t < o.qty ? `${o.qty - t} stay at the event.` : ''; };
+  bg.addEventListener('click', (e) => { if (e.target === bg) bg.remove(); });
+  c.addEventListener('click', async (e) => { const t = e.target.closest('button'); if (!t) return;
+    if (t.hasAttribute('data-x')) return bg.remove();
+    if (t.dataset.k) { st[t.dataset.k] = Math.max(0, Math.min(o.qty, st[t.dataset.k] + Number(t.dataset.d))); draw(); }
+    if (t.id === 'ib-go') { const tot = st.good + st.damaged + st.lost; if (!tot || tot > o.qty) return toast(tot ? `Only ${o.qty} went to this event.` : 'Enter how many came back.');
+      t.disabled = true; try { const r = await call('ers_do', { fn: 'editDetails', args: { id: o.job || '', invBack: { out: o.id, good: st.good, damaged: st.damaged, lost: st.lost } }, cid: 'ib' + o.id + Date.now(), label: `Items back: ${it.name} (${o.event})` });
+        IVBK[o.id] = r?.id || 1; bg.remove(); toast('Sent – PrintFlow updates the stock within a minute'); ivPaint(true); } catch (er) { t.disabled = false; toast(er.message || 'Could not send'); } } });
+  draw();
+}
 </script>
 </body>
 </html>
