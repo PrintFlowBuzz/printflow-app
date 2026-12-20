@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.80">
+<meta name="pf-ver" content="2.81">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -892,7 +892,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.80</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.81</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -2093,7 +2093,7 @@ async function installApp() { if (!deferredInstall) return; deferredInstall.prom
     }).catch(() => {});
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (!hadCtl || reloading) return;
-      const go2 = () => { if ($('#sub') || $('#sub2') || $('.pdfv') || $('.sheet-bg')) return setTimeout(go2, 3000); reloading = true; location.reload(); };
+      const go2 = () => { if ($('#sub') || $('#sub2') || $('.pdfv') || $('.sheet-bg') || (typeof pfBusy === 'function' && pfBusy())) return setTimeout(go2, 3000); /* v2.81: never while a form is open */ reloading = true; location.reload(); };
       go2();
     });
     navigator.serviceWorker.addEventListener('message', (e) => {
@@ -2155,7 +2155,7 @@ function printSheet(id) {
     <textarea id="pqn" placeholder="Note for the vendor (optional)" style="margin-top:10px;min-height:60px"></textarea>
     <div class="row2"><button class="btn ghost" onclick="this.closest('.sheet-bg').remove()">Cancel</button><button class="btn" id="pqok">Confirm</button></div></div>`;
   b.onclick = () => b.remove(); document.body.appendChild(b);
-  const inp = $('#pq'), info = () => { const n = Math.max(1, Math.min(500, parseInt(inp.value, 10) || 1)); $('#pqi').innerHTML = `Total becomes <b>${(parseInt(it.qty, 10) || 1) + n}</b>. ${!boss && n > lim ? `More than ${lim} – the Creative Head or Management approves first.` : 'It goes straight to the vendor.'}`; };
+  const inp = $('#pq'), info = () => { const n = Math.max(1, Math.min(500, parseInt(inp.value, 10) || 1)); $('#pqi').innerHTML = `Total becomes <b>${(parseInt(it.qty, 10) || 1) + n}</b>. ${!boss && n > lim ? `More than ${lim} – Management approves first (Creative is not asked).` : 'It goes straight to the vendor.'}`; };
   window.pqStep = (d) => { inp.value = Math.max(1, Math.min(500, (parseInt(inp.value, 10) || 1) + d)); info(); };
   inp.oninput = info; info();
   $('#pqok').onclick = async () => {
@@ -2791,7 +2791,7 @@ async function venOkApp(key, ok) {
 .ivdg-h small{margin-left:auto;color:#64748b;font-weight:600;font-size:12px}.ivdg-h svg{width:16px;height:16px;color:#94a3b8;transition:transform .15s}.ivdg.shut .ivdg-h svg{transform:rotate(-90deg)}
 .ivdg-b{padding:10px 0 0 6px}.ivdg.shut .ivdg-b{display:none}
 `; document.head.appendChild(st); })();
-const DEPT_L = { administration: 'Administration', sales: 'Sales', custservice: 'Customer Service', events: 'Events', creative: 'Creative', printing: 'Printing', fabrication: 'Fabrication', fabiron: 'Iron Fabrication', fabwood: 'Wooden Fabrication', inventory: 'Inventory', production: 'Production', av: 'AV (Audio Visuals)', logistics: 'Logistics', finance: 'Finance' };
+const DEPT_L = { administration: 'Administration', sales: 'Sales', custservice: 'Customer Service', events: 'Operations', creative: 'Creative', printing: 'Printing', fabrication: 'Fabrication', fabiron: 'Iron Fabrication', fabwood: 'Wooden Fabrication', inventory: 'Inventory', production: 'Production', av: 'AV (Audio Visuals)', logistics: 'Logistics', finance: 'Finance' };
 { const _od = openDept; openDept = function (k, again) {
     const keep = again && DPF.k === k ? DPF.pq : false; _od(k, again); DPF.pq = keep;
     if (k !== 'printing' || !pqOk()) return;
@@ -3400,7 +3400,7 @@ I.cal = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width
 const ME = () => FEED?.me || null;
 const CLA = { m: '', sel: '', seg: 'cal', nf: 'open', local: {} };
 const clTod = () => new Date().toLocaleDateString('en-CA');
-const clDL = (k) => (FEED?.deptL || {})[k] || ({ sales: 'Sales', custservice: 'Customer Service', events: 'Events', creative: 'Creative', printing: 'Printing', fabrication: 'Fabrication', inventory: 'Inventory', production: 'Production', av: 'AV (Audio Visuals)', logistics: 'Logistics', finance: 'Finance' })[k] || k;
+const clDL = (k) => (FEED?.deptL || {})[k] || ({ sales: 'Sales', custservice: 'Customer Service', events: 'Operations', creative: 'Creative', printing: 'Printing', fabrication: 'Fabrication', inventory: 'Inventory', production: 'Production', av: 'AV (Audio Visuals)', logistics: 'Logistics', finance: 'Finance' })[k] || k;
 { const _t = tabsFor; tabsFor = function () { const t = _t(); if (ME() && !t.some(([k]) => k === 'cal')) t.splice(1, 0, ['cal', 'Calendar']); return t; }; }
 { const _s = shell; shell = function () { _s(); const bs = [...document.querySelectorAll('nav.tabs button')]; if (bs.length > 7) { const u = bs.find((b) => b.dataset.t === 'updates'); if (u) u.style.display = 'none'; } }; } // 8 tabs: Updates opens from Calendar / Me
 { const _r = render; render = function () {
@@ -4558,7 +4558,7 @@ evaCard = function (e) {
 }; }
 { const _r = render; render = function () { _r(); try { evaBadge(); if (tab !== 'events' && Date.now() - EVA.last > 300000) evaLoad().then(() => evaBadge()); } catch { /* */ } }; }
 
-/* v2.69: files shared with no event show as an event ("No List Yet"); Management, Sales and the Events Head add the event with its list */
+/* v2.69: files shared with no event show as an event ("No List Yet"); Management, Sales and the Operations Head add the event with its list */
 { const _c = evaCard; evaCard = function (e) { const h = _c(e); return e.noList ? h.replace('</b>', '</b><span class="eva-p wn" style="margin-left:6px">No List Yet</span>') : h; }; }
 { const _o = evaOpen; evaOpen = function (id) {
   const e = (EVA.d?.events || []).find((x) => x.id === id); if (!e || !e.noList) return _o(id);
@@ -4569,7 +4569,7 @@ evaCard = function (e) {
 }; }
 evaMake = function (key) {
   const g = (EVA.d?.nolink || []).find((x) => x.key === key) || (EVA.d?.events || []).filter((x) => x.nl === key).map((x) => ({ key, client: x.client, from: x.from, to: x.to, files: x.files }))[0]; if (!g) return;
-  if (!EVA.d?.mk) { toast('Only Management, Sales or the Events Head can add an event.'); return; }
+  if (!EVA.d?.mk) { toast('Only Management, Sales or the Operations Head can add an event.'); return; }
   const b = sheet(`<h3>Add Event With List</h3><label class="fl">Client<input id="evm-c" value="${esc(g.client)}"></label><label class="fl">Event Name<input id="evm-n" value="${esc(g.client)}"></label>
     <div class="row2"><label class="fl">Event From<input type="date" id="evm-f" value="${esc(g.from)}"></label><label class="fl">Event To<input type="date" id="evm-t" value="${esc(g.to)}"></label></div>
     <div class="row2"><label class="fl">Setup Date<input type="date" id="evm-s"></label><label class="fl">Venue<input id="evm-v"></label></div>
@@ -5247,6 +5247,154 @@ vMHome = function () { try {
     <div class="mh-sec"><h3>Live Activity</h3><button onclick="go('depts')">All departments</button></div>
     ${on.some((d) => (d.ev || []).length) ? mhEvGroups(on) : emptyBox('No updates from the departments in the last 4 days.')}`;
 } catch (e) { console.warn(e); return emptyBox('Could not show Home – pull down to refresh.'); } };
+
+
+/* ============================================================ v2.81 (PrintFlow v10.86)
+   1. Forms never clear: automatic refreshes wait while you type / a form is open ("Updated – tap to see" bar); the New Project draft is kept on the phone.
+   2. Updates instead of pop-ups: a new / changed project shows in a bar at the top, not a box in the middle.
+   3. My Work grouped under event headings.
+   4. Print More: tick several files of an event; Operations and Coordinators of the event can order too; above the limit Management decides (Creative is only told). */
+(function () { const st = document.createElement('style'); st.textContent = `
+.ubar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;background:#1d4ed8;color:#fff;border-radius:12px;padding:9px 12px;margin:0 0 10px;font-size:13.5px;font-weight:700;box-shadow:0 6px 16px rgba(29,78,216,.25)}
+.ubar span{flex:1;min-width:0}.ubar button{background:#fff;color:#1d4ed8;border:0;border-radius:9px;padding:6px 11px;font-weight:800;font-size:13px}.ubar button.g{background:rgba(255,255,255,.18);color:#fff}
+.ubar.pr{background:#fff;color:#0f172a;border:1px solid #c9dcff}.ubar.pr button{background:#1d4ed8;color:#fff}.ubar.pr button.g{background:#eef2f6;color:#344054}
+#upend{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 64px);z-index:60;background:#0f172a;color:#fff;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.25);display:none}
+#upend.on{display:block}
+.mwg{background:#fff;border:1px solid var(--line);border-radius:14px;margin:12px 0 10px;overflow:hidden}.mwg>summary{list-style:none;display:flex;gap:10px;align-items:center;padding:11px 13px;cursor:pointer}.mwg>summary::-webkit-details-marker{display:none}
+.mwg>summary .t{flex:1;min-width:0}.mwg>summary b{display:block;font-size:15px;color:#101828;line-height:1.3}.mwg>summary small{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.mwg>summary .c{flex:none;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:#eef4ff;color:#1d4ed8}.mwg>summary .c.r{background:#fee4e2;color:#b42318}
+.mwg+.mwg{margin-top:0}.mwg .in{padding:0 10px 4px}.mwg .mw-r{border:0;border-top:1px solid #f2f4f7;border-radius:0;margin:0;padding:10px 4px}
+.pmb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:10px 0 4px}
+.pm2{position:fixed;inset:0;z-index:94;background:#f4f6fa;display:flex;flex-direction:column}
+.pm2,.pv2{align-items:stretch!important;justify-content:flex-start!important;color:#101828}.pm2 textarea{font:inherit;font-size:14px;border:1px solid #d0d5dd;border-radius:12px;padding:10px;width:100%}.pv2-s{align-self:stretch}
+.pm2-t{background:#fff;border-bottom:1px solid #e4e7ec;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;display:flex;align-items:center;gap:10px}
+.pm2-t .tt{flex:1;min-width:0}.pm2-t b{display:block;font-size:16px;color:#101828}.pm2-t small{display:block;font-size:12px;color:#667085}
+.pm2-b{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.pm2-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pm2-i{background:#fff;border:2px solid #e4e7ec;border-radius:14px;padding:6px;position:relative;text-align:left}.pm2-i.on{border-color:#1d4ed8;box-shadow:0 0 0 3px rgba(29,78,216,.14)}
+.pm2-i .pv{height:96px;background:#f4f6fa;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:4px;overflow:hidden}.pm2-i .pv img{max-width:100%;max-height:100%;object-fit:contain}
+.pm2-i b{display:block;font-size:12.5px;color:#101828;margin-top:6px;line-height:1.3}.pm2-i small{display:block;font-size:11px;color:#667085}
+.pm2-i .tk{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;border:2px solid #cfd7e3;background:#fff;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:900}.pm2-i.on .tk{background:#1d4ed8;border-color:#1d4ed8}
+.pm2-f{background:#fff;border-top:1px solid #e4e7ec;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;gap:8px;align-items:center}.pm2-f small{flex:1;font-size:12.5px;color:#475467}.pm2-f .btn{margin:0;width:auto;padding:11px 16px}
+.pm2-r{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #e4e7ec;border-radius:12px;padding:9px}.pm2-r .pv{width:62px;height:50px;flex:none;background:#f4f6fa;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:3px}.pm2-r .pv img{max-width:100%;max-height:100%;object-fit:contain}
+.pm2-r .m{flex:1;min-width:0}.pm2-r b{display:block;font-size:13px;color:#101828}.pm2-r small{display:block;font-size:11.5px;color:#667085}
+.pm2-s{display:flex;align-items:center;border:1px solid #d0d5dd;border-radius:10px;overflow:hidden;flex:none}.pm2-s button{width:32px;height:32px;border:0;background:#fff;font-size:17px;font-weight:800;color:#1d4ed8}.pm2-s input{width:38px;height:32px;border:0;border-left:1px solid #e4e7ec;border-right:1px solid #e4e7ec;text-align:center;font-size:14px;font-weight:700;padding:0}
+.pm2-n{background:#eef5ff;border:1px solid #c9dcff;border-radius:12px;padding:9px 11px;font-size:12.5px;color:#1f3f8a;line-height:1.45}`; document.head.appendChild(st); })();
+
+/* ---------- 1. forms never clear */
+let UPEND = 0;
+function pfBusy() {
+  try {
+    if (typeof ERX !== 'undefined' && ERX.draft) return true;
+    const a = document.activeElement; if (a && (a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || (a.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|file)$/i.test(a.type)))) return true;
+    if (document.querySelector('.sheet-bg textarea, .sheet-bg input:not([type=checkbox]):not([type=radio]):not([type=file]), .pm2, #cam')) return true;
+  } catch { /* */ }
+  return false;
+}
+function upShow(on) { let b = document.getElementById('upend'); if (!b) { b = document.createElement('div'); b.id = 'upend'; b.textContent = 'Updated – tap to see'; b.onclick = () => { UPEND = 0; b.classList.remove('on'); _pfRender(); }; document.body.appendChild(b); } b.classList.toggle('on', !!on && !(typeof ERX !== 'undefined' && ERX.draft)); }
+const _pfRender = render;
+render = function (...a) {
+  const ev = window.event, user = !!ev && /^(click|input|change|submit|keydown|keyup|touchend|pointerup|popstate)$/.test(ev.type);
+  if (!user && pfBusy()) { UPEND = 1; upShow(true); return; }
+  if (UPEND) { UPEND = 0; upShow(false); }
+  return _pfRender.apply(this, a);
+};
+setInterval(() => { if (UPEND && !pfBusy()) { UPEND = 0; upShow(false); _pfRender(); } }, 1500);
+/* the New Project draft stays on the phone (every 3 s) and comes back after a reload */
+setInterval(() => { try { if (typeof ERX !== 'undefined' && ERX.draft) LS.set('erDraftKeep', { at: Date.now(), d: ERX.draft }); } catch { /* */ } }, 3000);
+function erDraftBar() {
+  try { const k = LS.get('erDraftKeep', null); if (!k || !k.d || (typeof ERX !== 'undefined' && ERX.draft) || Date.now() - k.at > 7 * 864e5) return '';
+    const nm = k.d.ev?.name || k.d.client?.name || 'New project'; return `<div class="ubar pr"><span>Continue your draft: ${esc(nm)}<small style="display:block;font-weight:500;color:#667085">kept ${esc(ago(new Date(k.at).toISOString()))}</small></span><button class="g" onclick="LS.set('erDraftKeep',null);render()">Discard</button><button onclick="erDraftBack()">Continue</button></div>`; } catch { return ''; }
+}
+function erDraftBack() { const k = LS.get('erDraftKeep', null); if (!k || !k.d) return; ERX.draft = k.d; ERX.sel = null; tab = 'ers'; render(); scrollTo({ top: 0 }); }
+{ const _s = typeof erSave === 'function' ? erSave : null; if (_s) erSave = async function (...a) { const r = await _s.apply(this, a); try { if (!ERX.draft) LS.set('erDraftKeep', null); } catch { /* */ } return r; }; }
+{ const _c = typeof syncBar === 'function' ? syncBar : null; if (_c) syncBar = function (...a) { let h = _c.apply(this, a); try { if (typeof erOk === 'function' && erOk()) h = erDraftBar() + h; } catch { /* */ } return h; }; }
+
+/* ---------- 2. project news as a bar, not a box in the middle */
+erAlert = function () { try { render(); } catch { /* */ } };
+function erNewsBar() {
+  try { const L = erUnseen(); if (!L.length) return ''; const s = L[0], first = (erSeen()[s.id] ?? -1) < 0 && s.rev === 0;
+    return `<div class="ubar"><span>${L.length > 1 ? `${L.length} project updates · ` : ''}${first ? 'New project' : 'Project changed (Rev ' + s.rev + ')'}: ${esc(s.ev?.name || '')}</span><button class="g" onclick="erNewsSeen('${esc(s.id)}',${s.rev})">Seen</button><button onclick="erNewsSeen('${esc(s.id)}',${s.rev});ERX.sel='${esc(s.id)}';go('ers')">Open</button></div>`; } catch { return ''; }
+}
+function erNewsSeen(id, rev) { const m = erSeen(); m[id] = rev; LS.set('ersSeen', m); try { erBadge(); } catch { /* */ } render(); }
+{ const _c = syncBar; syncBar = function (...a) { return erNewsBar() + _c.apply(this, a); }; }
+
+/* ---------- 3. My Work under event headings */
+vMyWork = function () {
+  const m = ME(), today = mwToday(); if (!m) return welcome() + emptyBox('Your work appears when the Master PC is on the new version.');
+  const late = (t) => t.late || (t.due && t.due < today);
+  const items = [...(m.tasks || []).filter((t) => t.s === 'open' || t.s === 'progress').map((t) => ({ k: 't', t, day: t.due || '9999', late: late(t), g: t.p || '' })),
+    ...mwLines().map((x) => ({ k: 'l', ...x, late: !!(x.day && x.day < today), g: x.s.ev?.name || x.s.no || '' }))];
+  if (!items.length) return welcome() + emptyBox('Nothing to do right now. Well done.');
+  const row = (x) => x.k === 't'
+    ? `<div class="mw-r" onclick="mtSheet('${esc(x.t.id)}')"><i class="d ${x.late ? 'late' : x.t.s === 'progress' ? 'pr' : ''}"></i><div class="m"><b>${esc(x.t.t)}</b><small>${esc([clDL(x.t.d), x.t.due ? 'Due ' + dmy(x.t.due) + (x.t.dt ? ' ' + apTime(x.t.dt) : '') : '', x.t.s === 'progress' ? 'In progress' : 'To do', x.late ? 'Late' : ''].filter(Boolean).join(' · '))}</small></div><span class="go">Open</span></div>`
+    : `<div class="mw-r" onclick="ERX.sel='${esc(x.s.id + '|' + (x.s.dept || ''))}';go('ers')"><i class="d ${x.late ? 'late' : 'ln'}"></i><div class="m"><b>${esc(x.l.p)}</b><small>${esc([x.l.w && x.l.h ? x.l.w + ' × ' + x.l.h + ' ft' : '', x.l.qty ? 'Qty ' + x.l.qty : '', x.l.area, x.late ? 'Late' : ''].filter(Boolean).join(' · '))}</small></div><span class="go">Open</span></div>`;
+  const NO = {}; for (const x of items) if (x.s) { if (x.s.no) NO[x.s.no] = x.g; if (x.s.ev?.name) NO[x.s.ev.name] = x.g; }
+  for (const s of ERD?.sheets || []) { const nm = s.ev?.name; if (nm) { if (s.no && !NO[s.no]) NO[s.no] = nm; if (!NO[nm]) NO[nm] = nm; } }
+  for (const x of items) if (x.k === 't' && x.g) { const z = NO[x.g] ? x.g : Object.keys(NO).find((q) => q && q.length > 3 && String(x.g).includes(q)); if (z) { x.g = NO[z]; if (!x.s) x.s0 = (ERD?.sheets || []).find((s) => s.no === z || s.ev?.name === NO[z]); } }
+  const G = new Map(); for (const x of items) { const k = x.g || 'Other Work'; if (!G.has(k)) G.set(k, []); G.get(k).push(x); }
+  const groups = [...G.entries()].map(([k, l]) => { const s = l.find((x) => x.s)?.s || l.find((x) => x.s0)?.s0; const day = l.reduce((a, x) => (x.day && x.day < a ? x.day : a), '9999'); return { k, l, s, day, late: l.filter((x) => x.late).length }; })
+    .sort((a, b) => (a.k === 'Other Work') - (b.k === 'Other Work') || (b.late > 0) - (a.late > 0) || a.day.localeCompare(b.day));
+  const open0 = LS.get('mwOpen', {});
+  const head = (g) => { const s = g.s, p = s?.progress || {}; const meta = [s?.no, s?.ev?.setup ? 'Setup ' + dmy(String(s.ev.setup).slice(0, 10)) : '', s?.ev?.from ? 'Event ' + dmy(s.ev.from) : '', s?.ev?.venue].filter(Boolean).join(' · ');
+    return `<summary><div class="t"><b>${esc(g.k)}</b><small>${esc(meta || (g.k === 'Other Work' ? 'Tasks without an event' : ''))}${p.total ? ` · ${p.done}/${p.total} done` : ''}</small></div><span class="c ${g.late ? 'r' : ''}">${g.late ? g.late + ' late' : g.l.length + ' open'}</span></summary>`; };
+  const done = (m.tasks || []).filter((t) => t.s === 'done').length;
+  return welcome() + groups.map((g, i) => `<details class="mwg" ${open0[g.k] ?? (i < 3 || g.late) ? 'open' : ''} ontoggle="const o=LS.get('mwOpen',{});o['${esc(g.k).replace(/'/g, "\\'")}']=this.open;LS.set('mwOpen',o)">${head(g)}<div class="in">${g.l.sort((a, b) => (b.late - a.late) || String(a.day).localeCompare(String(b.day))).map(row).join('')}</div></details>`).join('')
+    + (done ? `<button class="btn ghost" style="margin-top:8px;width:100%" onclick="CLA.seg='task';go('cal')">Done This Week (${done})</button>` : '');
+};
+
+/* ---------- 4. Print More: several files at once */
+canPrint = function (it) {
+  if (!it || it.status !== 'active' || !FEED?.print) return false;
+  if ((FEED.past || []).some((e) => (e.items || []).some((x) => x.id === it.id) || (e.open || []).some((x) => x.id === it.id)) && !(FEED.events || []).some((e) => e.items.some((x) => x.id === it.id))) return false;
+  const p = PR(); if (p.mgmt || p.creative || p.team || p.ops) return true;
+  if (FEED.role === 'projecthead') { const ev = eventOf(it.id); return !!ev && (ev.heads || []).includes(FEED.name); }
+  return false;
+};
+const PM = { el: null, L: [], sel: new Set(), step: 'pick', n: {}, key: '', title: '' };
+function pmItems(keys) { const out = []; for (const e of FEED.events || []) if (keys.includes(e.key)) for (const it of e.items || []) if (canPrint(it)) out.push(it); return out; }
+function pmOpen(keys, title) {
+  const L = pmItems(keys); if (!L.length) return toast('No file of this event can be printed again.');
+  PM.L = L; PM.sel = new Set(); PM.n = {}; PM.step = 'pick'; PM.title = title || 'Print More';
+  if (!PM.el) { const v = document.createElement('div'); v.className = 'phview pm2'; PM.el = v; document.body.appendChild(v); try { window.history.pushState({ pm2: 1 }, ''); } catch {} }
+  pmDraw(); try { loadThumbs(L); } catch { /* */ }
+}
+function pmClose(fromPop) { if (!PM.el) return; PM.el.remove(); PM.el = null; if (!fromPop) { SKIPPOP++; try { window.history.back(); } catch { SKIPPOP--; } } }
+window.addEventListener('popstate', (e) => { if (PM.el && !SKIPPOP) { e.stopImmediatePropagation(); if (PM.step === 'qty') { PM.step = 'pick'; try { window.history.pushState({ pm2: 1 }, ''); } catch {} pmDraw(); } else pmClose(true); } }, true);
+const pmPic = (it) => (THUMB[it.id] ? `<img src="${THUMB[it.id]}" alt="">` : `<span style="font-size:11px;color:#98a2b3;font-weight:800">${esc((String(it.file || '').split('.').pop() || 'FILE').toUpperCase())}</span>`);
+const pmSize = (it) => [it.w && it.h ? `${it.w} × ${it.h} in` : (it.size || ''), it.material || it.mat || ''].filter(Boolean).join(' · ');
+function pmDraw() {
+  const v = PM.el; if (!v) return; const lim = PR().limit ?? 5, boss = !!PR().mgmt;
+  if (PM.step === 'pick') {
+    v.innerHTML = `<div class="pm2-t"><button class="pv2-bk" onclick="pmClose()">‹ Back</button><div class="tt"><b>Print More – Select Files</b><small>${esc(PM.title)} · ${PM.L.length} file${PM.L.length === 1 ? '' : 's'}</small></div><button class="btn ghost" style="width:auto;margin:0;padding:8px 10px;font-size:13px" onclick="PM.sel=PM.sel.size===PM.L.length?new Set():new Set(PM.L.map((x)=>x.id));pmDraw()">${PM.sel.size === PM.L.length ? 'Clear' : 'All'}</button></div>
+      <div class="pm2-b"><div class="pm2-g">${PM.L.map((it) => `<button class="pm2-i ${PM.sel.has(it.id) ? 'on' : ''}" onclick="pmTog('${esc(it.id)}')"><div class="pv">${pmPic(it)}</div><span class="tk">${PM.sel.has(it.id) ? '✓' : ''}</span><b>${esc([it.no, it.product].filter(Boolean).join(' · ') || it.file)}</b><small>${esc([pmSize(it), 'Qty ' + (it.qty || 1)].filter(Boolean).join(' · '))}</small></button>`).join('')}</div>
+      <div class="small-note" style="text-align:center">Tick the files to print again · they go to the same vendor</div></div>
+      <div class="pm2-f"><small><b style="color:#101828">${PM.sel.size} selected</b>${PM.sel.size ? ' · ' + esc(PM.L.filter((x) => PM.sel.has(x.id)).map((x) => x.no || '').filter(Boolean).slice(0, 4).join(', ')) : ''}</small><button class="btn" ${PM.sel.size ? '' : 'disabled'} onclick="PM.step='qty';pmDraw()">Print ${PM.sel.size || ''} File${PM.sel.size === 1 ? '' : 's'}</button></div>`;
+    return;
+  }
+  const S = PM.L.filter((x) => PM.sel.has(x.id)), vend = [...new Set(S.map((x) => x.vendor).filter(Boolean))], tot = S.reduce((a, x) => a + (PM.n[x.id] || 1), 0);
+  const over = S.filter((x) => (PM.n[x.id] || 1) > lim);
+  v.innerHTML = `<div class="pm2-t"><button class="pv2-bk" onclick="PM.step='pick';pmDraw()">‹ Back</button><div class="tt"><b>Print More · ${S.length} File${S.length === 1 ? '' : 's'}</b><small>${esc(PM.title)}</small></div></div>
+    <div class="pm2-b">${S.map((it) => `<div class="pm2-r"><div class="pv">${pmPic(it)}</div><div class="m"><b>${esc([it.no, it.product].filter(Boolean).join(' · '))}</b><small>${esc([pmSize(it), 'now ' + (it.qty || 1)].filter(Boolean).join(' · '))}</small></div><div class="pm2-s"><button onclick="pmN('${esc(it.id)}',-1)">−</button><input type="number" inputmode="numeric" value="${PM.n[it.id] || 1}" onchange="PM.n['${esc(it.id)}']=Math.max(1,Math.min(500,parseInt(this.value,10)||1));pmDraw()"><button onclick="pmN('${esc(it.id)}',1)">+</button></div></div>`).join('')}
+      <div class="pm2-r" style="align-items:flex-start"><div class="m"><b>Same vendor${vend.length > 1 ? 's' : ''}: ${esc(vend.join(', ') || '–')}</b><small>Sent from the PC of the person who shared the file first (the Master when that PC is off)</small></div></div>
+      <div class="pm2-n">${boss ? 'Management orders go straight to the vendor.' : `Up to <b>${lim} more of each file</b> go straight to the vendor. More than that waits for a Management OK – Creative is not asked.`}${!boss && over.length ? `<br><b>${over.length} file${over.length === 1 ? '' : 's'} above ${lim}</b> will wait for the OK.` : ''}</div>
+      <textarea id="pm-note" placeholder="Note for the vendor (optional)" style="min-height:60px">${esc(PM.note || '')}</textarea></div>
+    <div class="pm2-f"><small>${tot} more print${tot === 1 ? '' : 's'}</small><button class="btn" id="pm-go" onclick="pmSend()">Order ${tot} Print${tot === 1 ? '' : 's'}</button></div>`;
+}
+function pmTog(id) { if (PM.sel.has(id)) PM.sel.delete(id); else PM.sel.add(id); pmDraw(); }
+function pmN(id, d) { PM.note = document.getElementById('pm-note')?.value || PM.note; PM.n[id] = Math.max(1, Math.min(500, (PM.n[id] || 1) + d)); pmDraw(); }
+async function pmSend() {
+  const b = document.getElementById('pm-go'); if (b) b.disabled = true; const note = (document.getElementById('pm-note')?.value || '').trim();
+  const S = PM.L.filter((x) => PM.sel.has(x.id)); let ok = 0, wait = 0, err = '';
+  for (const it of S) { try { const r = await call('print_more', { id: it.id, add: PM.n[it.id] || 1, note, cid: Date.now().toString(36) + Math.random().toString(36).slice(2, 7) }); if (r.status === 'waiting') wait++; else ok++; } catch (e) { err = e.message; } }
+  pmClose(); PM.note = '';
+  toast(err && !ok && !wait ? err : `${ok ? `${ok} file${ok === 1 ? '' : 's'} ordered – the vendor gets it within a minute` : ''}${ok && wait ? ' · ' : ''}${wait ? `${wait} waiting for a Management OK` : ''}${err ? ' · ' + err : ''}`);
+  try { await refresh(); } catch { /* */ }
+}
+/* the button on the live event page and on the Management Event Card */
+{ const _o = openEvent; openEvent = function (key, again) { _o(key, again); try { const d = $('#sub'), e = (FEED.events || []).find((x) => x.key === key); if (!d || !e || d.querySelector('.pmb')) return; if (!pmItems([key]).length) return;
+  const at = [...d.querySelectorAll('.sec')].find((s) => /Files/.test(s.textContent)); if (!at) return; at.insertAdjacentHTML('beforebegin', `<button class="btn pmb" onclick="pmOpen(['${esc(key).replace(/'/g, "\\'")}'],'${esc(e.client).replace(/'/g, "\\'")}')">${I.plus}<span>Print More – Select Files</span></button>`); } catch { /* */ } }; }
+{ const _o = evcOpen; evcOpen = function (id, again) { _o(id, again); try { const d = $('#sub'), e = (EVA.d?.events || []).find((x) => x.id === id); if (!d || !e || d.querySelector('.pmb')) return; const keys = (e._feed || []).map((f) => f.key); if (!keys.length || !pmItems(keys).length) return;
+  d.querySelector('.evc-t')?.insertAdjacentHTML('afterend', `<button class="btn pmb" onclick="pmOpen(${esc(JSON.stringify(keys))},'${esc(e.name).replace(/'/g, "\\'")}')">${I.plus}<span>Print More – Select Files</span></button>`); } catch { /* */ } }; }
 
 </script>
 </body>
