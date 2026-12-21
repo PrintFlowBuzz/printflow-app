@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.89">
+<meta name="pf-ver" content="2.90">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -892,7 +892,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.89</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.90</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -5850,6 +5850,106 @@ function v95TaskCall(who, deptLabel, ctx) { const out = [], seen = new Set(); co
   return out.length ? `<div class="v95-tcall">${out.map((p) => `<button onclick="v95Call('${esc(p.n).replace(/'/g, "\\'")}','${esc(p.ph)}',${esc(JSON.stringify(ctx)).replace(/"/g, '&quot;')})">${V95I.call}Call ${esc(nice(p.n))}</button>`).join('')}</div>` : ''; }
 { const _w = wkTask; wkTask = function (id) { const r = _w(id); try { const t = (WK()?.tasks || []).find((x) => x.id === id), bx = document.querySelector('.sheet-bg'); if (t && bx && !bx.querySelector('.v95-tcall')) { const h = v95TaskCall(t.assigneeName, dLabel(t.dept), { task: id }); const at = bx.querySelector('.wkt-s'); if (h && at) at.insertAdjacentHTML('afterend', h); } } catch { /* */ } return r; }; }
 { const _s = mtSheet; mtSheet = function (id) { const r = _s(id); try { const t = (ME()?.tasks || []).find((x) => x.id === id), bx = document.querySelector('.sheet-bg'); if (t && bx && !bx.querySelector('.v95-tcall')) { const h = v95TaskCall(t.by, clDL(t.d), { mtask: id }); const at = bx.querySelector('.wkt-s'); if (h && at) at.insertAdjacentHTML('afterend', h); } } catch { /* */ } return r; }; }
+</script>
+<script>
+/* v2.90 (PrintFlow v10.96, owner 21 Dec 2026):
+   1. Team: one tap from More; nobody in the team calls Management directly (no Management contact).
+   2. Extras – added at the event: on every project sheet (department, Project Head, Sales, Finance) under each department; the list
+      lines show the file that matched; + Add Extra (what, size, qty, photo, why); In The List? / Remove.
+   3. Finance: Billing Files on the project (Records) + Extras To Bill (rate per extra). */
+(() => { const st = document.createElement('style'); st.textContent = `
+.ax{background:#fffcf5;border:1px solid #fedf89;border-radius:16px;padding:12px 14px;margin:10px 0}.ax-h{display:flex;align-items:center;gap:8px;margin-bottom:4px}.ax-h b{font-size:12.5px;color:#b54708;letter-spacing:.03em;flex:1}.ax-h small{font-size:12px;color:#667085}.ax-g{font-size:12.5px;font-weight:700;color:#344054;margin:8px 0 2px}
+.ax-r{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px dashed #fde7c4}.ax-r:first-of-type{border-top:0}.ax-r .no{flex:none;width:30px;height:30px;border-radius:9px;background:#fff7e6;color:#b54708;font-weight:800;font-size:12px;display:grid;place-items:center}.ax-r img{flex:none;width:46px;height:34px;object-fit:contain;border-radius:6px;background:#f2f4f7}
+.ax-r>div{flex:1;min-width:0}.ax-r b{display:block;font-size:14.5px;color:#101828;overflow-wrap:anywhere}.ax-r small{display:block;font-size:12px;color:#667085;line-height:1.35}.ax-r em{font-style:normal;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap;flex:none}.ax-r em.f{background:#fdf2fa;color:#c11574}.ax-r em.v{background:#eff8ff;color:#175cd3}
+.ax-r .xb{flex:none;border:1px solid #d0d5dd;background:#fff;border-radius:9px;padding:6px 9px;font-weight:700;font-size:12px;color:#344054}
+.ax-add{display:block;width:100%;margin-top:8px;height:44px;border-radius:12px;border:1px dashed #f79009;background:#fff;color:#b54708;font-weight:800;font-size:14.5px}.ax-none{font-size:13px;color:#98a2b3;padding:4px 0}
+.xch{display:inline-block;margin:3px 4px 0 0;font-size:11px;font-weight:700;color:#067647;background:#ecfdf3;border-radius:999px;padding:2px 8px}.xch.q{color:#b54708;background:#fffaeb}
+.afc{background:#fff;border:1px solid #c7d7fe;border-radius:16px;padding:12px 14px;margin:10px 0}.afc h4{margin:0 0 2px;font-size:16px;color:#101828}.afc .s{font-size:12.5px;color:#475467;margin-bottom:10px}
+.afi{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #e4e7ec;border-radius:12px;padding:10px 12px;margin-bottom:8px}.afi .ic{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:10.5px;font-weight:800}.afi .ic.p{background:#fef3f2;color:#b42318}.afi .ic.x{background:#ecfdf3;color:#067647}.afi .ic.z{background:#f4f3ff;color:#5925dc}
+.afi>div{flex:1;min-width:0}.afi b{display:block;font-size:14px;color:#101828}.afi small{display:block;font-size:12px;color:#667085}.afi button{flex:none;border:1px solid #d0d5dd;background:#fff;border-radius:9px;padding:6px 10px;font-weight:700;font-size:12.5px;color:#344054;margin-left:4px}
+.axr{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #f2f4f7}.axr:first-of-type{border-top:0}.axr>div{flex:1;min-width:0}.axr b{display:block;font-size:13.5px}.axr small{display:block;font-size:12px;color:#667085}.axr input{width:76px;border:1px solid #d0d5dd;border-radius:9px;padding:7px 8px;font-size:14px;text-align:right}
+.ax-ph{display:flex;gap:8px;margin-top:6px}.ax-ph label{flex:1;height:60px;border:1px dashed #98a2b3;border-radius:12px;display:grid;place-items:center;color:#475467;font-weight:700;font-size:13.5px;background:#f9fafb}.ax-ph img{width:60px;height:60px;object-fit:cover;border-radius:10px}`; document.head.appendChild(st); })();
+const X96 = { add: null };
+const xaDt = (iso) => { if (!iso) return ''; const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) + ' · ' + d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }); };
+const xaFn = () => (FEED?.ersMode === 'finance' ? 'editMoney' : FEED?.ersMode === 'ph' ? 'editDetails' : 'reportExtra');
+const xaMove = () => FEED?.ersMode === 'sales' || (FEED?.ersMode === 'dept' && (ME()?.depts || FEED?.depts || []).includes?.('creative')) || /creative/i.test(String(FEED?.dept || ''));
+
+/* ---------------------------------------------------------------- 1. Team in More, no Management contact */
+{ const _m = barMore; barMore = function () { const r = _m.apply(this, arguments); try { const g = document.querySelector('.sheet-bg .mr-g'); if (g && v95Team().length && !g.querySelector('[data-tm]')) { g.insertAdjacentHTML('afterbegin', `<button data-tm="1">${V95I.team.replace('<svg', '<svg width="24" height="24"')}<span>Team</span></button>`); g.querySelector('[data-tm]').onclick = () => { document.querySelector('.sheet-bg')?.remove(); setTimeout(tmOpen, 80); }; } } catch { /* */ } return r; }; }
+{ const _l = tmList; tmList = function () { _l.apply(this, arguments); try { const n = document.querySelector('#tm-pg .small-note'); if (n && !MG()) n.textContent = 'You see the people of your department and of the events you work on. Calls go from your own phone. Management is reached through your department Head.'; } catch { /* */ } }; }
+
+/* ---------------------------------------------------------------- 2. Extras on the project sheets */
+function xaRow(s, x, i, can) {
+  const th = x.src === 'file' ? (typeof THUMB !== 'undefined' && THUMB[x.rec] ? `<img src="${THUMB[x.rec]}" alt="">` : `<img data-xrec="${esc(x.rec)}" alt="" style="visibility:hidden">`) : '';
+  const mineX = nice(x.by || '').toLowerCase() === nice(FEED?.name || '').toLowerCase(); can = { ...can, rm: can.rm && (FEED?.ersMode === 'sales' || mineX) };
+  const btn = x.src === 'file' ? (can.move ? `<button class="xb" onclick="xaMoveBox('${esc(s.id)}','${esc(x.key)}')">In The List?</button>` : `<em class="f">File ${esc(x.no || '')}</em>`) : can.rm ? `<button class="xb" onclick="xaRm('${esc(s.id)}','${esc(x.key)}')">Remove</button>` : '<em class="v">Added</em>';
+  return `<div class="ax-r"><span class="no">E${i + 1}</span>${th}<div><b>${esc(x.p)}</b><small>${esc([x.w && x.h ? `${x.w} × ${x.h} ft` : '', 'Qty ' + (x.qty || 1), x.mat].filter(Boolean).join(' · '))}<br>${esc(nice(x.by || ''))} · ${esc(xaDt(x.at))}${x.why ? ` · "${esc(x.why)}"` : ''}</small></div>${btn}</div>`;
+}
+function xaBlock(s, dk, list, can) {
+  return `<div class="ax"><div class="ax-h"><b>EXTRAS – ADDED AT THE EVENT</b><small>${list.length}</small></div>${list.length ? list.map((x, i) => xaRow(s, x, i, can)).join('') : '<div class="ax-none">Nothing yet – anything done at the event that is not in the list goes here.</div>'}${can.add ? `<button class="ax-add" onclick="xaAdd('${esc(s.id)}','${esc(dk)}')">+ Add Extra (Not In The List)</button>` : ''}</div>`;
+}
+function xaAll(s, can) { /* Project Head / Sales / Finance: every department's extras in one card */
+  const L = s.xl || [], g = {}; for (const x of L) (g[x.dept] ||= []).push(x);
+  return `<div class="ax"><div class="ax-h"><b>EXTRAS – ADDED AT THE EVENT</b><small>${L.length} item${L.length === 1 ? '' : 's'}</small></div>${L.length ? Object.entries(g).map(([dk, xs]) => `<div class="ax-g">${esc(dk === 'creative' ? 'Creative + Printing' : erDL(dk))} · ${xs.length}${xs[0].src === 'file' ? ' (files shared, not in the list)' : ' (added at the event)'}</div>${xs.map((x, i) => xaRow(s, x, i, can)).join('')}`).join('') : '<div class="ax-none">No extras yet.</div>'}${can.add ? `<button class="ax-add" onclick="xaAdd('${esc(s.id)}','')">+ Add Extra (Not In The List)</button>` : ''}</div>`;
+}
+function xaAfter() {
+  if (tab !== 'ers' || !ERX.sel || ERX.draft || !ERD) return; const m = $('#main'); if (!m || m.querySelector('.ax')) return; const mode = FEED?.ersMode;
+  const s = (ERD.sheets || []).find((x) => x.id + '|' + (x.dept || '') === ERX.sel || x.id === ERX.sel); if (!s || (!s.xl && !s.xm)) return;
+  const secs = [...m.querySelectorAll('.er-sec')], xm = s.xm || {};
+  /* the list lines: which file matched */
+  if (mode === 'dept' || mode === 'ph' || ERX.tab === 'sheet') secs.forEach((el, i) => { const sec = (s.secs || [])[i]; if (!sec) return; const lns = el.querySelectorAll('.er-ln'); sec.lines.forEach((l, j) => { const f = xm[l.id], ln = lns[j]; if (!f || !ln || ln.querySelector('.xch')) return; const box = ln.querySelector('.m') || ln.querySelector('div:not(.er-dn)') || ln; box.insertAdjacentHTML('beforeend', `<div>${f.map((x) => `<span class="xch ${x.how === 'part' ? 'q' : ''}">${x.how === 'part' ? 'Check: ' : ''}${esc(x.no || 'File')} · shared ${esc(xaDt(x.at))}</span>`).join('')}</div>`); }); });
+  if (mode === 'dept') { const can = { add: true, move: s.dept === 'creative', rm: true }; const html = xaBlock(s, s.dept, s.xl || [], can); const last = secs[secs.length - 1]; if (last) last.insertAdjacentHTML('afterend', html); }
+  else if (mode === 'ph') { const can = { add: true, move: false, rm: false }; const last = secs[secs.length - 1] || m.querySelector('.er-c'); last?.insertAdjacentHTML('afterend', xaAll(s, can)); }
+  else if (ERX.tab === 'sheet') { const can = { add: mode === 'sales', move: mode === 'sales', rm: mode === 'sales' }; const last = secs[secs.length - 1]; last?.insertAdjacentHTML('afterend', xaAll(s, can)); }
+  else if (ERX.tab === 'rec') { const seg = m.querySelector('.seg2'); seg?.insertAdjacentHTML('afterend', xaFiles(s)); }
+  m.querySelectorAll('img[data-xrec]').forEach((im) => getThumb(im.dataset.xrec).then((src) => { if (src) { im.src = src; im.style.visibility = ''; } }).catch(() => {}));
+}
+{ const _r = render; render = function () { const out = _r.apply(this, arguments); try { xaAfter(); } catch (e) { console.warn('extras', e); } return out; }; }
+function xaAdd(id, dk) {
+  const s = (ERD?.sheets || []).find((x) => x.id === id); const mine = FEED?.ersMode === 'dept'; const opts = mine ? [] : (s?.depts || (s?.secs || []).map((x) => [x.dept, erDL(x.dept)])).filter((v, i, a) => a.findIndex((y) => y[0] === v[0]) === i);
+  X96.add = { id, dk, photo: null };
+  sheet(`<h3>Add Extra At The Event</h3><div class="muted" style="font-size:13px;margin:-4px 0 10px">${esc(s?.ev?.name || '')}${dk ? ' · ' + esc(erDL(dk)) : ''} · for work not in the list</div>
+    ${!dk && opts.length ? `<label class="fl">Department<select id="xa-d">${opts.map(([k, l]) => `<option value="${esc(k)}">${esc(l)}</option>`).join('')}</select></label>` : ''}
+    <label class="fl">What<input id="xa-p" maxlength="120" placeholder="e.g. Extra carpet at the stage front"></label>
+    <div class="row2"><label class="fl">W (ft)<input id="xa-w" inputmode="decimal"></label><label class="fl">H (ft)<input id="xa-h" inputmode="decimal"></label></div>
+    <div class="row2"><label class="fl">Qty<input id="xa-q" inputmode="decimal" value="1"></label><label class="fl">Material<input id="xa-m" maxlength="60"></label></div>
+    <label class="fl">Why<input id="xa-y" maxlength="200" placeholder="e.g. client asked at the venue"></label>
+    <div class="ax-ph"><label>Take Photo<input type="file" accept="image/*" capture="environment" style="display:none" onchange="xaPhoto(this)"></label><label>Choose Photo<input type="file" accept="image/*" style="display:none" onchange="xaPhoto(this)"></label><span id="xa-pv"></span></div>
+    <div class="muted" style="font-size:12px;margin:10px 0">Goes into the list as an Extra with the time. The department Head, the Project Head and Finance are told.</div>
+    <div class="wk-btns"><button class="btn ghost" onclick="closeSheet()">Cancel</button><button class="btn" id="xa-ok" onclick="xaSave()">Add Extra</button></div>`);
+}
+function xaPhoto(inp) { const f = inp.files?.[0]; inp.value = ''; if (!f) return; X96.add.photo = f; const pv = document.getElementById('xa-pv'); if (pv) pv.innerHTML = `<img src="${URL.createObjectURL(f)}" alt="">`; }
+async function xaSave() {
+  const A = X96.add, v = (k) => document.getElementById(k)?.value || '', btn = document.getElementById('xa-ok'); if (!A) return;
+  if (v('xa-p').trim().length < 2) return toast('Write what was done');
+  btn.disabled = true; let photos = [];
+  if (A.photo) { try { btn.textContent = 'Sending photo…'; const ev = mwEv(A.id); const r = await call('wk_media', { kind: 'photo', data: await mwImg(A.photo), name: v('xa-p').slice(0, 70), client: ev.client, start: ev.start }); photos = [r.id]; } catch (e) { btn.disabled = false; btn.textContent = 'Add Extra'; return toast(e.message || 'Photo not sent'); } }
+  await erDo(xaFn(), { id: A.id, x: { op: 'add', dept: A.dk || v('xa-d'), p: v('xa-p'), w: v('xa-w'), h: v('xa-h'), qty: v('xa-q'), mat: v('xa-m'), why: v('xa-y'), photos } }, 'Extra: ' + v('xa-p'));
+}
+function xaMoveBox(id, key) {
+  const s = (ERD?.sheets || []).find((x) => x.id === id), x = (s?.xl || []).find((y) => y.key === key); const lines = (s?.secs || []).flatMap((sec) => sec.lines.map((l) => [l.id, `${sec.name} · ${l.p}`]));
+  sheet(`<h3>In The List?</h3><div class="muted" style="font-size:13px;margin:-4px 0 10px">${esc(x?.p || '')} – choose the list line this file belongs to, or keep it as an extra.</div>
+    <label class="fl">List line<select id="xm-l"><option value="x">Keep as an extra (not in the list)</option>${lines.map(([k, t]) => `<option value="${esc(k)}">${esc(t)}</option>`).join('')}</select></label>
+    <div class="wk-btns"><button class="btn ghost" onclick="closeSheet()">Cancel</button><button class="btn" onclick="xaMoveDo('${esc(id)}','${esc(key)}')">Save</button></div>`); }
+function xaMoveDo(id, key) { const l = document.getElementById('xm-l').value; erDo(xaFn(), { id, x: l === 'x' ? { op: 'keep', key } : { op: 'move', key, line: l } }, l === 'x' ? 'Kept as an extra' : 'Moved to the list'); }
+function xaRm(id, key) { erDo(xaFn(), { id, x: { op: 'remove', key } }, 'Extra removed'); }
+
+/* ---------------------------------------------------------------- 3. Finance: Billing Files + Extras To Bill (Records tab) */
+function xaFiles(s) {
+  const f = s.files || {}, xl = s.xl || [], fin = (FEED?.past || []).find((e) => e.finalId && fgSame?.(e.client, s.client?.name || s.ev?.name) && (!s.ev?.from || String(e.startDay) >= fgAdd(s.ev.from, -10)));
+  const it = (ic, t, sub, btns) => `<div class="afi"><span class="ic ${ic === 'PDF' ? 'p' : ic === 'ZIP' ? 'z' : 'x'}">${ic}</span><div><b>${t}</b><small>${sub}</small></div>${btns}</div>`;
+  const depts = Object.keys(f).filter((k) => /^dept\|[^|]+\|\|pdf$/.test(k)).map((k) => k.split('|')[1]);
+  return `<div class="afc"><h4>Billing Files</h4><div class="s">${s.status?.step === 'Closed' || s.billEnded ? 'Final copies for billing' : 'Copies so far – final when the event is over'} · always the latest</div>
+    ${it('PDF', 'Requirement Sheet' + (s.rev >= 0 ? ' (Rev ' + s.rev + ')' : ''), `All departments · list${xl.length ? ' + ' + xl.length + ' extras' : ''} · rates`, `<button onclick="erFile('${esc(s.id)}','sheet|||pdf')">PDF</button><button onclick="erFile('${esc(s.id)}','sheet|||xlsx')">Excel</button>`)}
+    ${xl.length ? it('XLS', 'Extras At The Event', `${xl.length} item${xl.length === 1 ? '' : 's'} · who and when`, `<button onclick="erFile('${esc(s.id)}','xtra|||xlsx')">Excel</button>`) : ''}
+    ${f['pfl|||xlsx'] ? it('XLS', 'Print Files List', 'Size, qty, material, vendor, in the list or extra', `<button onclick="erFile('${esc(s.id)}','pfl|||xlsx')">Excel</button>`) : ''}
+    ${it('PDF', 'Final Report', fin ? 'All pictures' : 'Made after the event is closed', fin ? `<button onclick="openFinal('${esc(fin.key)}','${esc(fin.startDay)}')">Open</button>` : '')}
+    ${depts.length ? it('ZIP', 'Department Copies', depts.map(erDL).join(', '), `<button onclick="xaDepts('${esc(s.id)}')">Open</button>`) : ''}
+    ${xl.length ? `<div class="ax-g" style="margin-top:6px">Extras To Bill – give a rate</div>${xl.map((x) => `<div class="axr"><div><b>${esc(x.p)}</b><small>${esc(x.dept === 'creative' ? 'Creative + Printing' : erDL(x.dept))} · ${x.w && x.h ? esc(x.w + ' × ' + x.h + ' ft · ') : ''}Qty ${esc(x.qty)}${x.amt ? ' · ₹ ' + Math.round(x.amt).toLocaleString('en-IN') : ''}</small></div><input inputmode="decimal" value="${esc(x.rate ?? '')}" placeholder="Rate" onchange="xaRate('${esc(s.id)}','${esc(x.key)}',this.value)"></div>`).join('')}` : ''}</div>`;
+}
+function xaDepts(id) { const s = (ERD?.sheets || []).find((x) => x.id === id); if (!s) return; const ks = Object.keys(s.files || {}).filter((k) => /^dept\|[^|]+\|\|pdf$/.test(k));
+  sheet(`<h3>Department Copies</h3>${ks.map((k) => { const dk = k.split('|')[1]; return `<div class="afi"><span class="ic p">PDF</span><div><b>${esc(erDL(dk))}</b><small>No rates</small></div><button onclick="erFile('${esc(id)}','dept|${esc(dk)}||pdf')">PDF</button><button onclick="erFile('${esc(id)}','dept|${esc(dk)}||xlsx')">Excel</button></div>`; }).join('')}`); }
+function xaRate(id, key, rate) { erDo(xaFn(), { id, x: { op: 'rate', key, rate } }, 'Extra rate'); }
 </script>
 </body>
 </html>
