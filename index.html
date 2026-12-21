@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.90">
+<meta name="pf-ver" content="2.91">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -892,7 +892,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.90</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.91</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -5950,6 +5950,54 @@ function xaFiles(s) {
 function xaDepts(id) { const s = (ERD?.sheets || []).find((x) => x.id === id); if (!s) return; const ks = Object.keys(s.files || {}).filter((k) => /^dept\|[^|]+\|\|pdf$/.test(k));
   sheet(`<h3>Department Copies</h3>${ks.map((k) => { const dk = k.split('|')[1]; return `<div class="afi"><span class="ic p">PDF</span><div><b>${esc(erDL(dk))}</b><small>No rates</small></div><button onclick="erFile('${esc(id)}','dept|${esc(dk)}||pdf')">PDF</button><button onclick="erFile('${esc(id)}','dept|${esc(dk)}||xlsx')">Excel</button></div>`; }).join('')}`); }
 function xaRate(id, key, rate) { erDo(xaFn(), { id, x: { op: 'rate', key, rate } }, 'Extra rate'); }
+
+/* v2.91 (PrintFlow v10.97, owner 21 Dec 2026): Finance makes the Proforma too; Transport, Service Charges, Designing Charges …
+   added by hand while making a Proforma / Tax Invoice; Edit Details also corrects the event name and venue. */
+(() => { const st = document.createElement('style'); st.textContent = `.v97-q{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.v97-q button{border:1px solid #d0d5dd;background:#fff;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600}
+.v97-r{border:1px solid #eaecf0;border-radius:12px;padding:8px;margin-bottom:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px}.v97-r input:not([type=checkbox]){height:38px;border:1px solid #d0d5dd;border-radius:9px;padding:0 9px;min-width:0;font-size:14px}.v97-r .t{grid-column:1/-1}.v97-r label{display:flex;align-items:center;gap:6px;font-size:13px}.v97-r button{border:0;background:none;color:#b42318;font-weight:600;font-size:13px;justify-self:end}
+.v97-c{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:4px 0}`; document.head.appendChild(st); })();
+const V97C = ['Transport', 'Service Charges', 'Designing Charges'];
+const v97Row = (c = {}) => `<div class="v97-r"><input class="t" placeholder="Charge, e.g. Transport" value="${esc(c.t || '')}"><input class="a" type="number" inputmode="decimal" placeholder="Amount" value="${esc(c.amt ?? '')}"><input class="h" placeholder="HSN / SAC" value="${esc(c.hsn || '')}"><label><input type="checkbox" class="g" ${c.gst === false ? '' : 'checked'}> GST</label><button type="button" onclick="this.parentElement.remove()">Remove</button></div>`;
+const v97Read = (b) => [...b.querySelectorAll('.v97-r')].map((r) => ({ t: r.querySelector('.t').value.trim(), amt: r.querySelector('.a').value, hsn: r.querySelector('.h').value.trim(), gst: r.querySelector('.g').checked })).filter((c) => c.t && Number(c.amt));
+function v97Add(btn, t) { const box = btn.closest('.sheet').querySelector('.v97-rs'); box.insertAdjacentHTML('beforeend', v97Row({ t, gst: true })); const r = box.lastElementChild; (t ? r.querySelector('.a') : r.querySelector('.t')).focus(); }
+const v97Quick = () => `<div class="v97-q">${V97C.map((t) => `<button type="button" onclick="v97Add(this,'${t}')">+ ${t}</button>`).join('')}<button type="button" onclick="v97Add(this,'')">+ Other</button></div>`;
+erDocs = function (s) {
+  const can = FEED.ersMode === 'sales' || FEED.ersMode === 'finance', docs = (s.docs || []).slice().reverse(), ch = s.charges || [];
+  return `${docs.map((d) => `<div class="er-c"><div class="er-row"><b>${d.kind === 'PI' ? 'Proforma Invoice' : 'Tax Invoice'} ${esc(d.no)}</b><span class="sp"></span><b>₹ ${erInr(d.total)}</b></div><small>${esc(erDmy(d.at))} · by ${esc(d.by)}</small>${erFiles(s, d.kind, '', d.id)}</div>`).join('') || '<div class="iv-empty">No invoice yet.</div>'}
+    <div class="er-c"><div class="er-row"><b>Other Charges</b><span class="sp"></span>${can ? `<button class="btn ghost" style="padding:6px 14px;flex:none;width:auto;min-width:0" onclick="v97Chg('${s.id}')">${ch.length ? 'Change' : '+ Add'}</button>` : ''}</div>${ch.length ? ch.map((c) => `<div class="v97-c"><span>${esc(c.t)}${c.gst === false ? ' · no GST' : ''}</span><b>₹ ${erInr(c.amt)}</b></div>`).join('') : '<small>Transport, Service, Designing … added by hand</small>'}</div>
+    ${can ? `<div class="wk-btns"><button class="btn ghost" onclick="erMake('${s.id}','PI')">Make Proforma Invoice</button><button class="btn" onclick="erMake('${s.id}','TI')">Make Tax Invoice</button></div>` : ''}`;
+};
+erMake = function (id, kind) {
+  const s = (ERD.sheets || []).find((x) => x.id === id); if (!s) return; const nm = kind === 'PI' ? 'Proforma Invoice' : 'Tax Invoice';
+  const b = sheet(`<h3>Make ${nm}</h3><div class="er-c">${esc(s.ev.name)} · ₹ ${erInr(s.totals.net)}${s.pending ? `<br><span class="er-p w">${s.pending} change(s) not shared yet</span>` : ''}</div>
+    <label class="fl">${kind === 'PI' ? 'Order No.' : 'Work Order No.'}<input id="er-ord" value="By Mail"></label>
+    <div class="muted" style="font-size:13px;font-weight:600;margin-top:6px">Other Charges (optional)</div>${v97Quick()}<div class="v97-rs">${(s.charges || []).map(v97Row).join('')}</div>
+    <div class="wk-btns"><button class="btn ghost" onclick="this.closest('.sheet-bg').remove()">Cancel</button><button class="btn" id="v97-mk">Make ${nm}</button></div>`);
+  b.querySelector('#v97-mk').onclick = () => { const order = b.querySelector('#er-ord').value, charges = v97Read(b);
+    if (FEED.ersMode === 'finance' && kind === 'PI') return erDo('editMoney', { id, mk: { kind, order, charges } }, `${nm} – ${s.ev.name}`); /* goes through Edit Amounts – the connector stays the same */
+    return erDo('makeDoc', { id, kind, order, charges }, `${nm} – ${s.ev.name}`); };
+};
+function v97Chg(id) {
+  const s = (ERD.sheets || []).find((x) => x.id === id); if (!s) return;
+  const b = sheet(`<h3>Other Charges</h3><div class="muted" style="font-size:12.5px;margin:-4px 0 6px">${esc(s.ev.name)} – with GST: taxed like the lines; without GST: added after the tax</div>${v97Quick()}<div class="v97-rs">${(s.charges || []).map(v97Row).join('')}</div>
+    <div class="wk-btns"><button class="btn ghost" onclick="this.closest('.sheet-bg').remove()">Cancel</button><button class="btn" id="v97-ok">Save Charges</button></div>`);
+  b.querySelector('#v97-ok').onclick = () => erDo('editMoney', { id, chg: v97Read(b) }, `Charges – ${s.ev.name}`);
+}
+a4Det = function (id) {
+  const s = (ERD?.sheets || []).find((x) => x.id === id); if (!s) return; const c = s.client || {}, e = s.ev || {}, dt = (v) => String(v || '').slice(0, 16);
+  const b = sheet(`<h3>Edit Details</h3><div class="muted" style="font-size:12.5px;margin:-4px 0 8px">${esc(s.no || '')} · ${esc(e.name || '')} – a change here goes to every department (same Rev)</div>
+    <label class="fl">Event Name<input id="ad-en" value="${esc(e.name || '')}"></label><label class="fl">Venue<input id="ad-v" value="${esc(e.venue || '')}"></label>
+    <label class="fl">Client<input id="ad-cn" value="${esc(c.name || '')}"></label><label class="fl">Client GSTIN<input id="ad-cg" value="${esc(c.gstin || '')}" maxlength="15"></label><label class="fl">Client Address<input id="ad-ca" value="${esc(c.addr || '')}"></label>
+    <div class="row2"><label class="fl">Setup<input type="date" id="ad-s" value="${esc(e.setup || '')}"></label><label class="fl">Event From<input type="date" id="ad-f" value="${esc(e.from || '')}"></label></div>
+    <div class="row2"><label class="fl">Event To<input type="date" id="ad-t" value="${esc(e.to || '')}"></label><label class="fl">Setup Complete By<input type="datetime-local" id="ad-sb" value="${esc(dt(e.setupBy))}"></label></div>
+    <label class="fl">Creative By<input type="datetime-local" id="ad-cb" value="${esc(dt(e.creativeBy))}"></label><div class="mw-msg" id="ad-m"></div>
+    <div class="wk-btns"><button class="btn ghost" id="ad-x">Cancel</button><button class="btn" id="ad-ok">Save</button></div>`);
+  const chk = () => { const v = b.querySelector('#ad-f').value || b.querySelector('#ad-s').value, days = v ? Math.round((Date.now() - Date.parse(v)) / 864e5) : 0; b.querySelector('#ad-m').textContent = v && days > 30 ? `This date is ${days > 300 ? Math.round(days / 365 * 10) / 10 + ' years' : days + ' days'} ago – check the year` : ''; };
+  b.querySelectorAll('input[type=date]').forEach((x) => { x.oninput = chk; }); chk();
+  b.querySelector('#ad-x').onclick = () => b.remove();
+  b.querySelector('#ad-ok').onclick = async () => { const v = (q) => b.querySelector(q).value.trim(); if (!v('#ad-cn')) { b.querySelector('#ad-m').textContent = 'Write the client name.'; return; } if (!v('#ad-en')) { b.querySelector('#ad-m').textContent = 'Write the event name.'; return; } b.remove();
+    await erDo('editDetails', { id, client: { name: v('#ad-cn'), gstin: v('#ad-cg'), addr: v('#ad-ca') }, ev: { name: v('#ad-en'), venue: v('#ad-v'), setup: v('#ad-s'), from: v('#ad-f'), to: v('#ad-t') || v('#ad-f'), setupBy: v('#ad-sb'), creativeBy: v('#ad-cb') } }, `Details: ${e.name}`); };
+};
 </script>
 </body>
 </html>
