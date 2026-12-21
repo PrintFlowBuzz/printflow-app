@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.88">
+<meta name="pf-ver" content="2.89">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -892,7 +892,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.88</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.89</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -5672,6 +5672,184 @@ function napHome() { if (tab !== 'home') return; const d = NAPD(); document.quer
 .nap-gh{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#344054;margin:16px 2px 4px}.nap-gh i{width:9px;height:9px;border-radius:50%}.nap-gh small{background:#fff;border:1px solid #e4e7ec;border-radius:999px;padding:0 7px;font-size:11.5px}
 .nap-body>.nap-r{background:#fff;border:1px solid #e7eaf0;border-radius:16px;padding:12px;margin:8px 0}.nap-body>.nap-r.ok{background:#ecfdf3;border-color:#abefc6}.nap-more{display:block;width:100%;border:0;background:none;text-align:center;color:#1d4ed8;font:inherit;font-weight:800;font-size:14px;padding:8px}
 .nap-ev{background:#fff;border:1px solid #e7eaf0;border-radius:16px;padding:12px;margin:10px 0}.nap-eh{display:flex;align-items:center;gap:10px}.nap-eh>div{flex:1;min-width:0}.nap-eh b{display:block;font-size:15px;color:#101828}.nap-eh small{font-size:12.5px;color:#667085}.nap-eh em{font-style:normal;font-weight:800;color:#067647;background:#ecfdf3;border-radius:999px;padding:2px 9px}.nap-eh em.r{color:#b42318;background:#fef3f2}`; document.head.appendChild(st); })();
+</script>
+<script>
+/* v2.89 (PrintFlow v10.95, owner 21 Dec 2026):
+   1. Needs Attention: everything it opens (task card, approvals, item card, photos, messages) shows on top; Remind shows Sending…;
+      Open always shows the task; Call button + the last call note.
+   2. Management Home: the events card first, Needs Attention a closed bar (tap to open); event cards stay where you swiped.
+   3. Final Reports: one card per event – earlier copies inside; Same event with two names? Keep Separate / Yes, One Event.
+   4. Team Calls: Team page (own department + same event; Management everyone), Call / WhatsApp, short note after a call. */
+(() => { const st = document.createElement('style'); st.textContent = `
+body.ovl-on .sheet-bg,body.ovl-on .phview,body.ovl-on .cam,body.ovl-on .pv2,body.ovl-on .pm2,body.ovl-on .pdfv{z-index:105}.toast{z-index:300!important}
+.nap-r .nap-cl{margin-left:6px;flex:none;width:34px;height:34px;border-radius:10px;border:0;background:#eff4ff;color:#1d4ed8;display:grid;place-items:center}.nap-r .nap-cl svg{width:17px;height:17px}
+.nap-called{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;color:#067647;background:#ecfdf3;border-radius:9px;padding:6px 9px;margin-top:8px;font-weight:600;line-height:1.35}
+.nap-a button[disabled]{opacity:.6}
+.nab{padding:0;overflow:hidden}.nab .nab-h{display:flex;align-items:center;gap:8px;padding:13px 14px 10px;cursor:pointer}.nab .nab-h b{flex:1;font-size:17px;color:#101828}.nab .cv{width:30px;height:30px;border-radius:50%;background:#f2f4f7;display:grid;place-items:center;color:#344054;font-size:15px;transition:transform .2s}.nab.open .cv{transform:rotate(180deg)}
+.nab .nap-3{margin:0;padding:0 14px 13px;cursor:pointer}.nab .nab-body{border-top:1px solid #f2f4f7;padding:0 14px 10px}.nab .nab-body>.nap-r:first-child{border-top:0}.nab .nab-see{display:block;width:100%;text-align:center;font-weight:800;color:#1d4ed8;padding:10px 0 4px;font-size:14px;background:none;border:0}
+.tm-entry{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:1px solid #e7eaf0;border-radius:16px;padding:12px 14px;margin:0 0 12px;text-align:left}.tm-entry .ic{width:40px;height:40px;border-radius:12px;background:#eff4ff;color:#1d4ed8;display:grid;place-items:center;flex:none}.tm-entry .ic svg{width:20px;height:20px}.tm-entry b{display:block;font-size:15px;color:#101828}.tm-entry small{display:block;font-size:12.5px;color:#667085}.tm-entry em{margin-left:auto;font-style:normal;color:#98a2b3;font-size:18px}
+.tm-pg{position:fixed;inset:0;z-index:100;background:#f4f6fa;overflow:auto;-webkit-overflow-scrolling:touch}.tm-top{position:sticky;top:0;background:#f4f6fa;padding:calc(var(--safe-t,0px) + 12px) 16px 8px;z-index:2}.tm-hd{display:flex;align-items:center;gap:12px}.tm-hd .bk{height:40px;padding:0 14px;border-radius:12px;border:0;background:#eef2f7;color:#1d4ed8;font-weight:700;font-size:15px}
+.tm-hd b{font-size:20px;color:#101828;display:block}.tm-hd small{display:block;color:#667085;font-size:12.5px}.tm-s{margin-top:12px;width:100%;box-sizing:border-box;background:#fff;border:1px solid #e4e7ec;border-radius:14px;padding:0 12px;height:44px;font-size:15px}
+.tm-ch{display:flex;gap:7px;overflow-x:auto;margin-top:10px;padding-bottom:4px}.tm-ch button{flex:none;border:1px solid #d0d5dd;background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;color:#344054}.tm-ch button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.tm-l{padding:4px 16px calc(var(--safe-b,0px) + 40px)}.tm-g{font-size:12px;font-weight:800;color:#667085;text-transform:uppercase;letter-spacing:.04em;margin:14px 2px 6px}.tm-c{display:flex;align-items:center;gap:11px;background:#fff;border:1px solid #e7eaf0;border-radius:14px;padding:10px 10px 10px 12px;margin-bottom:8px}
+.tm-av{flex:none;width:42px;height:42px;border-radius:50%;background:#eef4ff;color:#1d4ed8;font-weight:800;display:grid;place-items:center;font-size:14px}.tm-av.m{background:#fdf2fa;color:#c11574}.tm-i{flex:1;min-width:0}.tm-i b{display:block;font-size:15px;color:#101828;overflow-wrap:anywhere}.tm-i small{display:block;font-size:12px;color:#667085;margin-top:2px;line-height:1.35}
+.tm-tg{display:inline-block;white-space:nowrap;font-size:10.5px;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle;background:#f2f4f7;color:#475467}.tm-tg.h{background:#ecfdf3;color:#067647}
+.tm-b{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;border:0}.tm-b.c{background:#eff4ff;color:#1d4ed8}.tm-b.w{background:#ecfdf3;color:#067647}.tm-b svg{width:20px;height:20px}.tm-none{text-align:center;color:#98a2b3;font-size:14px;padding:30px 10px}
+.cl-o{display:flex;align-items:center;gap:12px;width:100%;border:1px solid #e4e7ec;background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:8px;font-weight:700;font-size:15px;text-align:left;color:#101828}.cl-o small{display:block;font-weight:500;color:#667085;font-size:12.5px}.cl-o .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}.cl-o .ic svg{width:22px;height:22px}
+.cl-ch{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.cl-ch button{border:1px solid #d0d5dd;background:#fff;border-radius:999px;padding:8px 13px;font-size:14px;font-weight:600;color:#344054}.cl-ch button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.v95-cb{flex:none;width:36px;height:36px;border-radius:10px;border:0;background:#eff4ff;color:#1d4ed8;display:grid;place-items:center;margin-left:6px}.v95-cb svg{width:18px;height:18px}.v95-cw{background:#ecfdf3;color:#067647}
+.v95-tcall{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px}.v95-tcall button{display:inline-flex;align-items:center;gap:6px;border:1px solid #c7d7fe;background:#eff4ff;color:#1d4ed8;border-radius:10px;padding:8px 12px;font-weight:700;font-size:13.5px}.v95-tcall svg{width:16px;height:16px}
+.fr2-v{font-size:11px;font-weight:800;color:#175cd3;background:#eff8ff;border-radius:999px;padding:3px 9px;white-space:nowrap;align-self:flex-start}.fr2-x{display:flex;gap:8px;margin-top:10px}.fr2-x button{flex:1;height:40px;border-radius:12px;border:1px solid #d0d5dd;background:#fff;font-weight:700;font-size:13.5px;color:#344054}
+.fr2-old{border-top:1px solid #f2f4f7;margin-top:10px;padding-top:8px}.fr2-old .t{font-size:11.5px;font-weight:800;color:#667085;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}.fr2-old .o{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13.5px;color:#344054;padding:7px 0;border-top:1px dashed #eaecf0}.fr2-old .o:first-of-type{border-top:0}.fr2-old .o button{border:0;background:none;color:#1d4ed8;font-weight:700;font-size:13.5px}
+.fr2-j{background:#fffaeb;border:1px solid #fedf89;border-radius:16px;padding:12px 14px;margin-bottom:10px;font-size:13.5px;color:#7a2e0e}.fr2-j b{display:block;color:#101828;font-size:14.5px;margin-bottom:2px}.fr2-j .bb{display:flex;gap:8px;margin-top:10px}.fr2-j button{flex:1;height:38px;border-radius:10px;border:1px solid #d0d5dd;background:#fff;font-weight:700}.fr2-j button.p{background:#1d4ed8;color:#fff;border:0}
+.frc .m small.v95{display:block;color:#475467;font-size:12.5px;margin-top:2px}`; document.head.appendChild(st); })();
+const V95I = { call: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>',
+  team: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>' };
+const v95Cid = () => Math.random().toString(36).slice(2);
+const v95Ph = (p) => { const d = String(p || '').replace(/\D/g, ''), t = d.slice(-10); return d.length >= 10 ? `+${d.length > 10 ? d.slice(0, d.length - 10) : '91'} ${t.slice(0, 5)} ${t.slice(5)}` : ''; };
+const v95N = (x) => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+/* ---------------------------------------------------------------- 1. layers above the full-screen pages */
+new MutationObserver(() => { document.body.classList.toggle('ovl-on', !!document.querySelector('#nap-pg,#tm-pg')); }).observe(document.body, { childList: true });
+napRemind = async function (key) { const d = NAPD(), r = d?.rows.find((x) => x.key === key); if (!r) return;
+  const bs = [...document.querySelectorAll('.nap-a button')].filter((b) => (b.getAttribute('onclick') || '').includes(`napRemind('${key}')`)); bs.forEach((b) => { b.disabled = true; b.dataset.t = b.textContent; b.textContent = 'Sending…'; });
+  try { await call('work_act', { id: 'att:' + key, act: 'comment', note: 'Reminder from Needs Attention', label: 'Reminder: ' + r.title, cid: v95Cid() }); NAPDONE[key] = { t: 'Reminder sent – PrintFlow tells them within a minute' }; toast('Reminder sent'); napDraw(); try { napHome(); } catch { /* */ } setTimeout(() => { delete NAPDONE[key]; napDraw(); try { napHome(); } catch { /* */ } }, 6000); }
+  catch (e) { bs.forEach((b) => { b.disabled = false; b.textContent = b.dataset.t || 'Remind'; }); toast(e.message || 'Could not send – try again'); } };
+/* Open: the task from the work feed, or – when it is not in this phone's list – a card from the Needs Attention row itself */
+function napOpenTask(key, id) { if ((WK()?.tasks || []).some((x) => x.id === id)) return wkTask(id); const r = NAPD()?.rows.find((x) => x.key === key); if (!r) return toast('This is already solved.');
+  sheet(`<h3>${esc(r.title)}</h3><div class="wkt-s" style="margin:-2px 0 10px"><span class="dtag r">${esc(r.kind)}</span><span class="dtag">${esc(r.age)}</span></div>
+    <div class="kv"><span>Details</span><b>${esc(r.meta)}</b></div><div class="kv"><span>Who must act</span><b>${esc(r.who || '–')}</b></div>
+    ${r.call ? `<div class="nap-called">Called by ${esc(r.call.by)} · ${esc(tm(r.call.at))}${r.call.res ? ' · ' + esc(r.call.res) : ''}${r.call.note ? ' – "' + esc(r.call.note) + '"' : ''}</div>` : ''}
+    <div class="muted" style="font-size:12.5px;margin-top:10px">The full task opens on the PC (Needs Attention › Open). From here you can remind or call.</div>
+    <div class="v95-tcall"><button onclick="document.querySelector('.sheet-bg')?.remove();napRemind('${esc(key)}')">Remind</button>${r.ph ? `<button onclick="v95Call('${esc(r.who).replace(/'/g, "\\'")}','${esc(r.ph)}',{att:'${esc(key)}'})">${V95I.call}Call ${esc(r.who)}</button>` : ''}</div>`); }
+{ const _a = napActs; napActs = function (r) { return _a(r).map(([l, f]) => (l === 'Open' && r.task ? [l, `napOpenTask('${esc(r.key)}','${esc(r.task)}')`] : [l, f])); }; }
+{ const _r = napRow; napRow = function (r, small) { let h = _r(r, small); const dn = NAPDONE[r.key];
+  if (r.ph && !dn) h = h.replace('<span class="nap-age"', `<span class="nap-age"`).replace(/(<span class="nap-age"[^>]*>[^<]*<\/span>)<\/div>/, `$1<button class="nap-cl" aria-label="Call" onclick="event.stopPropagation();v95Call('${esc(r.who).replace(/'/g, "\\'")}','${esc(r.ph)}',{att:'${esc(r.key)}'})">${V95I.call}</button></div>`);
+  const c = V95CALL[r.key] || r.call; if (c && !small) h = h.replace(/(<div class="nap-w">[\s\S]*?<\/div>)/, `$1<div class="nap-called">${V95I.call.replace('<svg', '<svg width="14" height="14"')}<span>Called by ${esc(c.by)} · ${esc(tm(c.at))}${c.res ? ' · ' + esc(c.res) : ''}${c.note ? ' – "' + esc(c.note) + '"' : ''}</span></div>`);
+  return h; }; }
+
+/* ---------------------------------------------------------------- 2. Management Home: events first, Needs Attention closed */
+const NAPB = { open: false, lastTab: '' }, V95SC = {};
+napCard = function (d) { const live = napLive(d), cnt = (l) => live.filter((r) => r.lvl === l).length, top = live.filter((r) => r.lvl === 'urgent').slice(0, 3);
+  return `<div class="nap-card nab ${NAPB.open ? 'open' : ''}"><div class="nab-h" onclick="NAPB.open=!NAPB.open;napHome();v95Home()">${napIc('warn', '#b42318', 18)}<b>Needs Attention</b><span class="nap-all">${live.length}</span><span class="cv">⌄</span></div>
+  <div class="nap-3" onclick="NAPB.open=!NAPB.open;napHome();v95Home()"><div class="r"><b>${cnt('urgent')}</b><span>Urgent</span></div><div class="a"><b>${cnt('today')}</b><span>Today</span></div><div class="b"><b>${cnt('week')}</b><span>This Week</span></div><div class="g"><b>${d.solvedToday || 0}</b><span>Solved</span></div></div>
+  ${NAPB.open ? `<div class="nab-body">${top.map((r) => napRow(r)).join('') || '<div class="nap-none">Nothing urgent right now.</div>'}<button class="nab-see" onclick="napOpen()">See All ${live.length} ›</button></div>` : ''}</div>`; };
+function v95Home() {
+  if (tab !== 'home' || !MG()) return; const m = $('#main'), live = m?.querySelector('.mh3-l'); if (!live) return;
+  const sec = [...m.querySelectorAll('.mh-sec')].find((x) => /Live And This Week/.test(x.textContent)), sc = m.querySelector('.mh3-sc'), dots = m.querySelector('.mh3-dots');
+  if (sec && sc && live.nextElementSibling !== sec) { live.after(sec); sec.after(sc); if (dots) sc.after(dots); }
+  const nab = m.querySelector('.nab'); if (nab && !m.querySelector('.tm-entry') && v95Team().length) nab.insertAdjacentHTML('afterend', v95Entry());
+}
+const v95Entry = () => `<button class="tm-entry" onclick="tmOpen()"><span class="ic">${V95I.team}</span><span><b>Team</b><small>Call or WhatsApp – ${v95Team().length} people</small></span><em>›</em></button>`;
+{ const _r = render; render = function () {
+  /* keep the place of every sideways list (event cards etc.) and the page while the screen is drawn again */
+  const keep = {}; document.querySelectorAll('#main .mh3-sc, #main .mh3-dr, #main .strip').forEach((el, i) => { keep[el.className.split(' ')[0] + i] = el.scrollLeft; });
+  if (tab !== NAPB.lastTab) { if (tab !== 'home') NAPB.open = false; NAPB.lastTab = tab; }
+  const out = _r.apply(this, arguments);
+  try { v95Home(); } catch { /* */ }
+  document.querySelectorAll('#main .mh3-sc, #main .mh3-dr, #main .strip').forEach((el, i) => { const k = el.className.split(' ')[0] + i; if (keep[k]) { el.scrollLeft = keep[k]; if (el.classList.contains('mh3-sc')) try { mh3Scroll(el); } catch { /* */ } } });
+  return out; }; }
+
+/* ---------------------------------------------------------------- 3. Final Reports: one card per event */
+const FRG = { open: {}, done: {} };
+function fgNk(x) { return String(x || '').toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g, ''); }
+function fgDist(a, b) { const n = a.length, m = b.length; if (Math.abs(n - m) > 3) return 9; const d = Array.from({ length: n + 1 }, (_, i) => [i, ...Array(m).fill(0)]); for (let j = 1; j <= m; j++) d[0][j] = j; for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) { const c = a[i - 1] === b[j - 1] ? 0 : 1; d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1); } return d[n][m]; }
+function fgSame(a, b) { const x = fgNk(a), y = fgNk(b); if (!x || !y) return false; if (x === y) return true; const L = Math.min(x.length, y.length); return L >= 5 && fgDist(x, y) <= (L >= 8 ? 2 : 1); }
+const fgAdd = (d, n) => { const t = new Date(String(d).slice(0, 10) + 'T00:00:00'); if (isNaN(t)) return ''; t.setDate(t.getDate() + n); return t.toLocaleDateString('en-CA'); };
+function fgGroups(list) { /* same rule as the Master (src/fingroup.js); Management gets the Master's own grouping in the work feed */
+  const map = (MG() && WK()?.fin?.map) || null, gid = {}, L = list.slice().sort((a, b) => String(a.startDay).localeCompare(String(b.startDay)) || String(a.doneAt || a.finalAt).localeCompare(String(b.doneAt || b.finalAt)));
+  const kOf = (e) => e.key + '|' + e.startDay;
+  if (map) { for (const e of L) if (map[kOf(e)]) gid[kOf(e)] = map[kOf(e)].g;
+    /* reports the Master did not group (older or uploaded ones) join a group of the same name and dates */
+    for (const e of L) { if (gid[kOf(e)]) continue; const ee = String(e.doneAt || e.finalAt || e.startDay).slice(0, 10); const m = L.find((x) => gid[kOf(x)] && x !== e && fgSame(x.client, e.client) && String(x.startDay) <= fgAdd(ee, 7) && String(e.startDay) <= fgAdd(String(x.doneAt || x.finalAt || x.startDay).slice(0, 10), 7)); gid[kOf(e)] = m ? gid[kOf(m)] : kOf(e); } }
+  else { const par = {}; const find = (x) => (par[x] == null || par[x] === x ? (par[x] = x) : (par[x] = find(par[x])));
+    for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j], ea = String(a.doneAt || a.finalAt || a.startDay).slice(0, 10), eb = String(b.doneAt || b.finalAt || b.startDay).slice(0, 10);
+      if (String(b.startDay) <= fgAdd(ea, 7) && String(a.startDay) <= fgAdd(eb, 7) && fgSame(a.client, b.client)) par[find(kOf(b))] = find(kOf(a)); }
+    for (const e of L) gid[kOf(e)] = find(kOf(e)); }
+  const g = new Map(); for (const e of L) { const k = gid[kOf(e)]; if (!g.has(k)) g.set(k, []); g.get(k).push(e); }
+  return [...g.entries()].map(([k, ms]) => { ms.sort((a, b) => String(a.doneAt || a.finalAt).localeCompare(String(b.doneAt || b.finalAt))); return { k, ms, top: ms[ms.length - 1] }; });
+}
+vReports = function () {
+  const list = finals(), seen = LS.get('finSeen', ''), wait = (FEED.past || []).filter((e) => !e.finalId).length;
+  const G = fgGroups(list).sort((a, b) => String(b.top.doneAt || b.top.finalAt || '').localeCompare(String(a.top.doneAt || a.top.finalAt || '')));
+  const byDay = frGroups(G.map((g) => ({ ...g.top, _g: g })));
+  const card = (g) => { const e = g.top, n = g.ms.length, files = g.ms.reduce((a, m) => a + (Number(m.files) || 0), 0), names = [...new Set(g.ms.map((m) => nice(m.client)))], op = !!FRG.open[g.k];
+    const d0 = g.ms.map((m) => m.startDay).filter(Boolean).sort()[0], when = e.doneAt || e.finalAt;
+    return `<div class="card frc" style="display:block"><div style="display:flex;gap:12px;align-items:center" onclick="openFinal('${esc(e.key)}','${esc(e.startDay)}')"><div class="ic">${I.pdf}</div><div class="m" style="flex:1;min-width:0"><span class="k">FINAL REPORT${n > 1 ? ' · ONE PER EVENT' : ''}</span>${seen && String(e.finalAt || '') > seen ? '<span class="nw">NEW</span>' : ''}<b>${esc(nice(e.client))}</b>
+      <small class="v95">${esc([d0 && d0 !== e.startDay ? dmy(d0) + ' – ' + dmy(String(when || '').slice(0, 10) || e.startDay) : '', files ? files + ' file' + (files === 1 ? '' : 's') : '', when ? 'updated ' + tm(when) : ''].filter(Boolean).join(' · ') || 'Final Report')}</small>${names.length > 1 ? `<small class="v95">joined from ${names.length} names: ${esc(names.join(' / '))}</small>` : e.by ? `<small class="v95">Done by ${esc(nice(e.by))}</small>` : ''}</div>${n > 1 ? `<span class="fr2-v">Version ${n}</span>` : `<span class="chev">›</span>`}</div>
+      ${n > 1 ? `<div class="fr2-x"><button onclick="FRG.open['${esc(g.k)}']=!FRG.open['${esc(g.k)}'];render()">Earlier Copies (${n - 1}) ${op ? '▴' : '▾'}</button><button style="background:linear-gradient(90deg,#0ea5e9,#1d4ed8);color:#fff;border:0" onclick="openFinal('${esc(e.key)}','${esc(e.startDay)}')">Open Report</button></div>
+        ${op ? `<div class="fr2-old"><div class="t">Earlier copies – kept, not shown as new reports</div>${g.ms.slice(0, -1).reverse().map((m, i) => `<div class="o"><span>Version ${n - 1 - i} · ${esc(nice(m.client))}${m.files ? ' · ' + m.files + ' files' : ''} · ${esc(tm(m.doneAt || m.finalAt))}</span><button onclick="openFinal('${esc(m.key)}','${esc(m.startDay)}')">Open</button></div>`).join('')}</div>` : ''}` : ''}</div>`; };
+  const chk = MG() ? ((WK()?.fin?.checks) || []).filter((c) => !FRG.done[c.a + '|' + c.b]) : [];
+  return (chk.length ? `<div class="frd">Needs A Check<span>${chk.length}</span></div>` + chk.map((c) => `<div class="fr2-j"><b>${fgNk(c.an) === fgNk(c.bn) ? "Same event?" : "Same event with two names?"}</b>"${esc(c.an)}"${fgNk(c.an) === fgNk(c.bn) ? " was closed and had more files after it" : " and \"" + esc(c.bn) + "\" have the same dates"}, so they are joined into one Final Report. Not the same event?<div class="bb"><button onclick="v95FinDo('${esc(c.a)}','${esc(c.b)}','sep')">Keep Separate</button><button class="p" onclick="v95FinDo('${esc(c.a)}','${esc(c.b)}','join')">Yes, One Event</button></div></div>`).join('') : '')
+    + (G.length ? byDay.map(([day, rows]) => `<div class="frd">${esc(day)}<span>${rows.length}</span></div>` + rows.map((x) => card(x._g)).join('')).join('') : emptyBox('No Final Reports yet.'))
+    + (wait ? `<div class="small-note" style="text-align:left">${wait} finished event${wait === 1 ? ' is' : 's are'} waiting for ${wait === 1 ? 'its' : 'their'} Final Report – the Master PC makes it within a minute.</div>` : '');
+};
+async function v95FinDo(a, b, how) { try { await call('work_act', { id: `fin:${a}|${b}`, act: 'comment', note: how, label: 'Final Reports: ' + (how === 'join' ? 'one event' : 'keep separate'), cid: v95Cid() }); FRG.done[a + '|' + b] = how; toast(how === 'join' ? 'Saved – the Final Report is made again with all files' : 'Saved – kept as two events'); render(); } catch (e) { toast(e.message || 'Could not save'); } }
+
+/* ---------------------------------------------------------------- 4. Team Calls */
+const V95CALL = {}; let V95P = null; const TMS = { q: '', f: 'all' };
+const v95Team = () => { const me = String(S?.phone || '').replace(/\D/g, '').slice(-10); return ((MG() ? WK()?.team : ME()?.team) || []).filter((p) => !me || String(p.ph).replace(/\D/g, '').slice(-10) !== me); };
+const v95Office = () => (MG() ? '' : ME()?.office) || '';
+const v95Find = (n) => { const k = v95N(n); if (!k) return null; return v95Team().find((p) => v95N(p.n) === k) || null; };
+function tmRows() { const q = v95N(TMS.q), f = TMS.f; let L = v95Team().filter((p) => !q || v95N([p.n, p.dl, p.d, (p.evs || []).join(' ')].join(' ')).includes(q));
+  if (f === 'dept') L = L.filter((p) => p.mine); else if (f === 'ev') L = L.filter((p) => (p.evs || []).length); else if (f === 'mg') L = L.filter((p) => p.m);
+  return L; }
+function tmCard(p) { const ini = String(p.n).split(/\s+/).map((x) => x[0]).join('').slice(0, 2).toUpperCase(), nm = esc(p.n).replace(/'/g, "\\'");
+  return `<div class="tm-c"><span class="tm-av ${p.m ? 'm' : ''}">${esc(ini)}</span><div class="tm-i"><b>${esc(nice(p.n))}${p.d ? `<span class="tm-tg">${esc(p.d)}</span>` : ''}${p.h ? '<span class="tm-tg h">Head</span>' : ''}</b><small>${esc([p.dl, v95Ph(p.ph)].filter(Boolean).join(' · '))}${(p.evs || []).length ? '<br>' + esc((p.evs || []).join(', ')) : ''}</small></div><button class="tm-b c" aria-label="Call" onclick="v95Call('${nm}','${esc(p.ph)}',null,'tel')">${V95I.call}</button><button class="tm-b w" aria-label="WhatsApp" onclick="v95Call('${nm}','${esc(p.ph)}',null,'wa')">${V95I.chat}</button></div>`; }
+function tmDraw() { const pg = document.getElementById('tm-pg'); if (!pg) return; const L = tmRows(), off = v95Office(), mg = MG();
+  const grp = {}; for (const p of L) (grp[p.mine ? '★' + (p.g || 'Team') : p.g || 'Team'] ||= []).push(p);
+  const keys = Object.keys(grp).sort((a, b) => (b.startsWith('★') - a.startsWith('★')) || (a === 'Management' ? -1 : b === 'Management' ? 1 : a.localeCompare(b)));
+  const offRow = off && (TMS.f === 'all' || TMS.f === 'mg') && (!TMS.q || 'management'.includes(v95N(TMS.q))) ? `<div class="tm-g">Management</div><div class="tm-c"><span class="tm-av m">MG</span><div class="tm-i"><b>Management</b><small>Calls the office number set by the Admin</small></div><button class="tm-b c" onclick="v95Call('Management','${esc(off)}',null,'tel')">${V95I.call}</button><button class="tm-b w" onclick="v95Call('Management','${esc(off)}',null,'wa')">${V95I.chat}</button></div>` : '';
+  const y = pg.querySelector('.tm-l') ? pg.scrollTop : 0;
+  pg.innerHTML = `<div class="tm-top"><div class="tm-hd"><button class="bk" onclick="tmClose()">‹ Back</button><div><b>Team</b><small>${v95Team().length} people · tap to call or WhatsApp</small></div></div>
+    <input class="tm-s" placeholder="Search name, department or event…" value="${esc(TMS.q)}" oninput="TMS.q=this.value;tmList()">
+    <div class="tm-ch">${[['all', 'All'], ['dept', 'Department'], ['ev', 'Events'], ...(mg ? [['mg', 'Management']] : [])].map(([k, l]) => `<button class="${TMS.f === k ? 'on' : ''}" onclick="TMS.f='${k}';tmDraw()">${l}</button>`).join('')}</div></div>
+    <div class="tm-l"></div>`; tmList(offRow); pg.scrollTop = y; }
+function tmList() { const pg = document.getElementById('tm-pg'), box = pg?.querySelector('.tm-l'); if (!box) return; const L = tmRows(), off = v95Office();
+  const grp = {}; for (const p of L) (grp[p.mine ? 'Your Department · ' + (p.dl.split(',')[0] || 'Team') : p.g || 'Team'] ||= []).push(p);
+  const keys = Object.keys(grp).sort((a, b) => (b.startsWith('Your') - a.startsWith('Your')) || (a === 'Management' ? -1 : b === 'Management' ? 1 : a.localeCompare(b)));
+  const offRow = off && ['all', 'mg'].includes(TMS.f) && (!TMS.q || 'management'.includes(v95N(TMS.q))) ? `<div class="tm-g">Management</div><div class="tm-c"><span class="tm-av m">MG</span><div class="tm-i"><b>Management</b><small>Calls the office number set by the Admin</small></div><button class="tm-b c" onclick="v95Call('Management','${esc(off)}',null,'tel')">${V95I.call}</button><button class="tm-b w" onclick="v95Call('Management','${esc(off)}',null,'wa')">${V95I.chat}</button></div>` : '';
+  box.innerHTML = offRow + keys.map((k) => `<div class="tm-g">${esc(k)}</div>${grp[k].map(tmCard).join('')}`).join('') + (!L.length && !offRow ? '<div class="tm-none">No one found.</div>' : '') + `<div class="small-note" style="text-align:left;margin-top:14px">${MG() ? 'Management sees everyone.' : 'You see the people of your department and of the events you work on.'} Calls go from your own phone. Directors' and CEOs' own numbers are shown only to Management.</div>`; }
+function tmOpen() { let pg = document.getElementById('tm-pg'); if (!pg) { pg = document.createElement('div'); pg.id = 'tm-pg'; pg.className = 'tm-pg'; document.body.appendChild(pg); try { window.history.pushState({ tm: 1 }, ''); } catch { /* */ } } tmDraw(); }
+function tmClose(fromPop) { const pg = document.getElementById('tm-pg'); if (!pg) return; pg.remove(); if (!fromPop && window.history.state?.tm) { try { window.history.back(); } catch { /* */ } } }
+window.addEventListener('popstate', () => { if (document.getElementById('tm-pg') && !document.querySelector('.sheet-bg,.rv-bg,.phview') && !window.history.state?.tm) tmClose(true); });
+/* closing a card opened from Needs Attention goes one step back in the history – that must not close Needs Attention too */
+{ const _c = napClose; napClose = function (fromPop) { if (fromPop && window.history.state?.nap) return; return _c.apply(this, arguments); }; }
+/* Call: Phone Call (own SIM) or WhatsApp; ctx = { att: Needs Attention key } | { task (Management) } | { mtask (own task) } → a short note after the call */
+function v95Call(n, ph, ctx, how) {
+  const go2 = (k) => { document.querySelector('.sheet-bg')?.remove(); V95P = { n, ph, ctx, at: Date.now() }; const d = String(ph).replace(/\D/g, ''); if (k === 'wa') window.open('https://wa.me/' + d, '_blank'); else location.href = 'tel:+' + d; };
+  if (how) return go2(how); window.__v95go = go2;
+  sheet(`<div style="display:flex;gap:12px;align-items:center;margin-bottom:14px"><span class="tm-av">${esc(String(n).split(/\s+/).map((x) => x[0]).join('').slice(0, 2).toUpperCase())}</span><div><b style="font-size:18px;display:block">${esc(nice(n))}</b><small class="muted">${esc(v95Ph(ph))}</small></div></div>
+    <button class="cl-o" onclick="__v95go('tel')"><span class="ic" style="background:#eff4ff;color:#1d4ed8">${V95I.call}</span><span>Phone Call<small>${esc(v95Ph(ph))} · from your own SIM</small></span></button>
+    <button class="cl-o" onclick="__v95go('wa')"><span class="ic" style="background:#ecfdf3;color:#067647">${V95I.chat}</span><span>WhatsApp<small>Opens the chat – tap the call button there</small></span></button>
+    ${ctx ? '<div class="muted" style="font-size:12.5px;margin-top:6px">After the call PrintFlow asks for a short note (you can skip it).</div>' : ''}`); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' || !V95P) return; const p = V95P; if (Date.now() - p.at < 2500) return; V95P = null; if (!p.ctx || Date.now() - p.at > 45 * 60000) return; setTimeout(() => v95Note(p), 400); });
+function v95Note(p) { let res = ''; const RES = ['Will Finish Today', 'Needs Material', 'Needs Help', 'Not Answered', 'Call Back Later'];
+  const b = sheet(`<h3>Call with ${esc(nice(p.n))}</h3><div class="muted" style="font-size:13px;margin:-4px 0 10px">${esc(tm(new Date(p.at).toISOString()))} · how did it go?</div>
+    <div class="cl-ch">${RES.map((x) => `<button type="button" data-r="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+    <label class="fl">Note<textarea id="v95-n" rows="2" maxlength="300" placeholder="Optional"></textarea></label>
+    <div style="display:flex;gap:10px;margin-top:12px"><button class="btn ghost" style="flex:1" onclick="document.querySelector('.sheet-bg')?.remove()">Skip</button><button class="btn" style="flex:1" id="v95-sv">Save Note</button></div>
+    <div class="muted" style="font-size:12px;margin-top:8px">Saved for Management and the department Head.</div>`);
+  const bx = document.querySelector('.sheet-bg'); if (!bx) return;
+  bx.querySelectorAll('.cl-ch button').forEach((x) => { x.onclick = () => { res = res === x.dataset.r ? '' : x.dataset.r; bx.querySelectorAll('.cl-ch button').forEach((y) => y.classList.toggle('on', y.dataset.r === res)); }; });
+  bx.querySelector('#v95-sv').onclick = async (ev) => { const note = bx.querySelector('#v95-n').value.trim(); if (!res && !note) return toast('Choose how the call went or write a note'); ev.target.disabled = true; ev.target.textContent = 'Saving…';
+    try { const c = p.ctx;
+      if (c.mtask) await call('me_task', { id: c.mtask, act: 'comment', note: `Called ${p.n}: ${[res, note].filter(Boolean).join(' – ')}`, label: 'Call note', cid: v95Cid() });
+      else await call('work_act', { id: 'att:' + (c.att || 't:' + c.task), act: 'comment', note: ['CALL', res, p.n, note].join('|'), label: 'Call note: ' + p.n, cid: v95Cid() });
+      if (c.att) V95CALL[c.att] = { by: nice(FEED?.me?.name || FEED?.name || S?.name || 'You'), at: new Date().toISOString(), res, note };
+      bx.remove(); toast('Call note saved'); try { napDraw(); napHome(); } catch { /* */ } }
+    catch (e) { ev.target.disabled = false; ev.target.textContent = 'Save Note'; toast(e.message || 'Could not save'); } }; }
+/* entry points: Me tab (everyone), Management Home; Call on event People, tasks */
+{ const _m = vMe; vMe = function () { const h = _m(); return (v95Team().length || v95Office() ? v95Entry() : '') + h; }; }
+{ const _p = v80People; v80People = function (e) { const h = _p(e); if (!h) return h; try { const t = document.createElement('template'); t.innerHTML = h;
+  t.content.querySelectorAll('.v80-p').forEach((row) => { const n = row.querySelector('b')?.textContent || '', p = v95Find(n); if (!p || row.querySelector('.v95-cb')) return; const nm = esc(p.n).replace(/'/g, "\\'"); row.insertAdjacentHTML('beforeend', `<button class="v95-cb" aria-label="Call" onclick="event.stopPropagation();v95Call('${nm}','${esc(p.ph)}')">${V95I.call}</button><button class="v95-cb v95-cw" aria-label="WhatsApp" onclick="event.stopPropagation();v95Call('${nm}','${esc(p.ph)}',null,'wa')">${V95I.chat}</button>`); });
+  return t.innerHTML; } catch { return h; } }; }
+function v95TaskCall(who, deptLabel, ctx) { const out = [], seen = new Set(); const add = (p) => { if (p && !seen.has(p.ph)) { seen.add(p.ph); out.push(p); } };
+  add(v95Find(who)); if (!out.length && deptLabel) v95Team().filter((p) => p.h && String(p.dl).split(', ').includes(deptLabel)).slice(0, 2).forEach(add);
+  return out.length ? `<div class="v95-tcall">${out.map((p) => `<button onclick="v95Call('${esc(p.n).replace(/'/g, "\\'")}','${esc(p.ph)}',${esc(JSON.stringify(ctx)).replace(/"/g, '&quot;')})">${V95I.call}Call ${esc(nice(p.n))}</button>`).join('')}</div>` : ''; }
+{ const _w = wkTask; wkTask = function (id) { const r = _w(id); try { const t = (WK()?.tasks || []).find((x) => x.id === id), bx = document.querySelector('.sheet-bg'); if (t && bx && !bx.querySelector('.v95-tcall')) { const h = v95TaskCall(t.assigneeName, dLabel(t.dept), { task: id }); const at = bx.querySelector('.wkt-s'); if (h && at) at.insertAdjacentHTML('afterend', h); } } catch { /* */ } return r; }; }
+{ const _s = mtSheet; mtSheet = function (id) { const r = _s(id); try { const t = (ME()?.tasks || []).find((x) => x.id === id), bx = document.querySelector('.sheet-bg'); if (t && bx && !bx.querySelector('.v95-tcall')) { const h = v95TaskCall(t.by, clDL(t.d), { mtask: id }); const at = bx.querySelector('.wkt-s'); if (h && at) at.insertAdjacentHTML('afterend', h); } } catch { /* */ } return r; }; }
 </script>
 </body>
 </html>
