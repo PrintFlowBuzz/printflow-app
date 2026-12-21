@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.87">
+<meta name="pf-ver" content="2.88">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -892,7 +892,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.87</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.88</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -5600,6 +5600,78 @@ function ivBack(outId) {
         IVBK[o.id] = r?.id || 1; bg.remove(); toast('Sent – PrintFlow updates the stock within a minute'); ivPaint(true); } catch (er) { t.disabled = false; toast(er.message || 'Could not send'); } } });
   draw();
 }
+
+/* v2.88 (PrintFlow v10.94): Needs Attention for Management – one card on Home (Urgent · Today · This Week · Solved + the top 3) and a
+   full screen (By Urgency / By Event / By Dept) with Remind, Mark Back (the Items Back card), Open, Approve on every row.
+   The list comes with the work feed (no connector change); Remind goes as a work request the Master applies. */
+const NAP = { view: 'urg', lim: {}, open: false };
+const NAP_I = { clock: '<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/>', ok: '<path d="m5 12 4 4 10-10"/>', pin: '<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>', box: '<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/>', down: '<path d="M12 5v14M5 12l7 7 7-7"/>', file: '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/>', plug: '<path d="M9 2v6M15 2v6M7 8h10v4a5 5 0 0 1-10 0z"/><path d="M12 17v5"/>', warn: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>' };
+const NAP_L = { urgent: ['Urgent – Act Now', '#b42318', '#fef3f2'], today: ['Today', '#b54708', '#fffaeb'], week: ['This Week', '#175cd3', '#eff8ff'] };
+const NAPD = () => { try { return MG() ? (WK()?.att || null) : null; } catch { return null; } };
+const napIc = (k, c, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${NAP_I[k] || ''}</svg>`;
+const NAPDONE = {};
+function napLive(d) { return d.rows.filter((r) => !NAPDONE[r.key]?.gone); }
+function napRow(r, small) { const [, c, bg] = NAP_L[r.lvl] || NAP_L.week, dn = NAPDONE[r.key];
+  let img = `<span style="background:${bg}">${napIc(r.icon, c, 20)}</span>`;
+  if (r.rec && r.thumb) img = THUMB[r.rec] ? `<img src="${THUMB[r.rec]}" alt="">` : `<span class="nap-tw" data-rec="${esc(r.rec)}" style="background:${bg}">${napIc(r.icon, c, 20)}</span>`;
+  else if (r.item && r.pic && IVD) { const it = IVD.items.find((x) => x.id === r.item); const k = it ? it.id + '@' + (it.picAt || '') : ''; if (it && IVP[k]) img = `<img src="${IVP[k]}" alt="">`; }
+  const ini = String(r.who || '').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
+  return `<div class="nap-r ${dn ? 'ok' : ''}"><div class="nap-th">${img}</div><div class="nap-m"><div class="nap-k" style="color:${c}">${napIc(r.icon, c, 12)}${esc(r.kind)}</div><b>${esc(r.title)}</b><small>${esc(r.meta)}</small>
+   <div class="nap-w"><span class="nap-av">${esc(ini)}</span><span class="nap-wn">${esc(r.who)}</span><span class="nap-age" style="color:${c};background:${bg}">${esc(r.age)}</span></div>
+   ${small ? '' : dn ? `<div class="nap-done">${napIc('ok', '#067647', 14)} ${esc(dn.t)}</div>` : `<div class="nap-a">${napActs(r).map(([l, f], j, A) => `<button class="${j === A.length - 1 ? 'p' : ''}" onclick="${f}">${esc(l)}</button>`).join('')}</div>`}</div></div>`; }
+function napActs(r) { const k = esc(r.key), A = [];
+  if (r.task) A.push(['Remind', `napRemind('${k}')`], ['Open', `wkTask('${esc(r.task)}')`]);
+  else if (r.appr) A.push(['Not Approve', `wkDecide('${esc(r.appr)}',false)`], ['Approve', `napApprove('${k}','${esc(r.appr)}')`]);
+  else if (r.out) A.push(['Remind', `napRemind('${k}')`], ['Mark Back', `napBack('${k}')`]);
+  else if (r.rec) A.push(['Remind Team', `napRemind('${k}')`], ...(r.ev ? [['Open Event', `napEv('${esc(r.ev)}')`]] : []));
+  else if (r.item) A.push(['Open', `ivOpen('${esc(r.item)}')`]);
+  else A.push(['On The PC', `toast('Open Needs Attention on the PC to fix this.')`]);
+  return A; }
+function napCard(d) { const live = napLive(d), cnt = (l) => live.filter((r) => r.lvl === l).length, top = live.filter((r) => r.lvl === 'urgent').slice(0, 3);
+  return `<div class="nap-card" onclick="napOpen()"><div class="nap-ch">${napIc('warn', '#b42318', 18)}<b>Needs Attention</b><span class="nap-all">${live.length} ›</span></div>
+  <div class="nap-3"><div class="r"><b>${cnt('urgent')}</b><span>Urgent</span></div><div class="a"><b>${cnt('today')}</b><span>Today</span></div><div class="b"><b>${cnt('week')}</b><span>This Week</span></div><div class="g"><b>${d.solvedToday || 0}</b><span>Solved</span></div></div>
+  ${top.map((r) => napRow(r, true)).join('') || '<div class="nap-none">Nothing urgent right now.</div>'}<div class="nap-see">See All ${live.length} ›</div></div>`; }
+function napPage(d) { const live = napLive(d), cnt = (l) => live.filter((r) => r.lvl === l).length, v = NAP.view;
+  const grp = (l) => { const rs = live.filter((r) => r.lvl === l); if (!rs.length) return ''; const [t, c] = NAP_L[l], lim = NAP.lim[l] || 8;
+    return `<div class="nap-gh"><i style="background:${c}"></i>${t}<small>${rs.length}</small></div>${rs.slice(0, lim).map((r) => napRow(r)).join('')}${rs.length > lim ? `<button class="nap-more" onclick="NAP.lim['${l}']=${lim + 20};napDraw()">+ ${rs.length - lim} more</button>` : ''}`; };
+  const ring = (p) => { const r = 17, C = 2 * Math.PI * r; return `<svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="${r}" fill="none" stroke="#eaecf0" stroke-width="5"/><circle cx="22" cy="22" r="${r}" fill="none" stroke="${p >= 1 ? '#12b76a' : p > 0.5 ? '#f79009' : '#f04438'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C * p} ${C}" transform="rotate(-90 22 22)"/><text x="22" y="26" text-anchor="middle" font-size="10.5" font-weight="800" fill="#101828">${Math.round(p * 100)}%</text></svg>`; };
+  const evv = () => (d.evs || []).map((e) => { const rs = live.filter((r) => r.ev === e.id); return `<div class="nap-ev"><div class="nap-eh" onclick="napEv('${esc(e.id)}')">${ring(e.n ? e.at / e.n : 0)}<div><b>${esc(e.name)}</b><small>${e.when === 'live' ? '<span style="color:#067647;font-weight:800">LIVE</span>' : 'Upcoming'} · ${e.at} of ${e.n} at the venue</small></div><em class="${rs.length ? 'r' : ''}">${rs.length || '✓'}</em></div>${rs.slice(0, 3).map((r) => napRow(r)).join('')}</div>`; }).join('') || '<div class="nap-none">No live or upcoming event with print files.</div>';
+  const dpv = () => { const g = {}; live.forEach((r) => { const k = (d.dl || {})[r.dept] || r.dept || 'Other'; (g[k] ||= []).push(r); }); return Object.entries(g).sort((a, b) => b[1].length - a[1].length).map(([k, rs]) => `<div class="nap-gh"><i style="background:#1d4ed8"></i>${esc(k)}<small>${rs.length}</small></div>${rs.slice(0, 6).map((r) => napRow(r)).join('')}`).join(''); };
+  return `<div class="nap-top"><button class="nap-bk" onclick="napClose()">‹ Back</button><b>Needs Attention</b><span></span></div><div class="nap-body">
+  <div class="nap-live"><i></i>LIVE · updated ${esc(ago(WK()?.at || new Date().toISOString()) || "just now")}</div>
+  <div class="nap-3 big"><div class="r"><b>${cnt('urgent')}</b><span>Urgent</span></div><div class="a"><b>${cnt('today')}</b><span>Today</span></div><div class="b"><b>${cnt('week')}</b><span>This Week</span></div><div class="g"><b>${d.solvedToday || 0}</b><span>Solved Today</span></div></div>
+  <div class="nap-seg">${[['urg', 'By Urgency'], ['ev', 'By Event'], ['dp', 'By Dept']].map(([k, l]) => `<button class="${v === k ? 'on' : ''}" onclick="NAP.view='${k}';napDraw()">${l}</button>`).join('')}</div>
+  ${!live.length ? '<div class="nap-none">Nothing is stuck right now.</div>' : v === 'ev' ? evv() : v === 'dp' ? dpv() : grp('urgent') + grp('today') + grp('week')}</div>`; }
+function napThumbs(root) { const ids = [...root.querySelectorAll('.nap-tw[data-rec]')].map((x) => x.dataset.rec); if (!ids.length) return; ids.forEach((id) => getThumb(id).then((src) => { if (!src) return; root.querySelectorAll(`.nap-tw[data-rec="${CSS.escape(id)}"]`).forEach((x) => { x.outerHTML = `<img src="${src}" alt="">`; }); }).catch(() => {})); }
+function napDraw() { const pg = document.getElementById('nap-pg'), d = NAPD(); if (!pg || !d) return; const y = pg.scrollTop; pg.innerHTML = napPage(d); pg.scrollTop = y; napThumbs(pg); }
+function napOpen() { if (!NAPD()) return; let pg = document.getElementById('nap-pg'); if (!pg) { pg = document.createElement('div'); pg.id = 'nap-pg'; pg.className = 'nap-pg'; document.body.appendChild(pg); try { window.history.pushState({ nap: 1 }, ''); } catch { /* */ } } NAP.open = true; napDraw(); if (!IVD) invLoadSaved().then(() => napDraw()).catch(() => {}); }
+function napClose(fromPop) { const pg = document.getElementById('nap-pg'); if (!pg) return; pg.remove(); NAP.open = false; if (!fromPop && window.history.state?.nap) { try { window.history.back(); } catch { /* */ } } }
+window.addEventListener('popstate', () => { if (document.getElementById('nap-pg') && !document.querySelector('.sheet-bg,.rv-bg,.phview')) napClose(true); });
+async function napRemind(key) { const d = NAPD(), r = d?.rows.find((x) => x.key === key); if (!r) return;
+  try { await call('work_act', { id: 'att:' + key, act: 'comment', note: 'Reminder from Needs Attention', label: 'Reminder: ' + r.title, cid: Math.random().toString(36).slice(2) }); NAPDONE[key] = { t: 'Reminder sent – PrintFlow tells them within a minute' }; toast('Reminder sent'); napDraw(); setTimeout(() => { delete NAPDONE[key]; napDraw(); }, 6000); } catch (e) { toast(e.message || 'Could not send'); } }
+async function napApprove(key, id) { try { await wkDecide(id, true); NAPDONE[key] = { t: 'Approved' }; napDraw(); } catch { /* */ } }
+async function napBack(key) { const d = NAPD(), r = d?.rows.find((x) => x.key === key); if (!r) return;
+  if (!IVD) await invLoadSaved().catch(() => {}); if (!IVD || !(IVD.outs || []).some((o) => o.id === r.out)) { try { await invSync(true); } catch { /* */ } }
+  if (!IVD || !(IVD.outs || []).some((o) => o.id === r.out)) return toast('These items are already back.');
+  ivBack(r.out); const t0 = Date.now(), w = setInterval(() => { if (IVBK[r.out]) { clearInterval(w); NAPDONE[key] = { t: 'Marked back – PrintFlow updates it within a minute' }; napDraw(); } else if (Date.now() - t0 > 120000 || !document.querySelector('.rv-bg') && !IVBK[r.out] && Date.now() - t0 > 1500) clearInterval(w); }, 400); }
+function napEv(id) { napClose(); try { tab = 'events'; render(); setTimeout(() => { try { evcOpen(id); } catch { /* */ } }, 200); } catch { /* */ } }
+{ const _r = render; render = function () { const out = _r.apply(this, arguments); try { napHome(); } catch { /* */ } return out; }; }
+function napHome() { if (tab !== 'home') return; const d = NAPD(); document.querySelector('.nap-card')?.remove(); if (!d) return;
+  const at = [...document.querySelectorAll('button')].find((x) => /wkAssign\(\)/.test(x.getAttribute('onclick') || '')); const row = at?.parentElement; if (!row) return;
+  row.insertAdjacentHTML('afterend', napCard(d)); napThumbs(row.parentElement); if (document.getElementById('nap-pg')) napDraw(); }
+(() => { const st = document.createElement('style'); st.textContent = `.nap-card{background:#fff;border:1px solid #e7eaf0;border-radius:20px;padding:14px;margin:14px 0;box-shadow:0 6px 18px -12px rgba(16,24,40,.25)}.nap-ch{display:flex;align-items:center;gap:8px}.nap-ch b{flex:1;font-size:18px;color:#101828}.nap-all{font-weight:800;color:#b42318;background:#fef3f2;border-radius:999px;padding:3px 10px;font-size:14px}
+.nap-3{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 4px}.nap-3>div{border-radius:12px;padding:8px 4px;text-align:center}.nap-3 b{display:block;font-size:20px;line-height:1.1}.nap-3 span{font-size:11px;font-weight:700}.nap-3 .r{background:#fef3f2;color:#b42318}.nap-3 .a{background:#fffaeb;color:#b54708}.nap-3 .b{background:#eff8ff;color:#175cd3}.nap-3 .g{background:#ecfdf3;color:#067647}.nap-3.big b{font-size:24px}
+.nap-r{display:flex;gap:11px;padding:11px 0;border-top:1px solid #f2f4f7}.nap-th{flex:0 0 58px;height:50px;border-radius:10px;background:#f2f4f7;overflow:hidden;display:grid;place-items:center}.nap-th img{width:100%;height:100%;object-fit:contain}.nap-th span{width:100%;height:100%;display:grid;place-items:center}
+.nap-m{flex:1;min-width:0}.nap-k{display:flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.03em}.nap-m b{display:block;font-size:15px;color:#101828;line-height:1.3;margin-top:1px;overflow-wrap:anywhere}.nap-m small{display:block;font-size:12.5px;color:#667085;line-height:1.35;margin-top:1px}
+.nap-w{display:flex;align-items:center;gap:6px;margin-top:6px}.nap-av{width:22px;height:22px;border-radius:50%;background:#eef4ff;color:#3538cd;font-size:9.5px;font-weight:800;display:grid;place-items:center;flex:none}.nap-wn{font-size:12.5px;font-weight:600;color:#344054;flex:1;min-width:0}.nap-age{font-size:11.5px;font-weight:800;border-radius:7px;padding:3px 7px;white-space:nowrap}
+.nap-a{display:flex;gap:6px;margin-top:8px}.nap-a button{flex:1;min-height:38px;border-radius:11px;border:1px solid #d0d5dd;background:#fff;font:inherit;font-size:13.5px;font-weight:700;color:#344054}.nap-a button.p{background:linear-gradient(90deg,#0ea5e9,#1d4ed8);border:0;color:#fff}.nap-done{display:flex;align-items:center;gap:6px;margin-top:8px;color:#067647;font-weight:800;font-size:13px}
+.nap-see{text-align:center;font-weight:800;color:#1d4ed8;padding:10px 0 2px;border-top:1px solid #f2f4f7;font-size:14.5px}.nap-none{text-align:center;color:#067647;font-weight:700;padding:14px 4px}
+.nap-pg{position:fixed;inset:0;z-index:100;background:#f4f6fa;overflow:auto;-webkit-overflow-scrolling:touch}.nap-top{position:sticky;top:0;background:#fff;border-bottom:1px solid #eaecf0;display:grid;grid-template-columns:90px 1fr 90px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;z-index:2}.nap-top b{text-align:center;font-size:17px;color:#101828}.nap-bk{border:0;background:#f2f4f7;border-radius:10px;height:36px;font:inherit;font-weight:700;color:#1d4ed8;font-size:15px}
+.nap-body{padding:12px 14px calc(30px + env(safe-area-inset-bottom))}.nap-live{display:flex;align-items:center;gap:7px;font-size:13px;color:#475467;font-weight:600}.nap-live i{width:9px;height:9px;border-radius:50%;background:#12b76a;box-shadow:0 0 0 4px #d1fadf}
+.nap-seg{display:flex;background:#eaecf0;border-radius:12px;padding:3px;margin:12px 0 4px}.nap-seg button{flex:1;border:0;background:none;height:36px;border-radius:10px;font:inherit;font-weight:700;font-size:13.5px;color:#475467}.nap-seg button.on{background:#fff;color:#101828;box-shadow:0 1px 3px rgba(16,24,40,.12)}
+.nap-gh{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#344054;margin:16px 2px 4px}.nap-gh i{width:9px;height:9px;border-radius:50%}.nap-gh small{background:#fff;border:1px solid #e4e7ec;border-radius:999px;padding:0 7px;font-size:11.5px}
+.nap-body>.nap-r{background:#fff;border:1px solid #e7eaf0;border-radius:16px;padding:12px;margin:8px 0}.nap-body>.nap-r.ok{background:#ecfdf3;border-color:#abefc6}.nap-more{display:block;width:100%;border:0;background:none;text-align:center;color:#1d4ed8;font:inherit;font-weight:800;font-size:14px;padding:8px}
+.nap-ev{background:#fff;border:1px solid #e7eaf0;border-radius:16px;padding:12px;margin:10px 0}.nap-eh{display:flex;align-items:center;gap:10px}.nap-eh>div{flex:1;min-width:0}.nap-eh b{display:block;font-size:15px;color:#101828}.nap-eh small{font-size:12.5px;color:#667085}.nap-eh em{font-style:normal;font-weight:800;color:#067647;background:#ecfdf3;border-radius:999px;padding:2px 9px}.nap-eh em.r{color:#b42318;background:#fef3f2}`; document.head.appendChild(st); })();
 </script>
 </body>
 </html>
