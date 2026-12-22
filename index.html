@@ -2791,7 +2791,7 @@ async function venOkApp(key, ok) {
 .ivdg-h small{margin-left:auto;color:#64748b;font-weight:600;font-size:12px}.ivdg-h svg{width:16px;height:16px;color:#94a3b8;transition:transform .15s}.ivdg.shut .ivdg-h svg{transform:rotate(-90deg)}
 .ivdg-b{padding:10px 0 0 6px}.ivdg.shut .ivdg-b{display:none}
 `; document.head.appendChild(st); })();
-const DEPT_L = { administration: 'Administration', sales: 'Sales', custservice: 'Customer Service', events: 'Operations', creative: 'Creative', printing: 'Printing', fabrication: 'Fabrication', fabiron: 'Iron Fabrication', fabwood: 'Wooden Fabrication', inventory: 'Inventory', production: 'Production', av: 'AV (Audio Visuals)', logistics: 'Logistics', finance: 'Finance' };
+const DEPT_L = { collection: 'Payment Collection', administration: 'Administration', sales: 'Sales', custservice: 'Customer Service', events: 'Operations', creative: 'Creative', printing: 'Printing', fabrication: 'Fabrication', fabiron: 'Iron Fabrication', fabwood: 'Wooden Fabrication', inventory: 'Inventory', production: 'Production', av: 'AV (Audio Visuals)', logistics: 'Logistics', finance: 'Finance' };
 { const _od = openDept; openDept = function (k, again) {
     const keep = again && DPF.k === k ? DPF.pq : false; _od(k, again); DPF.pq = keep;
     if (k !== 'printing' || !pqOk()) return;
