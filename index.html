@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.95">
+<meta name="pf-ver" content="2.96">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -892,7 +892,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.95</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.96</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -4279,7 +4279,7 @@ function mtSheet(id) {
 .mw-vn{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.mw-vn input{width:20px;height:20px;flex:none}
 .mw-stk{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-bottom:12px}`; document.head.appendChild(st); })();
 I.mywork = I.mywork || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>';
-const mwBoss = () => ['ceo', 'director'].includes(FEED?.role);
+const mwBoss = () => ['ceo', 'director', 'admin'].includes(FEED?.role);
 const mwRule = (d) => mwBoss() ? 'none' : ((ME()?.dn || {})[d] || 'none');
 const mwToday = () => new Date().toLocaleDateString('en-CA');
 /* My Work: first tab for every department person */
@@ -4914,12 +4914,13 @@ async function mwVidUp(f, title, ers) {
 }
 mwDone = function ({ title, rule, ers, eq }) {
   return new Promise((resolve) => {
-    let files = [], vid = null; const items = (eq || []).map((x) => ({ ...x, s: 'back' })), needPh = rule === 'photo' || rule === 'photovideo', needV = rule === 'photovideo';
+    if (mwBoss()) return resolve({ photos: [], vids: [] }); /* v2.96: Management / Admin mark Done without photo or video */
+    let files = [], vid = null; const items = (eq || []).map((x) => ({ ...x, s: 'back' })), needPh = rule === 'photo' || rule === 'photovideo', needV = rule === 'photovideo', either = rule === 'photoorvideo', showV = needV || either;
     const b = sheet(`<h3>Mark Done</h3><div class="muted" style="margin:-4px 0 10px;font-size:13px">${esc(title || '')}</div>
       ${rule === 'handover' ? '<label class="mw-ho"><input type="checkbox" id="mw-ho"> Handed Over – the prints are given to the next team</label>' : ''}
-      <div class="v80-h">Photo From The Event ${needPh ? '<span class="v80-nd">Needed</span>' : '<small>optional</small>'}</div>
+      ${either ? '<div class="mw-tip" style="margin:0 0 6px;font-weight:600;color:#175cd3">Add a photo or a video – one of them is enough. Take it now or upload it later from the gallery.</div>' : ''}<div class="v80-h">Photo From The Event ${needPh ? '<span class="v80-nd">Needed</span>' : either ? '<small>photo or video</small>' : '<small>optional</small>'}</div>
       <div class="mw-cam two"><label class="tp">${I.camera || I.cam || ''}<span>Take Photo</span><input type="file" id="mw-f" accept="image/*" capture="environment"></label><label class="up">${I.img || I.camera || ''}<span>Upload Photo</span><input type="file" id="mw-g" accept="image/*" multiple></label></div><div class="mw-tip">Camera or gallery · up to 5 photos</div><div class="mw-ph" id="mw-ph"></div>
-      ${needV ? `<div class="v80-h">Video <span class="v80-nd">Needed</span></div><div class="mw-cam"><label>${I.camera || ''}<span>Record / Choose Video</span><input type="file" id="mw-v" accept="video/*" capture="environment"></label></div><div class="v80-vn" id="mw-vn"></div>` : ''}
+      ${showV ? `<div class="v80-h">Video ${needV ? '<span class="v80-nd">Needed</span>' : '<small>photo or video</small>'}</div><div class="mw-cam two"><label class="tp">${I.camera || I.cam || ''}<span>Record Video</span><input type="file" id="mw-v" accept="video/*" capture="environment"></label><label class="up">${I.img || I.cam || ''}<span>Upload Video</span><input type="file" id="mw-v2" accept="video/*"></label></div><div class="v80-vn" id="mw-vn"></div>` : ''}
       ${items.length ? `<div class="v80-h">Equipment Back In Store?</div>${items.map((x, i) => `<div class="v80-er"><span>${esc(x.name)} <i>× ${x.n}</i></span><select data-i="${i}"><option value="back">Back</option><option value="venue">At Venue</option><option value="damaged">Damaged</option></select></div>`).join('')}` : ''}
       <div class="mw-msg" id="mw-msg"></div>
       <div class="wk-btns"><button class="btn ghost" id="mw-x">Cancel</button><button class="btn" id="mw-ok">${needV ? 'Done With Photo And Video' : 'Mark Done'}</button></div>`);
@@ -4929,12 +4930,14 @@ mwDone = function ({ title, rule, ers, eq }) {
     fi.onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) addF([f], 0); };
     b.querySelector('#mw-g').onchange = (e) => { const l = [...(e.target.files || [])].filter((x) => /^image\//.test(x.type || 'image/')); e.target.value = ''; if (l.length) addF(l, 1); }; /* v2.92: photo from the gallery too (every department) */
     const vi = b.querySelector('#mw-v'); if (vi) vi.onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (f.size > 30 * 1024 * 1024) { msg.textContent = 'Video is too big – keep it under 30 MB (about 30–60 seconds).'; return; } vid = f; b.querySelector('#mw-vn').textContent = `${f.name} · ${(f.size / 1048576).toFixed(1)} MB`; msg.textContent = ''; };
+    { const v2 = b.querySelector('#mw-v2'); if (v2 && vi) v2.onchange = vi.onchange; }
     b.querySelectorAll('.v80-er select').forEach((s) => { s.onchange = () => { items[Number(s.dataset.i)].s = s.value; }; });
     b.querySelector('#mw-x').onclick = () => close(null);
     b.querySelector('#mw-ok').onclick = async (e) => {
       const ho = !!b.querySelector('#mw-ho')?.checked;
       if (needPh && !files.length) { msg.textContent = 'Take or upload at least one photo of the finished work.'; return; }
       if (needV && !vid) { msg.textContent = 'Record a short video of the finished work.'; return; }
+      if (either && !files.length && !vid) { msg.textContent = 'Add a photo or a video of the finished work.'; return; }
       if (rule === 'handover' && !ho) { msg.textContent = 'Tick Handed Over first.'; return; }
       e.target.disabled = true; const photos = [], vids = [], ev = mwEv(ers);
       try { for (let i = 0; i < files.length; i++) { msg.style.color = '#475467'; msg.textContent = `Sending photo ${i + 1} of ${files.length}…`; const r = await call('wk_media', { kind: 'photo', data: await mwImg(files[i]), name: ((title || 'Work').slice(0, 58) + (files[i]._gal ? ' (Uploaded)' : '')), client: ev.client, start: ev.start }); photos.push({ id: r.id, name: r.name }); }
@@ -4946,12 +4949,12 @@ mwDone = function ({ title, rule, ers, eq }) {
 };
 { const _d = mtDo; mtDo = async function (id, act) {
   const t = ME()?.tasks.find((x) => x.id === id); const rule = act === 'done' && t ? mwRule(t.d) : 'none';
-  if (rule !== 'photovideo') return _d(id, act);
+  if (rule !== 'photovideo' && rule !== 'photoorvideo') return _d(id, act);
   const r = await mwDone({ title: t.t, rule, ers: t.ers }); if (!r) return;
   meDo('me_task', { id, act: 'done', photos: r.photos, vids: r.vids, ho: r.ho }, `Done: ${t.t}`, () => { t.s = 'done'; });
 }; }
 { const _l = erLine; erLine = async function (id, line, dept, done, p) {
-  const rule = done ? mwRule(dept) : 'none'; if (rule !== 'photovideo') return _l(id, line, dept, done, p);
+  const rule = done ? mwRule(dept) : 'none'; if (rule !== 'photovideo' && rule !== 'photoorvideo') return _l(id, line, dept, done, p);
   const s = (ERD?.sheets || []).find((x) => x.id === id && x.dept === dept), eq = (s?.eq || {})[line] || [];
   const r = await mwDone({ title: p, rule, ers: id, eq }); if (!r) return;
   await erDo('lineDone', { id, line, dept, done, photos: r.photos, vids: r.vids, ho: r.ho, ...(r.eq ? { eq: r.eq } : {}) }, `Done: ${p}`);
