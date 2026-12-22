@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.93">
+<meta name="pf-ver" content="2.94">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -892,7 +892,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.93</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.94</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -5227,7 +5227,7 @@ function mh3Events() {
 function mh3Card(e) {
   const live = e.when === 'live', dp = e.depts || [], tot = dp.reduce((a, d) => a + (d.total || 0), 0), dn = dp.reduce((a, d) => a + (d.done || 0), 0), has = tot > 0, pct = has ? Math.round((dn / tot) * 100) : 0;
   const late = dp.filter((d) => d.late), lateN = dp.reduce((a, d) => a + (d.late || 0), 0), files = (e.files || []).length;
-  const tags = !has ? `<span class="y">${files ? `${files} print file${files === 1 ? '' : 's'} · no list yet` : 'No project list yet'}</span>` : late.length ? late.slice(0, 2).map((d) => `<span class="r">${esc(mh3Short(d.label || d.k))} late</span>`).join('') + (late.length > 2 ? `<span>+${late.length - 2} more late</span>` : '') : dn >= tot ? '<span class="g">All departments done</span>' : `<span>${dp.filter((d) => d.done < d.total).length} departments working</span>`;
+  const tags = !has ? `<span class="y">${files ? `${files} print file${files === 1 ? '' : 's'} · no list yet` : 'No project list yet'}</span>` : late.length ? late.slice(0, 2).map((d) => `<span class="r">${esc(mh3Short(d.label || d.k))} late</span>`).join('') + (late.length > 2 ? `<span>+${late.length - 2} more late</span>` : '') : dn >= tot ? '<span class="g">All departments done</span>' : `<span>${((n) => `${n} department${n === 1 ? '' : 's'} working`)(dp.filter((d) => d.done < d.total).length)}</span>`;
   const when = live ? '<span class="mh3-bd live"><i></i>LIVE</span>' : `<span class="mh3-bd">${esc(dmy(e.from))}</span>`;
   return `<div class="mh3-c ${live ? 'live' : ''}" onclick="evcOpen('${esc(e.id)}')"><div class="mh3-h"><b>${esc(e.name)}</b>${when}</div><div class="mh3-m">${esc([e.no, e.client].filter(Boolean).join(' · '))}</div>
     <div class="mh3-p">${mh3Ring(pct, 46, mh3Col(pct, has), has ? pct + '%' : '–')}<div class="t"><b>${has ? `${dn} of ${tot} lines done` : 'Waiting for the list'}</b><small>${has ? `${dp.length} departments${lateN ? ` · <em>${lateN} late</em>` : ''}` : esc(e.client || '')}</small></div></div>
@@ -6011,8 +6011,8 @@ function appSoftBusy() { return Date.now() - APPQ.touch < 60000 || (typeof pfBus
 function appChip() {
   const t = document.getElementById('ts'); if (!t) return;
   if (!APPQ.n) { if (t.querySelector('.aq-chip')) t.textContent = 'Updated just now'; return; }
-  if (!t.querySelector('.aq-chip')) t.innerHTML = '<span class="aq-chip"><i></i><b></b><button type="button" onclick="appShow()">Show</button></span>';
-  t.querySelector('.aq-chip b').textContent = `${APPQ.n} update${APPQ.n === 1 ? '' : 's'}`;
+  if (!t.querySelector('.aq-chip')) t.innerHTML = '<button type="button" class="aq-chip" onclick="appShow()"><i></i><b></b><span>Show</span></button>';
+  t.querySelector('.aq-chip b').textContent = `${APPQ.n} new`;
 }
 function appShow() { APPQ.n = 0; appKeep(() => reRender()); appChip(); }
 /** draw again and keep the scroll of the page and of an open sub page */
@@ -6028,9 +6028,9 @@ setInterval(() => { try { appChip(); } catch { /* */ } if (APPQ.n && document.vi
 /* print queue status and ready-made PDFs: not after every change */
 if (typeof pqSync === 'function') { const _p = pqSync; pqSync = function (force) { if (!force && Date.now() - APPQ.pq < 30000) return Promise.resolve(); APPQ.pq = Date.now(); return _p.apply(this, arguments); }; }
 if (typeof prefetchPdfs === 'function') { const _f = prefetchPdfs; prefetchPdfs = function () { if (Date.now() - APPQ.pdf < 300000) return Promise.resolve(); APPQ.pdf = Date.now(); return _f.apply(this, arguments); }; }
-(() => { const st = document.createElement('style'); st.textContent = `.aq-chip{display:inline-flex;align-items:center;gap:6px;background:#eff8ff;border:1px solid #b2ddff;color:#175cd3;border-radius:999px;padding:2px 3px 2px 9px;font-size:12px;font-weight:700;white-space:nowrap;vertical-align:middle}
+(() => { const st = document.createElement('style'); st.textContent = `.aq-chip{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:5px;max-width:100%;background:#eff8ff;border:1px solid #b2ddff;color:#175cd3;border-radius:999px;padding:1px 2px 1px 7px;font-size:11.5px;line-height:16px;font-weight:700;white-space:nowrap;vertical-align:middle;cursor:pointer}
 .aq-chip i{width:7px;height:7px;border-radius:50%;background:#2e90fa;display:inline-block}.aq-chip b{font-weight:700}
-.aq-chip button{all:unset;background:#1d4ed8;color:#fff;border-radius:999px;padding:3px 10px;font-weight:700;font-size:12px;cursor:pointer}`; document.head.appendChild(st); })();
+.aq-chip span{background:#1d4ed8;color:#fff;border-radius:999px;padding:1px 8px;font-weight:700;font-size:11px}.top .tt small{display:block;max-width:100%;overflow:visible}`; document.head.appendChild(st); })();
 
 /* v2.93 notification sound (owner 22 Dec): a soft sound when new updates reach the app while it is open (phone notifications keep the phone's own sound).
    Me › Notification Sound turns it on / off. The first tap in the app unlocks sound (phone rule). */
