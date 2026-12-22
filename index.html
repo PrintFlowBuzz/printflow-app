@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.94">
+<meta name="pf-ver" content="2.95">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -892,7 +892,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.94</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.95</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -5782,12 +5782,12 @@ vReports = function () {
       <small class="v95">${esc([d0 && d0 !== e.startDay ? dmy(d0) + ' – ' + dmy(String(when || '').slice(0, 10) || e.startDay) : '', files ? files + ' file' + (files === 1 ? '' : 's') : '', when ? 'updated ' + tm(when) : ''].filter(Boolean).join(' · ') || 'Final Report')}</small>${names.length > 1 ? `<small class="v95">joined from ${names.length} names: ${esc(names.join(' / '))}</small>` : e.by ? `<small class="v95">Done by ${esc(nice(e.by))}</small>` : ''}</div>${n > 1 ? `<span class="fr2-v">Version ${n}</span>` : `<span class="chev">›</span>`}</div>
       ${n > 1 ? `<div class="fr2-x"><button onclick="FRG.open['${esc(g.k)}']=!FRG.open['${esc(g.k)}'];render()">Earlier Copies (${n - 1}) ${op ? '▴' : '▾'}</button><button style="background:linear-gradient(90deg,#0ea5e9,#1d4ed8);color:#fff;border:0" onclick="openFinal('${esc(e.key)}','${esc(e.startDay)}')">Open Report</button></div>
         ${op ? `<div class="fr2-old"><div class="t">Earlier copies – kept, not shown as new reports</div>${g.ms.slice(0, -1).reverse().map((m, i) => `<div class="o"><span>Version ${n - 1 - i} · ${esc(nice(m.client))}${m.files ? ' · ' + m.files + ' files' : ''} · ${esc(tm(m.doneAt || m.finalAt))}</span><button onclick="openFinal('${esc(m.key)}','${esc(m.startDay)}')">Open</button></div>`).join('')}</div>` : ''}` : ''}</div>`; };
-  const chk = MG() ? ((WK()?.fin?.checks) || []).filter((c) => !FRG.done[c.a + '|' + c.b]) : [];
+  const chk = MG() ? ((WK()?.fin?.checks) || []).filter((c) => { const k = c.a + '|' + c.b, t = (LS.get('frgDone', {}) || {})[k]; return !FRG.done[k] && !(t && Date.now() - t < 864e5); }) : []; /* v2.95: an answer stays hidden while the Master saves it */
   return (chk.length ? `<div class="frd">Needs A Check<span>${chk.length}</span></div>` + chk.map((c) => `<div class="fr2-j"><b>${fgNk(c.an) === fgNk(c.bn) ? "Same event?" : "Same event with two names?"}</b>"${esc(c.an)}"${fgNk(c.an) === fgNk(c.bn) ? " was closed and had more files after it" : " and \"" + esc(c.bn) + "\" have the same dates"}, so they are joined into one Final Report. Not the same event?<div class="bb"><button onclick="v95FinDo('${esc(c.a)}','${esc(c.b)}','sep')">Keep Separate</button><button class="p" onclick="v95FinDo('${esc(c.a)}','${esc(c.b)}','join')">Yes, One Event</button></div></div>`).join('') : '')
     + (G.length ? byDay.map(([day, rows]) => `<div class="frd">${esc(day)}<span>${rows.length}</span></div>` + rows.map((x) => card(x._g)).join('')).join('') : emptyBox('No Final Reports yet.'))
     + (wait ? `<div class="small-note" style="text-align:left">${wait} finished event${wait === 1 ? ' is' : 's are'} waiting for ${wait === 1 ? 'its' : 'their'} Final Report – the Master PC makes it within a minute.</div>` : '');
 };
-async function v95FinDo(a, b, how) { try { await call('work_act', { id: `fin:${a}|${b}`, act: 'comment', note: how, label: 'Final Reports: ' + (how === 'join' ? 'one event' : 'keep separate'), cid: v95Cid() }); FRG.done[a + '|' + b] = how; toast(how === 'join' ? 'Saved – the Final Report is made again with all files' : 'Saved – kept as two events'); render(); } catch (e) { toast(e.message || 'Could not save'); } }
+async function v95FinDo(a, b, how) { try { await call('work_act', { id: `fin:${a}~${b}`, act: 'comment', note: how, label: 'Final Reports: ' + (how === 'join' ? 'one event' : 'keep separate'), cid: v95Cid() }); FRG.done[a + '|' + b] = how; try { LS.set('frgDone', { ...LS.get('frgDone', {}), [a + '|' + b]: Date.now() }); } catch { /* */ } toast(how === 'join' ? 'Saved – the Final Report is made again with all files' : 'Saved – kept as two events'); render(); } catch (e) { toast(e.message || 'Could not save'); } }
 
 /* ---------------------------------------------------------------- 4. Team Calls */
 const V95CALL = {}; let V95P = null; const TMS = { q: '', f: 'all' };
