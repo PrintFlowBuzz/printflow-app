@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.92">
+<meta name="pf-ver" content="2.93">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -605,7 +605,7 @@ async function refresh(manual = false) {
     lastFeedSig = sig;
     const first = !LS.get('hist', null);
     const fresh = mergeHistory(feed);
-    FEED = feed; overlayQueue(); LS.set('feed', feed); LS.set('feedAt', Date.now());
+    FEED = feed; overlayQueue(); if (typeof appIdle === 'function') appIdle(() => LS.set('feed', FEED)); else LS.set('feed', feed); LS.set('feedAt', Date.now()); /* v2.93: saved when the phone is idle */
     if (!first && fresh.length && document.visibilityState === 'visible') {
       const n = fresh.length, f = fresh[0];
       pop(n === 1 ? `${upTitle[f.type] || 'Update'} – ${f.client || f.vendor}` : `${n} new updates`, fresh.slice(0, 3).map((a) => a.type === 'event' ? `Event: ${a.event?.client || ''} ${evDate(a.event?.date)}` : `${a.item.no ? 'File ' + a.item.no + ' – ' : ''}${a.item.product}`).join('\n'));
@@ -892,7 +892,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.92</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.93</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -4043,7 +4043,7 @@ function liveSoon() { setTimeout(() => refresh().catch(() => {}), 600); setTimeo
 async function liveTick() {
   if (LIVE.busy || PV || !S || !FEED || document.visibilityState !== 'visible') return;
   const quiet = Date.now() - Math.max(LIVE.chg || 0, lastTouch || 0, LIVE.act || 0) > 120000; /* v2.57: every 2.5 s while things happen, every 4 s when quiet */
-  if (Date.now() - (LIVE.at || 0) < (quiet ? 3900 : 2400)) return; /* within 5 s even when nobody is touching the phone */
+  if (Date.now() - (LIVE.at || 0) < (quiet ? 14900 : 4900)) return; /* v2.93: 5 s while working, 15 s when quiet */ /* within 5 s even when nobody is touching the phone */
   LIVE.busy = true; LIVE.at = Date.now();
   try {
     const r = await call('live'); const v = String(r.v || '0');
@@ -6000,6 +6000,54 @@ a4Det = function (id) {
   b.querySelector('#ad-ok').onclick = async () => { const v = (q) => b.querySelector(q).value.trim(); if (!v('#ad-cn')) { b.querySelector('#ad-m').textContent = 'Write the client name.'; return; } if (!v('#ad-en')) { b.querySelector('#ad-m').textContent = 'Write the event name.'; return; } b.remove();
     await erDo('editDetails', { id, client: { name: v('#ad-cn'), gstin: v('#ad-cg'), addr: v('#ad-ca') }, ev: { name: v('#ad-en'), venue: v('#ad-v'), setup: v('#ad-s'), from: v('#ad-f'), to: v('#ad-t') || v('#ad-f'), setupBy: v('#ad-sb'), creativeBy: v('#ad-cb') } }, `Details: ${e.name}`); };
 };
+
+/* ============================================================ v2.93 (PrintFlow v11.00, owner 22 Dec 2026): the app stays still while you use it
+   New data comes in quietly; the screen is drawn again only when you tap Show, change tab, pull / tap refresh,
+   or after 60 s without touching. Only the open screen is drawn and the scroll stays. Phone memory is written when idle. */
+const APPQ = { n: 0, touch: 0, pq: 0, pdf: 0 };
+['touchstart', 'touchmove', 'wheel', 'keydown', 'click', 'mousedown'].forEach((ev) => addEventListener(ev, () => { APPQ.touch = Date.now(); }, { passive: true, capture: true }));
+function appIdle(fn) { if (typeof requestIdleCallback === 'function') requestIdleCallback(() => { try { fn(); } catch { /* */ } }, { timeout: 4000 }); else setTimeout(() => { try { fn(); } catch { /* */ } }, 1200); }
+function appSoftBusy() { return Date.now() - APPQ.touch < 60000 || (typeof pfBusy === 'function' && pfBusy()); }
+function appChip() {
+  const t = document.getElementById('ts'); if (!t) return;
+  if (!APPQ.n) { if (t.querySelector('.aq-chip')) t.textContent = 'Updated just now'; return; }
+  if (!t.querySelector('.aq-chip')) t.innerHTML = '<span class="aq-chip"><i></i><b></b><button type="button" onclick="appShow()">Show</button></span>';
+  t.querySelector('.aq-chip b').textContent = `${APPQ.n} update${APPQ.n === 1 ? '' : 's'}`;
+}
+function appShow() { APPQ.n = 0; appKeep(() => reRender()); appChip(); }
+/** draw again and keep the scroll of the page and of an open sub page */
+function appKeep(fn) {
+  const y = window.scrollY, subs = ['#sub', '#sub2', '#sub3'].map((q) => { const e = document.querySelector(q); return e ? [q, e.scrollTop, (e.querySelector('.body, main, .sc') || {}).scrollTop] : null; }).filter(Boolean);
+  fn();
+  requestAnimationFrame(() => { try { window.scrollTo(0, y); for (const [q, st, st2] of subs) { const e = document.querySelector(q); if (e) { e.scrollTop = st; const b = e.querySelector('.body, main, .sc'); if (b && st2 != null) b.scrollTop = st2; } } } catch { /* */ } });
+}
+{ const _sr = safeReRender; safeReRender = function () { if (appSoftBusy() && document.querySelector('nav.tabs')) { APPQ.n++; appChip(); return; } APPQ.n = 0; appKeep(() => _sr()); }; }
+{ const _r = render; render = function (...a) { const r = _r.apply(this, a); try { appChip(); } catch { /* */ } return r; }; }
+{ const _g = go; go = function (...a) { if (APPQ.n) APPQ.n = 0; return _g.apply(this, a); }; }
+setInterval(() => { try { appChip(); } catch { /* */ } if (APPQ.n && document.visibilityState === 'visible' && !appSoftBusy()) { APPQ.n = 0; appKeep(() => reRender()); } }, 2000);
+/* print queue status and ready-made PDFs: not after every change */
+if (typeof pqSync === 'function') { const _p = pqSync; pqSync = function (force) { if (!force && Date.now() - APPQ.pq < 30000) return Promise.resolve(); APPQ.pq = Date.now(); return _p.apply(this, arguments); }; }
+if (typeof prefetchPdfs === 'function') { const _f = prefetchPdfs; prefetchPdfs = function () { if (Date.now() - APPQ.pdf < 300000) return Promise.resolve(); APPQ.pdf = Date.now(); return _f.apply(this, arguments); }; }
+(() => { const st = document.createElement('style'); st.textContent = `.aq-chip{display:inline-flex;align-items:center;gap:6px;background:#eff8ff;border:1px solid #b2ddff;color:#175cd3;border-radius:999px;padding:2px 3px 2px 9px;font-size:12px;font-weight:700;white-space:nowrap;vertical-align:middle}
+.aq-chip i{width:7px;height:7px;border-radius:50%;background:#2e90fa;display:inline-block}.aq-chip b{font-weight:700}
+.aq-chip button{all:unset;background:#1d4ed8;color:#fff;border-radius:999px;padding:3px 10px;font-weight:700;font-size:12px;cursor:pointer}`; document.head.appendChild(st); })();
+
+/* v2.93 notification sound (owner 22 Dec): a soft sound when new updates reach the app while it is open (phone notifications keep the phone's own sound).
+   Me › Notification Sound turns it on / off. The first tap in the app unlocks sound (phone rule). */
+const APS = { ctx: null, on: LS.get('apSound', true) !== false, at: 0, push: 0 };
+function apCtx() { try { if (!APS.ctx) APS.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (APS.ctx.state === 'suspended') APS.ctx.resume().catch(() => {}); } catch { /* */ } return APS.ctx; }
+['touchstart', 'click'].forEach((ev) => addEventListener(ev, () => apCtx(), { passive: true, capture: true }));
+function apDing(urgent) {
+  if (!APS.on || document.visibilityState !== 'visible' || Date.now() - APS.at < 4000 || Date.now() - APS.push < 8000) return; APS.at = Date.now();
+  const c = apCtx(); if (!c || c.state !== 'running') return;
+  const notes = urgent ? [880, 660, 880] : [784, 1047], t0 = c.currentTime + 0.02;
+  notes.forEach((f, i) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = f; const t = t0 + i * 0.16; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32); o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.35); });
+  try { navigator.vibrate && navigator.vibrate(60); } catch { /* */ }
+}
+try { navigator.serviceWorker?.addEventListener('message', (e) => { if (e.data?.type === 'push') APS.push = Date.now(); /* the phone already rang */ }); } catch { /* */ }
+{ const _mh = mergeHistory; mergeHistory = function (feed) { const fresh = _mh.apply(this, arguments); try { if (FEED && Array.isArray(fresh) && fresh.length) apDing(fresh.some((a) => a.type === 'cancelled')); } catch { /* */ } return fresh; }; }
+function apSoundSet() { APS.on = !APS.on; LS.set('apSound', APS.on); if (APS.on) { APS.at = 0; APS.push = 0; apCtx(); setTimeout(() => apDing(false), 50); } toast(APS.on ? 'Notification sound on' : 'Notification sound off'); render(); }
+{ const _m = vMe; vMe = function () { const h = _m(); return h.replace('<div class="card">\n      <div class="row">', `<div class="card">\n      <div class="row">${I.bell}<div class="m"><b>Notification Sound</b><small>A sound when new updates come in while the app is open</small></div><button class="btn sm ${APS.on ? '' : 'ghost'}" onclick="apSoundSet()">${APS.on ? 'On' : 'Off'}</button></div>\n      <div class="row">`); }; }
 </script>
 </body>
 </html>
