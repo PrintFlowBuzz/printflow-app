@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="3.00">
+<meta name="pf-ver" content="3.01">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -912,7 +912,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.00</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.01</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -4069,7 +4069,7 @@ async function liveTick() {
     const r = await call('live'); const v = String(r.v || '0');
     if (LIVE.v !== null && v !== LIVE.v) { LIVE.due = true; LIVE.chg = Date.now(); }
     LIVE.v = v;
-    if (LIVE.due) { if (typeof busy !== 'undefined' && busy) { /* next tick */ } else { LIVE.due = false; await refresh(); try { if (typeof erSync === 'function' && erOk()) erSync(); } catch { /* */ } } } /* v3.00: projects and Collections follow the live mark */
+    if (LIVE.due) { if (typeof busy !== 'undefined' && busy) { /* next tick */ } else { LIVE.due = false; await refresh(); try { if (typeof erSync === 'function' && erOk()) erSync(); } catch { /* */ } try { if (typeof evaLoad === 'function' && EVA.d) evaLoad().then((ch) => { if (ch && ['events', 'home', 'today', 'dash'].includes(tab) && !document.querySelector('.sheet-bg')) render(); else if (ch && typeof evaBadge === 'function') evaBadge(); }).catch(() => {}); } catch { /* */ } } } /* v3.00: projects and Collections follow the live mark; v3.01: the Events list too (was every 1–5 minutes) */
   } catch { /* old connector or offline – the normal refresh still runs */ }
   LIVE.busy = false;
 }
@@ -4496,7 +4496,7 @@ function evaProjOpts(g) {
   const c = new Set(g.cands.map((x) => x.id)); const first = g.cands.slice().sort((a, b) => b.inWin - a.inWin), rest = (EVA.d.open || []).filter((x) => !c.has(x.id));
   return first.map((x) => `<option value="${esc(x.id)}">${esc(`${x.name} · ${dmy(x.from)}${x.venue ? ' · ' + x.venue : ''}`)}</option>`).join('') + (rest.length ? `<option disabled>──────</option>` + rest.map((x) => `<option value="${esc(x.id)}">${esc(`${x.name} · ${x.client} · ${dmy(x.from)}`)}</option>`).join('') : '');
 }
-async function evaDo(fn, args, msg) { try { await call('ev2_do', { fn, args, cid: fn + '-' + Date.now().toString(36) }); toast(msg + ' – the Master saves it in a minute'); } catch (e) { toast(e.message); } }
+async function evaDo(fn, args, msg) { try { await call('ev2_do', { fn, args, cid: fn + '-' + Date.now().toString(36) }); toast(msg + ' – everyone sees it in a few seconds'); setTimeout(() => { try { evaLoad().then((ch) => { if (ch) render(); }); } catch { /* */ } }, 600); } catch (e) { toast(e.message); } } /* v3.01 */
 function evaLink(key) {
   const g = (EVA.d?.nolink || []).find((x) => x.key === key); if (!g) return;
   const b = sheet(`<h3>Link To A Project</h3><div style="font-size:12.5px;color:var(--mut);margin-bottom:8px">${esc(g.client)} · ${g.files.length} file${g.files.length === 1 ? '' : 's'}</div><label class="fl">Project<select id="eva-p">${evaProjOpts(g)}</select></label>
