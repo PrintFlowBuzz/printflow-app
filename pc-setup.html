@@ -22,6 +22,7 @@ h1{margin:14px 0 4px;font-size:24px}h1 span{color:#0ea5e9}
 .steps{text-align:left;margin:18px 0 0;padding:14px 16px;background:#f5f8ff;border:1px solid #dbe4ff;border-radius:12px;color:#344054;font-size:13.5px;line-height:1.55;display:none}
 .steps.on{display:block}.steps b{color:#101828}
 .ph{display:none;margin:0 0 16px;padding:12px 14px;border-radius:12px;background:#fffaeb;border:1px solid #fedf89;color:#93370d;font-size:13.5px;text-align:left}
+.or{margin:20px 0 10px;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#98a2b3}.go.g2{background:#fff;color:#1d4ed8;border:1.5px solid #c7d7fe;box-shadow:none;font-size:15px;padding:12px 16px}
 .alt{margin-top:16px;font-size:12.5px;color:#667085}.alt a{color:#1d4ed8;cursor:pointer;text-decoration:underline}
 .cmd{display:none;margin-top:10px;text-align:left;font:12px Consolas,monospace;background:#f2f4f7;border:1px dashed #98a2b3;border-radius:8px;padding:10px;word-break:break-all;user-select:all}
 .bad{color:#b42318;font-weight:600}
@@ -33,7 +34,14 @@ h1{margin:14px 0 4px;font-size:24px}h1 span{color:#0ea5e9}
   <h1>Print<span>Flow</span></h1>
   <p class="co">SAM MOVIES ENTERTAINMENT PVT. LTD.</p>
   <div class="ph" id="ph"><b>Open this link on your computer.</b> PrintFlow is installed on a Windows PC (WhatsApp Desktop or WhatsApp Web).</div>
-  <button class="go" id="go" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span id="gol">Copy Install Line</span></button>
+  <button class="go" id="dl" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span id="dll">Download Installer</span></button>
+  <div class="steps on" id="dsteps"><ol style="margin:0 0 4px;padding-left:20px">
+    <li>Click <b>Download Installer</b> above.</li>
+    <li>Click the downloaded file <b>Install PrintFlow</b> (top or bottom of the browser, or in Downloads).</li>
+    <li>If Windows asks, click <b>More info</b> › <b>Run anyway</b>. A setup window installs PrintFlow (about 5 minutes) and opens it.</li></ol>
+    <span style="color:#667085">Blocked by "Smart App Control"? Use the second way below.</span></div>
+  <div class="or">Second way (always works)</div>
+  <button class="go g2" id="go" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span id="gol">Copy Install Line</span></button>
   <div class="steps on" id="steps"><ol style="margin:0 0 4px;padding-left:20px">
     <li>Click <b>Copy Install Line</b> above.</li>
     <li>Press the <b>Windows key + R</b> together (the Run box opens).</li>
@@ -58,10 +66,13 @@ h1{margin:14px 0 4px;font-size:24px}h1 span{color:#0ea5e9}
   if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) document.getElementById('ph').style.display = 'block';
   var u = 'https://drive.usercontent.google.com/download?id=' + zip + '&export=download&confirm=t';
   // v10.25: only Windows' own programs (cmd, curl, tar) – nothing downloaded by the browser is opened, so Smart App Control has nothing to block
-  var line = 'cmd /s /c "cd /d %TEMP%&&curl -fsSLo pfs.zip "' + u + '"&&tar -xf pfs.zip&&"PrintFlow Setup\\INSTALL PrintFlow.bat"||pause"';
+  var line = 'cmd /s /c "cd /d %TEMP%&&curl -fL#o pfs.zip "' + u + '"&&tar -xf pfs.zip&&"PrintFlow Setup\\INSTALL PrintFlow.bat"||pause"';
+  /* v11.2.2: one file to download and open – it downloads PrintFlow with Windows' own curl and starts the installer */
+  var bat = ['@echo off', 'title PrintFlow Setup', 'color 1F', 'echo.', 'echo   PRINTFLOW SETUP - downloading PrintFlow, please wait...', 'echo.', 'cd /d "%TEMP%"', 'if exist "PrintFlow Setup" rd /s /q "PrintFlow Setup"', 'curl -fL# -o pfs.zip "' + u + '"', 'if errorlevel 1 (echo. & echo   Download failed - check the internet and open the installer again. & pause & exit /b 1)', 'tar -xf pfs.zip', 'if errorlevel 1 (echo. & echo   Could not unpack the download - open the installer again. & pause & exit /b 1)', 'call "PrintFlow Setup\\INSTALL PrintFlow.bat"'].join('\r\n') + '\r\n';
+  document.getElementById('dl').onclick = function () { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bat], { type: 'application/octet-stream' })); a.download = 'Install PrintFlow.bat'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000); document.getElementById('dll').textContent = 'Downloaded – now open "Install PrintFlow"'; };
   var c = document.getElementById('cmd'); c.textContent = line;
   var copied = function () { document.getElementById('gol').textContent = 'Copied – now Windows key + R, Ctrl + V, Enter'; setTimeout(function () { document.getElementById('gol').textContent = 'Copy Install Line'; }, 6000); };
-  go.onclick = function () {
+  go.onclick = function () { document.getElementById('steps').classList.add('on');
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(line).then(copied, function () { sel(); });
     else sel();
   };
