@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="2.96">
+<meta name="pf-ver" content="2.97">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -892,7 +892,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.96</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v2.97</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -4763,7 +4763,7 @@ function evcReps(e) { const sh = evcSheet(e.id), r = [], nm = esc(e.name).replac
   return `<div class="card" style="padding:4px 12px">${r.join('')}</div>`; }
 /* ---- one department's part of the event (pictures here) ---- */
 const WKPH = {};
-async function evcWkThumbs(ids) { const want = [...new Set(ids)].filter((x) => x && !(x in WKPH)); for (let i = 0; i < want.length; i += 30) { const b = want.slice(i, i + 30); b.forEach((x) => { WKPH[x] = ''; }); const r = await call('wk_thumbs', { ids: b }).catch(() => null); for (const [id, d] of Object.entries(r?.data || {})) if (d) WKPH[id] = URL.createObjectURL(b64Blob(d)); }
+async function evcWkThumbs(ids) { const want = [...new Set(ids)].filter((x) => x && !(x in WKPH)); for (let i = 0; i < want.length; i += 30) { const b = want.slice(i, i + 30); b.forEach((x) => { WKPH[x] = ''; }); const r = await call('wk_thumbs', { ids: b }).catch(() => null); for (const [id, d] of Object.entries(r?.data || {})) if (d) WKPH[id] = URL.createObjectURL(b64Blob(d)); b.forEach((x) => { if (!WKPH[x]) delete WKPH[x]; }); } /* v2.97: a photo that did not come is asked again next time */
   document.querySelectorAll('.evc-wp[data-wid]').forEach((el) => { const u = WKPH[el.dataset.wid]; if (u && !el.querySelector('img')) el.insertAdjacentHTML('afterbegin', `<img src="${u}" alt="">`); }); }
 function evcDept(id, dk, again) {
   const e = (EVA.d?.events || []).find((x) => x.id === id); if (!e) return; if (!again) { EVC.dk = dk; EVC.dtab = dk === 'printing' ? 'files' : 'lines'; }
