@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="3.02">
+<meta name="pf-ver" content="3.04">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -477,6 +477,10 @@ nav.tabs{bottom:0;top:auto}
 .cs-note{background:#eff8ff;border:1px solid #b2ddff;color:#175cd3;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:10px}.cs-stars{display:flex;gap:6px;margin:6px 0}.cs-stars button{font-size:30px;border:0;background:none;color:#f79009;padding:0 2px}
 /* v2.99: make-bill ticks */
 .v98-tk{display:flex;gap:10px;align-items:flex-start;border:1px solid #e4e7ec;border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.v98-tk input{width:20px;height:20px;margin:1px 0 0;flex:none}.v98-tk span{display:flex;flex-direction:column;gap:2px;min-width:0}.v98-tk b{font-size:14.5px}.v98-tk small{font-size:12.5px;color:#667085;line-height:1.35}.v98-tk:has(input:checked){border-color:#84adff;background:#f5f8ff}
+.er-subh{font-size:12.5px;font-weight:800;color:#1d4ed8;background:#f5f8ff;padding:7px 12px;border-top:1px solid #e4e7ec;letter-spacing:.2px} /* v3.03 sub-headings */
+.shbar h3{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25} /* v3.03: full task title, no … */
+.er-subh+.er-ln{border-top:0}
+.wk2-r.nt{opacity:.6}
 </style>
 </head>
 <body>
@@ -912,7 +916,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.02</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.04</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -3126,7 +3130,7 @@ const pfFabOf = (ft) => { const s = String(ft || '').toLowerCase(); return /wood
 const erDeptsOf = (s, l) => { const d = new Set([s.dept]); if (s.dept === 'creative') d.add('printing'); if (l.fr) d.add(l.fd || pfFabOf(l.ft)); return [...d]; };
 const erId = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const erDt = (v) => { const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/); if (!m) return ''; return `${m[3]}/${m[2]}/${m[1]}${m[4] ? ` ${(+m[4] % 12) || 12}:${m[5]} ${+m[4] < 12 ? 'am' : 'pm'}` : ''}`; }; /* v2.64 */
-const erSize = (l) => (l.w && l.h ? `${l.w} × ${l.h}${l.d ? ` × ${l.d}` : ''} ft` : l.w ? `${l.w} ft` : ''); /* v2.63: + D (depth) */
+const erSize = (l) => (l.wt || l.ht ? `${l.wt || l.w + ' ft'} × ${l.ht || l.h + ' ft'}${l.d ? ` × ${l.d} ft` : ''}` : l.w && l.h ? `${l.w} × ${l.h}${l.d ? ` × ${l.d}` : ''} ft` : l.w ? `${l.w} ft` : ''); /* v3.03: sizes typed in inches stay in inches */ /* v2.63: + D (depth) */
 const erMon = (d) => (typeof d?.money === 'boolean' ? d.money : !!d?.secs?.some((s) => erPk(s) || s.lines.some((l) => erN(l.rate)))); /* v2.63: Rate & Amount (off for new sheets) */
 { const _t = tabsFor; tabsFor = function () { const t = _t(); if (erOk() && !t.some(([k]) => k === 'ers')) t.splice(1, 0, ['ers', 'Projects']); return t; }; }
 { const _r = render; render = function () {
@@ -3149,6 +3153,8 @@ async function erSync(force) {
   } catch (e) { if (force) toast(e.message); } finally { ERX.busy = false; }
 }
 setInterval(() => { if (FEED && !document.hidden) erSync(); }, 45000);
+/* v3.03: a task of a project that is not in this phone's list yet → fetch the list again at once (at most once a minute) */
+let ERMISS = 0; setInterval(() => { try { if (!FEED || document.hidden || typeof erOk !== 'function' || !erOk() || Date.now() - ERMISS < 60000) return; const have = new Set(((typeof ERD !== 'undefined' && ERD?.sheets) || []).map((x) => x.id)); if ((ME()?.tasks || []).some((t) => t.ers && ['open', 'progress'].includes(t.s) && !have.has(t.ers))) { ERMISS = Date.now(); erSync(true); } } catch { /* */ } }, 15000);
 setTimeout(() => erSync(), 5000);
 /* a department: a message box when Sales changed its lines (stays until OK) */
 function erAlert() {
@@ -3250,9 +3256,13 @@ function erMake(id, kind) {
 function erRec(s) {
   const paid = (s.pays || []).reduce((a, p) => a + p.amt, 0), ti = (s.docs || []).filter((d) => d.kind === 'TI' || d.kind === 'NI').slice(-1)[0], pi = (s.docs || []).filter((d) => d.kind === 'PI').slice(-1)[0], base = ti?.total || pi?.total || 0;
   return `<div class="er-c"><div class="er-g"><span>Net on the sheet</span><b>₹ ${erInr(s.totals.net)}</b><span>${ti ? (ti.kind === 'NI' ? 'Invoice (No GST) ' : 'Tax Invoice ') + esc(ti.no) : pi ? 'Proforma ' + esc(pi.no) : 'No invoice yet'}</span><b>₹ ${erInr(base)}</b><span>Received</span><b>₹ ${erInr(paid)}</b><span class="big">Due</span><b class="big" style="color:${base - paid > 0 ? '#b42318' : '#067647'}">₹ ${erInr(Math.max(0, base - paid))}</b></div></div>
-    ${FEED.ersMode === 'finance' ? `<button class="btn" style="margin-bottom:10px" onclick="erPay('${s.id}')">Add Payment</button>` : ''}
+    ${FEED.ersMode === 'finance' ? `<div class="row2" style="margin-bottom:10px"><button class="btn" onclick="erPay('${s.id}')">Add Payment</button><button class="btn ghost" onclick="erAdj('${s.id}','tds')">+ TDS</button><button class="btn ghost" onclick="erAdj('${s.id}','off')">Settle</button></div>` : ''}
     <div class="er-c"><b>Payments</b>${(s.pays || []).slice().reverse().map((p) => `<small>₹ ${erInr(p.amt)} · ${esc(p.mode)} · ${esc(erDmy(p.date))}${p.ref ? ' · ' + esc(p.ref) : ''}</small>`).join('') || '<small>No payment yet.</small>'}</div>
     ${erVers(s, 'sheet', '', s.revl)}${erFiles(s, 'sheet')}`;
+}
+function erAdj(id, kind) { /* v3.04 (PrintFlow v11.7.0): TDS deducted / balance settled count toward the invoice */
+  sheet(`<h3>${kind === 'tds' ? 'TDS Deducted By The Client' : 'Settle The Balance'}</h3><div class="muted" style="font-size:13px;margin-bottom:8px">${kind === 'tds' ? 'It counts toward the invoice.' : 'The balance is closed without more payment – it counts as paid.'}</div><label class="fl">Amount (₹)<input id="er-aa" type="number" inputmode="decimal"></label><label class="fl">${kind === 'tds' ? 'Note' : 'Why (required)'}<input id="er-an" placeholder="${kind === 'tds' ? 'e.g. 2% TDS' : 'e.g. Client paid less – agreed'}"></label><div class="wk-btns"><button class="btn ghost" onclick="$('.sheet-bg').remove()">Cancel</button><button class="btn" data-ok>Save</button></div>`,
+    (b) => { const v = (x) => b.querySelector(x).value; if (!(+v('#er-aa') > 0)) return toast('Enter the amount'); if (kind === 'off' && v('#er-an').trim().length < 3) return toast('Write why'); erDo('addPay', { id, kind, amt: v('#er-aa'), note: v('#er-an') }, kind === 'tds' ? `TDS ₹ ${v('#er-aa')}` : `Settled ₹ ${v('#er-aa')}`); });
 }
 function erPay(id) {
   sheet(`<h3>Add Payment</h3><label class="fl">Amount received<input id="er-pa" type="number" inputmode="decimal"></label><div class="fl2"><label class="fl">Mode<select id="er-pm"><option>NEFT / RTGS</option><option>UPI</option><option>Cheque</option><option>Cash</option></select></label><label class="fl">Date<input id="er-pd" type="date" value="${new Date().toLocaleDateString('en-CA')}"></label></div><label class="fl">Reference<input id="er-pr"></label><div class="wk-btns"><button class="btn ghost" onclick="$('.sheet-bg').remove()">Cancel</button><button class="btn" data-ok>Add</button></div>`,
@@ -3314,9 +3324,9 @@ async function erSave() {
 }
 // ---------------------------------------------------------------- a department
 function erDeptList() {
-  const L = ERD.sheets || []; if (!L.length) return '<div class="iv-empty">No project for your department yet.</div>';
+  const L = ERD.sheets || []; const agoL = ERD?.at ? `<div class="muted" style="font-size:12px;margin:2px 4px 10px">Lists from the Master PC · ${esc(ago(ERD.at))}${Date.now() - Date.parse(ERD.at) > 30 * 60000 ? ' – <a onclick="erSync(true)" style="color:var(--pri);font-weight:600">Check now</a>' : ''}</div>` : ''; if (!L.length) return agoL + '<div class="iv-empty">No project for your department yet.</div>';
   const seen = erSeen();
-  return L.map((s) => `<div class="er-c" onclick="ERX.sel='${esc(s.id + '|' + (s.dept || ''))}';render()"><div class="er-row"><b>${esc(s.ev.name)}</b><span class="sp"></span>${(seen[s.id] ?? -1) < s.rev ? '<span class="er-p w">New</span>' : ''}</div><small>${esc(s.no)} · ${esc(s.client.name)}</small><small>${[s.ev.setup ? 'Setup ' + erDmy(s.ev.setup) : '', s.ev.from ? 'Event ' + erDmy(s.ev.from) : '', s.ev.venue].filter(Boolean).map(esc).join(' · ')}</small><div><span class="er-p bl">${s.secs.reduce((c, x) => c + x.lines.length, 0)} line(s)</span><span class="er-p">Rev ${s.rev}</span></div></div>`).join('');
+  return agoL + L.map((s) => `<div class="er-c" onclick="ERX.sel='${esc(s.id + '|' + (s.dept || ''))}';render()"><div class="er-row"><b>${esc(s.ev.name)}</b><span class="sp"></span>${(seen[s.id] ?? -1) < s.rev ? '<span class="er-p w">New</span>' : ''}</div><small>${esc(s.no)} · ${esc(s.client.name)}</small><small>${[s.ev.setup ? 'Setup ' + erDmy(s.ev.setup) : '', s.ev.from ? 'Event ' + erDmy(s.ev.from) : '', s.ev.venue].filter(Boolean).map(esc).join(' · ')}</small><div><span class="er-p bl">${s.secs.reduce((c, x) => c + x.lines.length, 0)} line(s)</span><span class="er-p">Rev ${s.rev}</span></div></div>`).join('');
 }
 function erDeptOne() {
   const s = (ERD.sheets || []).find((x) => x.id + '|' + (x.dept || '') === ERX.sel || x.id === ERX.sel); if (!s) { ERX.sel = null; return erDeptList(); }
@@ -3324,7 +3334,7 @@ function erDeptOne() {
   return `<button class="btn ghost sm" style="margin-bottom:10px" onclick="ERX.sel=null;render()">‹ All Projects</button>
     <div class="er-c"><b>${esc(s.ev.name)}</b><small>${esc(s.no)} · ${esc(s.client.name)} · Rev ${s.rev}</small><small>${[s.ev.setup ? 'Setup ' + erDmy(s.ev.setup) : '', s.ev.from ? 'Event ' + erDmy(s.ev.from) : '', s.ev.venue].filter(Boolean).map(esc).join(' · ')}</small>${s.ev.setupBy || (s.ev.creativeBy && ['creative', 'printing'].includes(s.dept)) ? `<small><b>${[s.ev.setupBy ? 'Setup complete by ' + erDt(s.ev.setupBy) : '', s.ev.creativeBy && ['creative', 'printing'].includes(s.dept) ? 'Creative by ' + erDt(s.ev.creativeBy) : ''].filter(Boolean).map(esc).join(' · ')}</b></small>` : ''}</div>
     ${s.lastCh.length && s.rev > 0 ? `<div class="er-al"><b>Changes in Rev ${s.rev}</b>${s.lastCh.map((x) => `<div>${esc(x.p)} – ${esc(x.txt)}</div>`).join('')}</div>` : ''}
-    ${s.secs.map((x) => `<div class="er-sec"><div class="er-sh"><b>${esc(x.name)}</b><small>${esc(erDL(x.dept))}</small></div>${x.lines.map((l) => `<div class="er-ln ${l.chg ? 'chg' : ''} ${(s.done || {})[l.id] ? 'dn' : ''}"><button class="er-dn ${(s.done || {})[l.id] ? 'on' : ''}" aria-label="Done" onclick="erLine('${s.id}','${l.id}','${esc(s.dept || '')}',${!(s.done || {})[l.id]},'${esc(l.p).replace(/'/g, '')}')">${I.check}</button><div class="m"><b>${esc(l.p)}</b><small>${[l.mat, erSize(l), l.unit === 'lump' ? '' : `Qty ${l.qty}${l.unit === 'day' ? ' × ' + l.days + ' day' : ''}`, l.sqft ? l.sqft + ' sq ft' : '', l.fr ? 'Framing: ' + (l.ft || 'type not set') : ''].filter(Boolean).map(esc).join(' · ')}</small></div>${s.dept === 'fabrication' && l.fr && pfFabOf(l.ft) === 'fabrication' ? `<button class="btn ghost sm" style="padding:6px 10px" onclick="erFab('${s.id}','${l.id}','${esc(l.p).replace(/'/g, '')}')">Pass To</button>` : ''}<button class="btn ghost sm" style="padding:6px 10px" onclick="erExtra('${s.id}','${l.id}','${esc(l.p).replace(/'/g, '')}')">Extra</button></div>`).join('')}</div>`).join('')}
+    ${s.secs.map((x) => `<div class="er-sec"><div class="er-sh"><b>${esc(x.name)}</b><small>${esc(erDL(x.dept))}</small></div>${x.lines.map((l, li) => `${l.grp && l.grp !== (x.lines[li - 1]?.grp || '') ? `<div class="er-subh">${esc(l.grp)}</div>` : ''}<div class="er-ln ${l.chg ? 'chg' : ''} ${(s.done || {})[l.id] ? 'dn' : ''}"><button class="er-dn ${(s.done || {})[l.id] ? 'on' : ''}" aria-label="Done" onclick="erLine('${s.id}','${l.id}','${esc(s.dept || '')}',${!(s.done || {})[l.id]},'${esc(l.p).replace(/'/g, '')}')">${I.check}</button><div class="m"><b>${esc(l.p)}</b><small>${[l.mat, erSize(l), l.unit === 'lump' ? '' : `Qty ${l.qty}${l.unit === 'day' ? ' × ' + l.days + ' day' : ''}`, l.sqft ? l.sqft + ' sq ft' : '', l.fr ? 'Framing: ' + (l.ft || 'type not set') : ''].filter(Boolean).map(esc).join(' · ')}</small></div>${s.dept === 'fabrication' && l.fr && pfFabOf(l.ft) === 'fabrication' ? `<button class="btn ghost sm" style="padding:6px 10px" onclick="erFab('${s.id}','${l.id}','${esc(l.p).replace(/'/g, '')}')">Pass To</button>` : ''}<button class="btn ghost sm" style="padding:6px 10px" onclick="erExtra('${s.id}','${l.id}','${esc(l.p).replace(/'/g, '')}')">Extra</button></div>`).join('')}</div>`).join('')}
     ${erFiles({ ...s, files: s.files || {} }, 'dept', s.dept)}${erVers({ ...s, files: s.files || {} }, 'dept', s.dept, s.revs)}
     ${(s.extras || []).length ? `<div class="er-c"><b>Extras You Reported</b>${s.extras.map((x) => `<small>${esc(x.p)} · +${x.qty} · ${x.st === 'ok' ? 'Confirmed by Sales' : x.st === 'no' ? 'Not confirmed' : 'Waiting for Sales'}</small>`).join('')}</div>` : ''}`;
 }
@@ -3451,7 +3461,7 @@ function clMonth(m) {
   const [y, mo] = CLA.m.split('-').map(Number), start = (new Date(y, mo - 1, 1).getDay() + 6) % 7, days = new Date(y, mo, 0).getDate();
   const items = [...m.cal.map((x) => ({ day: x.day, k: x.k, t: x.k === 'setup' ? 'Setup: ' + x.t : x.t, id: x.id })), ...m.tasks.filter((t) => t.due && t.s !== 'done').map((t) => ({ day: t.due, k: 'task', t: t.t, sub: 'Task due · ' + clDL(t.d), tid: t.id })),
     ...m.notes.filter((n) => n.day).map((n) => ({ day: n.day, k: 'note', t: n.t, sub: (n.time ? n.time + ' · ' : '') + (n.s === 'done' ? 'Done' : n.s === 'progress' ? 'In Progress' : 'To Do'), nid: n.id })),
-    ...m.upd.map((u) => ({ day: new Date(u.at).toLocaleDateString('en-CA'), k: 'upd', t: u.t, sub: new Date(u.at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) + (u.x ? ' · ' + u.x : ''), ers: u.ers }))];
+    ...m.upd.map((u) => ({ day: new Date(u.at).toLocaleDateString('en-CA'), k: 'upd', t: u.t, sub: new Date(u.at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) + (u.x ? ' · ' + u.x : ''), ers: u.ers, task: u.task || '' }))];
   const by = {}; for (const x of items) (by[x.day] ||= []).push(x);
   const mv = (n) => { const d = new Date(y, mo - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
   let cells = ''; for (let i = 0; i < start; i++) cells += '<div class="cm-d o"></div>';
@@ -3460,7 +3470,7 @@ function clMonth(m) {
   const sel = (by[CLA.sel] || []).sort((a, b) => ['event', 'setup', 'task', 'note', 'upd', 'done'].indexOf(a.k) - ['event', 'setup', 'task', 'note', 'upd', 'done'].indexOf(b.k));
   const MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const work = sel.filter((x) => x.k !== 'upd'), up = sel.filter((x) => x.k === 'upd');
-  const row = (x) => `<div class="cl-row" onclick="${x.tid ? `CLA.seg='task';render()` : x.nid ? `CLA.seg='note';CLA.nf='open';render()` : (x.id || x.ers) && typeof erOk === 'function' && erOk() ? `ERX.sel=null;go('ers')` : ''}"><i class="dt c-${x.k}"></i><div class="m"><b>${esc(x.t)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</div></div>`;
+  const row = (x) => `<div class="cl-row" onclick="${x.tid ? `mtSheet('${esc(x.tid)}')` : x.task ? `upGo('${esc(x.task)}','${esc(x.ers || '')}')` : x.nid ? `CLA.seg='note';CLA.nf='open';render()` : (x.id || x.ers) && typeof erOk === 'function' && erOk() ? `upGo('','${esc(x.ers || x.id)}')` : ''}"><i class="dt c-${x.k}"></i><div class="m"><b>${esc(x.t)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</div></div>`;
   return `<div class="cm-h"><button onclick="CLA.m='${mv(-1)}';CLA.sel='';render()">‹</button><b>${MN[mo - 1]} ${y}</b><button onclick="CLA.m='';CLA.sel='';render()" style="width:auto;padding:0 12px;font-size:13px;font-weight:700">Today</button><button onclick="CLA.m='${mv(1)}';CLA.sel='';render()">›</button></div>
     <div class="cm-g">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x) => `<div class="h">${x}</div>`).join('')}${cells}</div>
     <div class="cl-sec">${esc(new Date(CLA.sel + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'long', day: '2-digit', month: 'long' }))}</div>
@@ -3671,10 +3681,13 @@ function workCard() {
   const upd = m ? (m.upd || []).slice().sort((a, b) => String(b.at).localeCompare(String(a.at))) : [];
   const act = FEED.activity || [];
   if (!m && !act.length) return '';
-  const fresh = upd.filter((u) => Date.now() - Date.parse(u.at) < 2 * 864e5).length;
+  const fresh = upd.filter((u) => Date.now() - Date.parse(u.at) < 2 * 864e5 && !(LS.get('updNoted', '') && u.at <= LS.get('updNoted', ''))).length; /* v3.04: Noted ones are not counted */
   const segs = [['pend', 'Pending', pend.length + notes.length], ['upd', 'Updates', fresh], ['act', 'Activity', 0]];
   let body;
-  if (WK2.seg === 'upd') body = upd.length ? upd.slice(0, 6).map((u) => `<div class="wk2-r"><i class="dt"></i><div class="m"><b>${esc(u.t)}</b><small>${u.x ? esc(u.x) + ' · ' : ''}${esc(ago(u.at))}</small></div></div>`).join('') + `<button class="wk2-more" onclick="CLA.seg='cal';go('cal')">See all updates</button>` : '<div class="muted" style="padding:12px 4px">No updates from other departments yet.</div>';
+  if (WK2.seg === 'upd') { const nAt = LS.get('updNoted', ''), evN = (u) => (u.ers && ((typeof ERD !== 'undefined' && ERD?.sheets) || []).find((x) => x.id === u.ers)?.ev?.name) || 'Other', G = new Map();
+    for (const u of upd.slice(0, 40)) { const k = evN(u); if (!G.has(k)) G.set(k, []); G.get(k).push(u); }
+    const groups = [...G.entries()].sort((a, b) => (a[0] === 'Other') - (b[0] === 'Other') || String(b[1][0].at).localeCompare(String(a[1][0].at)));
+    body = upd.length ? `${upd.some((u) => !nAt || u.at > nAt) ? `<button class="wk2-more" style="margin:0 0 6px" onclick="LS.set('updNoted',new Date().toISOString());wk2Set('upd')">Noted – all seen</button>` : ''}${groups.map(([k, l], gi) => `<details class="mwg" ${gi < 2 ? 'open' : ''}><summary><div class="t"><b>${esc(k)}</b><small>${l.length} update${l.length === 1 ? '' : 's'} · last ${esc(ago(l[0].at))}</small></div></summary>${l.map((u) => `<div class="wk2-r ${nAt && u.at <= nAt ? 'nt' : ''}" style="cursor:pointer" onclick="upGo('${esc(u.task || '')}','${esc(u.ers || '')}')"><i class="dt"></i><div class="m"><b>${esc(u.t)}</b><small>${u.x ? esc(u.x) + ' · ' : ''}${esc(new Date(u.at).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }))}</small></div></div>`).join('')}</details>`).join('')}<button class="wk2-more" onclick="CLA.seg='cal';go('cal')">See all updates</button>` : '<div class="muted" style="padding:12px 4px">No updates from other departments yet.</div>'; }
   else if (WK2.seg === 'act') body = act.length ? `<div class="wk2-l">${act.slice(0, 5).map(actRow).join('')}</div>` + (tabsFor().some(([k]) => k === 'activity') ? `<button class="wk2-more" onclick="go('activity')">See all activity</button>` : `<button class="wk2-more" onclick="go('updates')">See all updates</button>`) : '<div class="muted" style="padding:12px 4px">No activity yet.</div>';
   else body = pend.length || notes.length ? [...pend.slice(0, 5).map((t) => { const late = t.due && t.due < today; return `<div class="wk2-r" onclick="mtSheet('${esc(t.id)}')"><i class="dt ${late ? 'late' : t.s === 'progress' ? 'pr' : ''}"></i><div class="m"><b>${esc(t.t)}</b><small>${esc(clDL(t.d))}${t.p ? ' · ' + esc(t.p) : ''} · ${t.s === 'progress' ? 'In progress' : 'To do'}${t.due ? ' · due ' + esc(dmy(t.due)) : ''}${late ? ' · Late' : ''}${t.u ? ' · Urgent' : ''}</small></div></div>`; }),
     ...notes.slice(0, 3).map((n) => `<div class="wk2-r" onclick="CLA.seg='note';CLA.nf='open';go('cal')"><i class="dt"></i><div class="m"><b>${esc(n.t)}</b><small>Notepad${n.d ? ' · ' + esc(clDL(n.d)) : ''}${n.day ? ' · ' + esc(dmy(n.day)) : ''}</small></div></div>`)].join('') + `<button class="wk2-more" onclick="CLA.seg='task';go('cal')">Open My Tasks</button>`
@@ -4283,9 +4296,22 @@ function mtSheet(id) {
     <div class="wkt-s" style="margin:-2px 0 10px"><span class="dtag">${esc(clDL(t.d))}</span><span class="wst ${esc(t.s)}">${esc(WST[t.s] || t.s)}</span>${t.u ? '<span class="dtag r">Urgent</span>' : ''}</div>
     <div style="font-size:13.5px;color:#475467;line-height:1.5">${esc([t.p, t.mine ? 'Given to you' : 'Whole department', t.due ? 'Due ' + dmy(t.due) + (t.dt ? ' ' + apTime(t.dt) : '') : '', t.by ? 'From ' + nice(t.by) : ''].filter(Boolean).join(' · '))}</div>
     ${t.n ? `<div style="margin-top:10px;font-size:14px;white-space:pre-wrap">${esc(t.n)}</div>` : ''}
+    ${t.ers && typeof erOk === 'function' && erOk() ? `<button class="btn ghost" style="margin-top:12px;width:100%" data-a="list">${I.events || ''} Open Project List – tick lines, add photos</button>` : ''}
     ${t.last ? `<div style="margin-top:8px;font-size:12.5px;color:#667085">${esc(t.last.a)} · ${esc(nice(t.last.n || ''))} · ${tm(t.last.at)}</div>` : ''}
     ${pend ? '<div style="margin-top:14px;color:#b54708;font-size:13px">Sent – updating</div>' : `<div class="row2" style="margin-top:16px">${t.s === 'open' ? `<button class="btn ghost" data-a="start">Start</button>` : t.s === 'done' ? `<button class="btn ghost" data-a="reopen">Open Again</button>` : `<button class="btn ghost" data-a="note">Note</button>`}${t.s !== 'done' ? `<button class="btn ok" data-a="done">Done</button>` : `<button class="btn ghost" data-a="note">Note</button>`}</div>`}`);
-  b.querySelectorAll('[data-a]').forEach((x) => (x.onclick = () => { b.remove(); const a = x.dataset.a; if (a === 'note') mtNote(id); else mtDo(id, a); }));
+  b.querySelectorAll('[data-a]').forEach((x) => (x.onclick = () => { b.remove(); const a = x.dataset.a; if (a === 'list') return upGo('', t.ers); if (a === 'note') mtNote(id); else mtDo(id, a); }));
+}
+/* v3.03 (PrintFlow v11.6.3): an update or a task opens what it is about – the task, or the project's list for this department */
+function upGo(task, ers) {
+  if (task && (ME()?.tasks || []).some((x) => x.id === task)) return mtSheet(task);
+  if (ers && typeof erOk === 'function' && erOk()) {
+    const has = () => ((typeof ERD !== 'undefined' && ERD?.sheets) || []).some((x) => x.id === ers);
+    const open = () => { closeSub?.(); ERX.sel = ers; go('ers'); };
+    if (has()) return open();
+    toast('Getting the latest project list…'); erSync(true).then(() => { if (has()) open(); else { toast('This project is not in your list yet – the Master PC sends it within a minute.'); ERX.sel = null; go('ers'); } });
+    return;
+  }
+  CLA.seg = 'task'; go('cal');
 }
 
 /* v2.65 (PrintFlow v10.65): My Work first for departments, their projects in Events, a photo / Handed Over before Done, videos (AV, Project Head, Management), Update Stock */
@@ -5116,7 +5142,7 @@ const A4K = [['event', 'Event'], ['setup', 'Setup'], ['task', 'Task Due'], ['not
     <div class="er-c"><b>${esc(s.ev.name)}</b><small>${esc(s.no)} · ${esc(s.client.name)} · Rev ${s.rev}</small><small>${[s.ev.setup ? 'Setup ' + erDmy(s.ev.setup) : '', s.ev.from ? 'Event ' + erDmy(s.ev.from) + (s.ev.to && s.ev.to !== s.ev.from ? ' – ' + erDmy(s.ev.to) : '') : '', s.ev.venue].filter(Boolean).map(esc).join(' · ')}</small>${isPh && !s.closed ? `<button class="btn ghost sm" style="margin-top:8px" onclick="a4Det('${esc(s.id)}')">Edit Details</button>` : ''}</div>
     <div class="er-c"><b>Whole Sheet (no rates)</b>${erFiles(sf, 'full', '')}</div>
     <div class="er-c"><b>Department Sheets</b>${(s.depts || []).map(([dk, lb]) => { const p = (s.progress || {})[dk] || { done: 0, total: 0 }; return `<div class="a4-dr"><span><b>${esc(lb)}</b><small>${p.done}/${p.total} done</small></span>${erFiles(sf, 'dept', dk)}</div>`; }).join('')}</div>
-    ${s.secs.map((x) => `<div class="er-sec"><div class="er-sh"><b>${esc(x.name)}</b><small>${esc(erDL(x.dept))}</small></div>${x.lines.map((l) => { const dn = Object.values((s.done || {})[l.id] || {}).filter(Boolean).length; return `<div class="er-ln ${dn ? 'dn' : ''}"><span class="er-dn ${dn ? 'on' : ''}" style="pointer-events:none"></span><div class="m"><b>${esc(l.p)}</b><small>${esc([l.mat, l.w && l.h ? `${l.w} × ${l.h}${l.d ? ' × ' + l.d : ''} ft` : '', l.qty ? 'Qty ' + l.qty : '', l.days > 1 ? l.days + ' days' : ''].filter(Boolean).join(' · '))}</small></div></div>`; }).join('')}</div>`).join('')}
+    ${s.secs.map((x) => `<div class="er-sec"><div class="er-sh"><b>${esc(x.name)}</b><small>${esc(erDL(x.dept))}</small></div>${x.lines.map((l) => { const dn = Object.values((s.done || {})[l.id] || {}).filter(Boolean).length; return `<div class="er-ln ${dn ? 'dn' : ''}"><span class="er-dn ${dn ? 'on' : ''}" style="pointer-events:none"></span><div class="m"><b>${esc(l.p)}</b><small>${esc([l.mat, l.w && l.h ? erSize(l) : '', l.qty ? 'Qty ' + l.qty : '', l.days > 1 ? l.days + ' days' : ''].filter(Boolean).join(' · '))}</small></div></div>`; }).join('')}</div>`).join('')}
    `;
 }; }
 /* Edit Details – client details and dates / times (a correction: every department gets it, same Rev) */
@@ -5341,8 +5367,12 @@ function erDraftBack() { const k = LS.get('erDraftKeep', null); if (!k || !k.d) 
 erAlert = function () { try { render(); } catch { /* */ } };
 function erNewsBar() {
   try { const L = erUnseen(); if (!L.length) return ''; const s = L[0], first = (erSeen()[s.id] ?? -1) < 0 && s.rev === 0;
-    return `<div class="ubar"><span>${L.length > 1 ? `${L.length} project updates · ` : ''}${first ? 'New project' : 'Project changed (Rev ' + s.rev + ')'}: ${esc(s.ev?.name || '')}</span><button class="g" onclick="erNewsSeen('${esc(s.id)}',${s.rev})">Seen</button><button onclick="erNewsSeen('${esc(s.id)}',${s.rev});ERX.sel='${esc(s.id)}';go('ers')">Open</button></div>`; } catch { return ''; }
+    const sig = L.map((x) => x.id + ':' + x.rev).join(','); if (LS.get('newsHid', '') === sig) return ''; /* v3.04: hides by itself 12 s after it was seen – the projects keep their New mark in the list */
+    if (!NEWS_T || NEWS_SIG !== sig) { NEWS_SIG = sig; clearTimeout(NEWS_T); NEWS_T = setTimeout(() => { LS.set('newsHid', sig); NEWS_T = 0; try { render(); } catch { /* */ } }, 12000); }
+    return `<div class="ubar"><span>${L.length > 1 ? `${L.length} project updates · ` : ''}${first ? 'New project' : 'Project changed (Rev ' + s.rev + ')'}: ${esc(s.ev?.name || '')}</span><button class="g" onclick="erNewsNoted()">Noted</button><button onclick="erNewsSeen('${esc(s.id)}',${s.rev});ERX.sel='${esc(s.id)}';go('ers')">Open</button></div>`; } catch { return ''; }
 }
+let NEWS_T = 0, NEWS_SIG = '';
+function erNewsNoted() { const m = erSeen(); for (const x of erUnseen()) m[x.id] = x.rev; LS.set('ersSeen', m); try { erBadge(); } catch { /* */ } render(); } /* v3.04: Noted – every update off the bar, kept in the list */
 function erNewsSeen(id, rev) { const m = erSeen(); m[id] = rev; LS.set('ersSeen', m); try { erBadge(); } catch { /* */ } render(); }
 { const _c = syncBar; syncBar = function (...a) { return erNewsBar() + _c.apply(this, a); }; }
 
@@ -5355,12 +5385,12 @@ vMyWork = function () {
   if (!items.length) return welcome() + emptyBox('Nothing to do right now. Well done.');
   const row = (x) => x.k === 't'
     ? `<div class="mw-r" onclick="mtSheet('${esc(x.t.id)}')"><i class="d ${x.late ? 'late' : x.t.s === 'progress' ? 'pr' : ''}"></i><div class="m"><b>${esc(x.t.t)}</b><small>${esc([clDL(x.t.d), x.t.due ? 'Due ' + dmy(x.t.due) + (x.t.dt ? ' ' + apTime(x.t.dt) : '') : '', x.t.s === 'progress' ? 'In progress' : 'To do', x.late ? 'Late' : ''].filter(Boolean).join(' · '))}</small></div><span class="go">Open</span></div>`
-    : `<div class="mw-r" onclick="ERX.sel='${esc(x.s.id + '|' + (x.s.dept || ''))}';go('ers')"><i class="d ${x.late ? 'late' : 'ln'}"></i><div class="m"><b>${esc(x.l.p)}</b><small>${esc([x.l.w && x.l.h ? x.l.w + ' × ' + x.l.h + ' ft' : '', x.l.qty ? 'Qty ' + x.l.qty : '', x.l.area, x.late ? 'Late' : ''].filter(Boolean).join(' · '))}</small></div><span class="go">Open</span></div>`;
+    : `<div class="mw-r" onclick="ERX.sel='${esc(x.s.id + '|' + (x.s.dept || ''))}';go('ers')"><i class="d ${x.late ? 'late' : 'ln'}"></i><div class="m"><b>${esc(x.l.p)}</b><small>${esc([x.l.w && x.l.h ? erSize(x.l) : '', x.l.qty ? 'Qty ' + x.l.qty : '', x.l.grp || x.l.area, x.late ? 'Late' : ''].filter(Boolean).join(' · '))}</small></div><span class="go">Open</span></div>`;
   const NO = {}; for (const x of items) if (x.s) { if (x.s.no) NO[x.s.no] = x.g; if (x.s.ev?.name) NO[x.s.ev.name] = x.g; }
   for (const s of ERD?.sheets || []) { const nm = s.ev?.name; if (nm) { if (s.no && !NO[s.no]) NO[s.no] = nm; if (!NO[nm]) NO[nm] = nm; } }
   for (const x of items) if (x.k === 't' && x.g) { const z = NO[x.g] ? x.g : Object.keys(NO).find((q) => q && q.length > 3 && String(x.g).includes(q)); if (z) { x.g = NO[z]; if (!x.s) x.s0 = (ERD?.sheets || []).find((s) => s.no === z || s.ev?.name === NO[z]); } }
   const G = new Map(); for (const x of items) { const k = x.g || 'Other Work'; if (!G.has(k)) G.set(k, []); G.get(k).push(x); }
-  const groups = [...G.entries()].map(([k, l]) => { const s = l.find((x) => x.s)?.s || l.find((x) => x.s0)?.s0; const day = l.reduce((a, x) => (x.day && x.day < a ? x.day : a), '9999'); return { k, l, s, day, late: l.filter((x) => x.late).length }; })
+  const groups = [...G.entries()].map(([k, l]) => { l.sort((a, b) => String(a.day).localeCompare(String(b.day)) || String(b.t?.last?.at || '').localeCompare(String(a.t?.last?.at || ''))); const s = l.find((x) => x.s)?.s || l.find((x) => x.s0)?.s0; const day = l.reduce((a, x) => (x.day && x.day < a ? x.day : a), '9999'); return { k, l, s, day, late: l.filter((x) => x.late).length }; })
     .sort((a, b) => (a.k === 'Other Work') - (b.k === 'Other Work') || (b.late > 0) - (a.late > 0) || a.day.localeCompare(b.day));
   const open0 = LS.get('mwOpen', {});
   const head = (g) => { const s = g.s, p = s?.progress || {}; const meta = [s?.no, s?.ev?.setup ? 'Setup ' + dmy(String(s.ev.setup).slice(0, 10)) : '', s?.ev?.from ? 'Event ' + dmy(s.ev.from) : '', s?.ev?.venue].filter(Boolean).join(' · ');
