@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="3.04">
+<meta name="pf-ver" content="3.05">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -916,7 +916,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.04</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.05</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -6196,5 +6196,49 @@ function colReject(id, rid) { const r = colRow(id); sheet(`<h3>Not Received</h3>
 /* new bills reach the app within seconds: the live mark also fetches Collections */
 { const _s = erSync; erSync = async function () { const r = await _s.apply(this, arguments); try { if (tab === 'collect') colRedraw(); colBadge(); if (COLL.open && $('#sub2') && colRow(COLL.open)) colOpen(COLL.open, true); } catch { /* */ } return r; }; }
 </script>
+
+<script>
+/* v3.05 (PrintFlow v11.7.1, owner 24 Dec 2026): one card per project for a person in two departments (Creative + Printing …) with each department's
+   lines in its own dropdown inside; past projects (finished / closed) under Past Projects, newest first; Events shows past projects too. */
+function erMerge(L) {
+  const M = new Map(); for (const s of L || []) { if (!M.has(s.id)) M.set(s.id, { id: s.id, s, copies: [] }); M.get(s.id).copies.push(s); }
+  const T = mwToday(), end = (s) => String(s.ev?.to || s.ev?.from || s.ev?.setup || '');
+  return [...M.values()].map((g) => { const pr = g.copies.map((c) => { const p = c.progress && c.progress.total != null ? c.progress : { total: c.secs.reduce((a, x) => a + x.lines.length, 0), done: c.secs.reduce((a, x) => a + x.lines.filter((l) => (c.done || {})[l.id]).length, 0) }; return { d: c.dept, n: c.deptName || erDL(c.dept), p }; });
+    return { ...g, pr, total: pr.reduce((a, x) => a + (x.p.total || 0), 0), done: pr.reduce((a, x) => a + (x.p.done || 0), 0), closed: !!g.s.closed, past: !!g.s.closed || (end(g.s) && end(g.s) < T), end: end(g.s), rev: Math.max(...g.copies.map((c) => c.rev || 0)) }; });
+}
+function erMCard(g) {
+  const s = g.s, seen = erSeen(), nw = (seen[s.id] ?? -1) < g.rev && !g.past;
+  return `<div class="er-c" onclick="ERX.sel='${esc(s.id)}';render()"><div class="er-row"><b>${esc(s.ev.name)}</b><span class="sp"></span>${g.closed ? '<span class="er-p">Closed</span>' : nw ? '<span class="er-p w">New</span>' : ''}</div><small>${esc(s.no)} · ${esc(s.client.name)}</small><small>${[s.ev.setup ? 'Setup ' + erDmy(s.ev.setup) : '', s.ev.from ? 'Event ' + erDmy(s.ev.from) : '', s.ev.venue].filter(Boolean).map(esc).join(' · ')}</small>
+    <div>${g.pr.map((x) => `<span class="er-p bl">${esc(x.n)} ${x.p.done}/${x.p.total}</span>`).join('')}<span class="er-p">Rev ${g.rev}</span></div>${g.total ? `<div class="pj-bar" style="margin-top:8px"><i class="${g.done >= g.total ? 'ok' : ''}" style="width:${Math.round((g.done / g.total) * 100)}%"></i></div>` : ''}</div>`;
+}
+erDeptList = function () {
+  const L = ERD.sheets || []; const agoL = ERD?.at ? `<div class="muted" style="font-size:12px;margin:2px 4px 10px">Lists from the Master PC · ${esc(ago(ERD.at))}${Date.now() - Date.parse(ERD.at) > 30 * 60000 ? ' – <a onclick="erSync(true)" style="color:var(--pri);font-weight:600">Check now</a>' : ''}</div>` : '';
+  if (!L.length) return agoL + '<div class="iv-empty">No project for your department yet.</div>';
+  const G = erMerge(L), act = G.filter((g) => !g.past).sort((a, b) => String(a.s.ev?.setup || a.s.ev?.from || '').localeCompare(String(b.s.ev?.setup || b.s.ev?.from || ''))), old = G.filter((g) => g.past).sort((a, b) => b.end.localeCompare(a.end));
+  return agoL + (act.length ? act.map(erMCard).join('') : '<div class="iv-empty">No open project right now.</div>') + (old.length ? `<details class="mwg v35-past" ${act.length ? '' : 'open'}><summary><div class="t"><b>Past Projects (${old.length})</b><small>Finished or closed – newest first</small></div></summary>${old.map(erMCard).join('')}</details>` : '');
+};
+{ const _one = erDeptOne; erDeptOne = function () {
+  const id = String(ERX.sel || '').split('|')[0], cps = (ERD.sheets || []).filter((x) => x.id === id);
+  if (cps.length < 2) { const h = _one.apply(this, arguments); return cps[0]?.closed ? h.replace('<div class="er-c">', `<div class="er-al" style="background:#f2f4f7;border-color:#d0d5dd;color:#344054"><b>Closed</b> – view only</div><div class="er-c">`).replace(/class="er-dn /g, 'disabled class="er-dn ') : h; }
+  const keep = ERX.sel; let out = '';
+  try { cps.forEach((c, i) => { ERX.sel = c.id + '|' + (c.dept || ''); let h = _one.apply(this, arguments); const p = erMerge([c])[0].pr[0];
+    if (i > 0) h = h.replace(/^\s*<button[^>]*>‹ All Projects<\/button>\s*<div class="er-c">[\s\S]*?<\/div>/, '');
+    const head = i === 0 ? (h.match(/^\s*<button[^>]*>‹ All Projects<\/button>\s*<div class="er-c">[\s\S]*?<\/div>/) || [''])[0] : '';
+    if (i === 0) { out += head.replace('onclick="ERX.sel=null;render()"', 'onclick="ERX.sel=null;render()"') + (c.closed ? '<div class="er-al" style="background:#f2f4f7;border-color:#d0d5dd;color:#344054"><b>Closed</b> – view only</div>' : ''); h = h.slice(head.length); }
+    if (c.closed) h = h.replace(/class="er-dn /g, 'disabled class="er-dn ');
+    out += `<details class="mwg v35-dep" open><summary><div class="t"><b>${esc(p.n)}</b><small>${p.p.done} of ${p.p.total} done</small></div></summary>${h}</details>`; }); }
+  finally { ERX.sel = keep; }
+  return out;
+}; }
+/* Events: the department's projects once each – upcoming / live on Live, finished and closed on Past */
+{ const _e = vEvents; vEvents = function () {
+  if (FEED?.ersMode !== 'dept') return _e.apply(this, arguments);
+  const was = ERD?.sheets; let h; try { if (ERD) ERD.sheets = []; h = _e.apply(this, arguments); } finally { if (ERD) ERD.sheets = was; }
+  const G = erMerge(was || []), L = evTab === 'past' ? G.filter((g) => g.past).sort((a, b) => b.end.localeCompare(a.end)).slice(0, 40) : G.filter((g) => !g.past).sort((a, b) => String(a.s.ev?.setup || a.s.ev?.from || '').localeCompare(String(b.s.ev?.setup || b.s.ev?.from || ''))).slice(0, 20);
+  if (!L.length) return h;
+  return `<div class="mw-h">${evTab === 'past' ? 'Your Past Projects' : 'Your Projects'}</div>${L.map((g) => { const s = g.s; return `<div class="pj-c" onclick="ERX.sel='${esc(s.id)}';go('ers')"><div class="h"><b>${esc(s.ev?.name || '')}</b><span>${g.total ? `${g.done}/${g.total}` : ''}</span></div><small>${esc([s.no, s.client?.name, s.ev?.setup ? 'Setup ' + dmy(String(s.ev.setup).slice(0, 10)) : '', s.ev?.from ? 'Event ' + dmy(s.ev.from) : '', s.ev?.venue, g.pr.map((x) => x.n).join(' + '), g.closed ? 'Closed' : ''].filter(Boolean).join(' · '))}</small>${g.total ? `<div class="pj-bar"><i class="${g.done >= g.total ? 'ok' : ''}" style="width:${Math.round((g.done / g.total) * 100)}%"></i></div>` : ''}</div>`; }).join('')}` + h;
+}; }
+</script>
+<style>.v35-dep>summary,.v35-past>summary{list-style:none}.v35-dep{margin-top:10px}.v35-past{margin-top:14px}.er-dn[disabled]{opacity:.45;pointer-events:none}</style>
 </body>
 </html>
