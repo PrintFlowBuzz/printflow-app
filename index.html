@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="3.05">
+<meta name="pf-ver" content="3.06">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -916,7 +916,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.05</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.06</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -6240,5 +6240,42 @@ erDeptList = function () {
 }; }
 </script>
 <style>.v35-dep>summary,.v35-past>summary{list-style:none}.v35-dep{margin-top:10px}.v35-past{margin-top:14px}.er-dn[disabled]{opacity:.45;pointer-events:none}</style>
+<script>
+/* v3.06 (PrintFlow 11.9.0): steady screens: when a part of the page is drawn again with new content (a refresh in the background), the screen does not
+      jump or blink – the scroll position stays, the height is held until the new content is in, and pictures that were already
+      on the screen are kept (not loaded again, so they do not flash). */
+(function () {
+  const D = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML'); if (!D || !D.set || window.__pfSteady) return; window.__pfSteady = true;
+  const scrollers = (el) => { const out = []; for (let p = el; p && p !== document.documentElement; p = p.parentElement) if (p.scrollTop > 0) out.push([p, p.scrollTop]); return out; };
+  Object.defineProperty(Element.prototype, 'innerHTML', {
+    configurable: true, enumerable: D.enumerable,
+    get() { return D.get.call(this); },
+    set(v) {
+      const s = String(v);
+      if (!this.isConnected || s.length < 1500 || !this.firstElementChild || this.closest('[data-pf-nosteady]')) { D.set.call(this, s); return; }
+      const before = D.get.call(this); if (before === s) { D.set.call(this, s); return; } /* the older skip decides */
+      const wy = window.scrollY, sc = scrollers(this), h = this.offsetHeight;
+      const imgs = new Map(); this.querySelectorAll('img[src]').forEach((im) => { const k = im.getAttribute('src'); if (k && im.complete && im.naturalWidth && !imgs.has(k)) imgs.set(k, im); });
+      if (h > 40) this.style.minHeight = h + 'px';
+      D.set.call(this, s);
+      if (imgs.size) this.querySelectorAll('img[src]').forEach((n) => { const o = imgs.get(n.getAttribute('src')); if (!o) return; imgs.delete(n.getAttribute('src'));
+        for (const a of [...o.attributes]) if (!n.hasAttribute(a.name)) o.removeAttribute(a.name);
+        for (const a of [...n.attributes]) if (o.getAttribute(a.name) !== a.value) o.setAttribute(a.name, a.value);
+        n.replaceWith(o); });
+      for (const [p, t] of sc) if (p.scrollTop !== t) p.scrollTop = t;
+      if (window.scrollY !== wy) window.scrollTo(window.scrollX, wy);
+      if (h > 40) { const el = this; requestAnimationFrame(() => setTimeout(() => { el.style.minHeight = ''; }, 250)); }
+    },
+  });
+})();
+</script>
+<script>
+/* v3.06 (PrintFlow 11.9.0): only Finance makes the final bill – Sales asks Finance */
+(function () { if (typeof erDocs !== 'function') return; const _d = erDocs;
+  erDocs = function (s) { let h = _d(s); const me = (typeof ME === 'function' && ME()) || {}, fin = FEED.ersMode === 'finance' || ['ceo', 'director', 'admin'].includes(String(me.role || ''));
+    if (FEED.ersMode === 'sales' && !fin) h = h.replace(`<button class="btn" onclick="erMake('${s.id}','TI')">Make Final Bill</button>`, `<button class="btn" onclick="erDo('askFinal',{id:'${s.id}'},'Ask Finance For Final Bill – ${esc((s.ev && s.ev.name) || '').replace(/'/g, '')}')">Ask Finance For Final Bill</button>`);
+    return h; };
+})();
+</script>
 </body>
 </html>
