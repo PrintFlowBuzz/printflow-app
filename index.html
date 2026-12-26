@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="3.07">
+<meta name="pf-ver" content="3.08">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -916,7 +916,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.07</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.08</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -6335,6 +6335,42 @@ function u2Swipe(d) {
     r.addEventListener('click', () => { if (moved) return; if (r.dataset.open) { r.dataset.open = ''; r.style.transform = ''; return; } if (r.dataset.k === 'd' || r.dataset.i === '') return; u2OpenRow(r.dataset.k, +r.dataset.i); });
   });
 }
+</script>
+<script>
+/* ===== v3.08 (PrintFlow 11.11.0): Inventory as product cards – the same product in different sizes is one card (sizes as chips).
+   Groups come from the Master (inventory.js productOf: pk / pn / vl). Tap a size chip to open that size; tap the card to see every size. */
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `.ipc{margin:10px 0 0;background:#fff;border:1px solid #e7eaf0;border-radius:16px;padding:13px}.ipc-t{display:flex;gap:11px;align-items:center}.ipc-p{width:48px;height:48px;border-radius:12px;background:#eef4ff;color:#1d4ed8;font-weight:800;display:grid;place-items:center;flex:none;overflow:hidden}.ipc-p img{width:100%;height:100%;object-fit:cover}.ipc-p svg{width:24px;height:24px}
+.ipc-t .m{flex:1;min-width:0}.ipc-t b{display:block;font-size:16px;color:#101828;overflow-wrap:anywhere}.ipc-t small{font-size:12.5px;color:#667085}.ipc-t em{font-style:normal;font-size:20px;font-weight:800;color:#101828;text-align:right;white-space:nowrap}.ipc-t em small{display:block;font-size:11px;font-weight:600}
+.ipc-v{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.ipc-v button{border:0;font-size:12.5px;font-weight:700;border-radius:8px;padding:5px 8px;background:#f2f4f7;color:#344054}.ipc-v button i{font-style:normal;color:#1d4ed8;margin-left:4px}.ipc-v button.z{background:#fef3f2;color:#b42318}.ipc-v button.z i{color:#b42318}.ipc-v button.lo{background:#fffaeb;color:#b54708}.ipc-v button.lo i{color:#b54708}
+.ipc-ev{font-size:12.5px;color:#b54708;font-weight:700;margin-top:6px}`;
+  document.head.appendChild(st);
+})();
+function ipcCards(list) {
+  const G = new Map();
+  for (const it of list) { const k = it.pk || (typeof ivPKey === 'function' ? ivPKey(it) : 'i:' + it.id); const g = G.get(k) || { k, name: it.pn || (typeof ivPName === 'function' ? ivPName(it) : it.name), unit: it.unit, items: [] }; g.items.push(it); G.set(k, g); }
+  for (const g of G.values()) g.items.sort((a, b) => (parseFloat(b.vl) || 0) - (parseFloat(a.vl) || 0) || String(a.vl || '').localeCompare(String(b.vl || '')));
+  return [...G.values()];
+}
+function ipcCard(g) {
+  const ins = g.items.reduce((a, x) => a + (x.n.inStore || 0), 0), ev = g.items.reduce((a, x) => a + (x.n.atEvents || 0), 0), first = g.items.find((x) => x.pic) || g.items[0], k = first.id + '@' + (first.picAt || '');
+  const un = g.unit === 'roll' ? 'rolls' : g.unit === 'sheet' ? 'sheets' : g.unit;
+  const kind = g.items.every((x) => !/\d/.test(x.vl || x.size || '')) ? 'kinds' : 'sizes';
+  const ini = g.name.split(/\s+/).map((w) => w[0] || '').join('').slice(0, 2).toUpperCase();
+  const many = g.items.length > 1 || (g.items[0].vl && g.items[0].vl !== g.name);
+  return `<div class="ipc"><div class="ipc-t" onclick="ivOpen('${esc(g.items[0].id)}')"><div class="ipc-p iv-th" data-k="${esc(k)}">${first.pic && typeof IVP !== 'undefined' && IVP[k] ? `<img src="${IVP[k]}" alt="">` : esc(ini)}</div><div class="m"><b>${esc(g.name)}</b><small>${g.items.length > 1 ? g.items.length + ' ' + kind : esc([first.code, first.size].filter(Boolean).join(' · '))}</small></div><em>${ivN(ins)}<small>${esc(un)} in store</small></em></div>
+    ${many ? `<div class="ipc-v">${g.items.map((x) => `<button class="${!(x.n.inStore > 0) ? 'z' : x.n.low ? 'lo' : ''}" onclick="ivOpen('${esc(x.id)}')">${esc(x.vl || x.size || 'Standard')}<i>${ivN(x.n.inStore)}</i></button>`).join('')}</div>` : ''}${ev ? `<div class="ipc-ev">${ivN(ev)} at events</div>` : ''}</div>`;
+}
+{ const _l = ivListHtml; ivListHtml = function () {
+  if (IVS.seg !== 'stock' || !IVD) return _l();
+  const list = ivItems(); if (!list.length) return _l();
+  const cats = IVD.categories.filter((c) => !c.parent), out = [];
+  for (const c of cats) { const xs = list.filter((x) => x.cat === c.id); if (!xs.length) continue; const cards = ipcCards(xs), shut = IVS.shut[c.id] && !IVS.q;
+    out.push(`<div class="iv-g ${shut ? 'shut' : ''}"><div class="iv-gh" onclick="IVS.shut['${c.id}']=!IVS.shut['${c.id}'];this.parentNode.classList.toggle('shut')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg>${esc(c.name)}<small>${cards.length} product${cards.length === 1 ? '' : 's'}</small></div><div class="iv-gl">${cards.map(ipcCard).join('')}</div></div>`); }
+  const rest = list.filter((x) => !cats.some((c) => c.id === x.cat)); if (rest.length) out.push(`<div class="iv-g"><div class="iv-gh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg>Others<small>${rest.length}</small></div><div class="iv-gl">${ipcCards(rest).map(ipcCard).join('')}</div></div>`);
+  return out.join('') || _l();
+}; }
 </script>
 </body>
 </html>
