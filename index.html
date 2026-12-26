@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="3.06">
+<meta name="pf-ver" content="3.07">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -916,7 +916,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.06</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.07</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -6276,6 +6276,65 @@ erDeptList = function () {
     if (FEED.ersMode === 'sales' && !fin) h = h.replace(`<button class="btn" onclick="erMake('${s.id}','TI')">Make Final Bill</button>`, `<button class="btn" onclick="erDo('askFinal',{id:'${s.id}'},'Ask Finance For Final Bill – ${esc((s.ev && s.ev.name) || '').replace(/'/g, '')}')">Ask Finance For Final Bill</button>`);
     return h; };
 })();
+</script>
+<script>
+/* ===== v3.07 (PrintFlow 11.10.0): one Updates list – the bell opens it on every screen. Same items, counts and Noted as the person's PC login.
+   Swipe a row to the left: Noted / Done (To Do) or Clear (Messages). Noted is saved on the Master, so the PC clears too. */
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `#upb{position:relative}#upb em{position:absolute;top:-5px;right:-6px;background:#d92d20;color:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:1px 6px;font-style:normal;line-height:16px}
+.u2-t{display:flex;gap:6px;padding:4px 14px 6px;flex-wrap:nowrap}.u2-t button{border:0;padding:7px 12px;border-radius:999px;font-size:13.5px;font-weight:700;background:#e9edf3;color:#475467;white-space:nowrap}.u2-t button.on{background:#101828;color:#fff}.u2-t b{margin-left:5px}
+.u2-s{margin:10px 12px 0;background:#fff;border-radius:16px;border:1px solid #e7eaf0;overflow:hidden}.u2-s>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:12px 14px;font-weight:800;font-size:14.5px;color:#344054}.u2-s>summary::-webkit-details-marker{display:none}.u2-s>summary small{background:#f2f4f7;border-radius:999px;padding:0 8px;font-size:12px;color:#475467}.u2-s>summary i{margin-left:auto;font-style:normal;color:#667085;transition:transform .15s}.u2-s:not([open])>summary i{transform:rotate(-90deg)}
+.u2-w{position:relative;border-top:1px solid #f2f4f7;overflow:hidden}.u2-a{position:absolute;top:0;right:0;bottom:0;display:flex}.u2-a button{border:0;width:84px;color:#fff;font-weight:800;font-size:14px}.u2-r{position:relative;background:#fff;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;transition:transform .18s;touch-action:pan-y}
+.u2-r .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:800;flex:none;background:#eef4ff;color:#1d4ed8;font-size:13px}.u2-r .ic.u{background:#fef3f2;color:#b42318}.u2-r .ic.m{background:#f2f4f7;color:#475467}.u2-r .ic.d{background:#ecfdf3;color:#067647}
+.u2-r .t{flex:1;min-width:0}.u2-r b{display:block;font-size:15px;color:#101828;line-height:1.3;overflow-wrap:anywhere}.u2-r small{display:block;font-size:12.5px;color:#667085;margin-top:2px;overflow-wrap:anywhere}.u2-r small.w{color:#067647;font-weight:700}.u2-w.no .u2-r{opacity:.6}
+.u2-e{padding:22px 16px;text-align:center;color:#667085}.u2-all{display:block;margin:12px auto 18px;border:1px solid #d0d5dd;background:#fff;border-radius:10px;padding:9px 14px;font-weight:700;color:#344054}`;
+  document.head.appendChild(st);
+})();
+const U2 = { tab: 'act', gone: {} };
+function u2In() { const m = typeof ME === 'function' ? ME() : null; return (m && m.inbox) || { n: 0, act: [], msg: [], done: [] }; }
+function u2N() { const x = u2In(); let n = x.n || 0; for (const id of Object.keys(U2.gone)) { if (x.act.some((a) => a.i === id && !a.no) || x.msg.some((m) => m.i === id && m.nw)) n--; } return Math.max(0, n); }
+function u2Badge() { const b = document.getElementById('upb'); if (!b) return; const n = u2N(); let em = b.querySelector('em'); if (n) { if (!em) { em = document.createElement('em'); b.appendChild(em); } em.textContent = n > 99 ? '99+' : n; } else em?.remove(); }
+{ const _sh = shell; shell = function () { const r = _sh.apply(this, arguments); try { const rf = document.getElementById('rf'); if (rf && !document.getElementById('upb')) { const b = document.createElement('button'); b.className = 'icon-btn'; b.id = 'upb'; b.setAttribute('aria-label', 'Updates'); b.innerHTML = I.bell; b.onclick = u2Open; rf.before(b); } u2Badge(); } catch { /* */ } return r; }; }
+{ const _r = render; render = function () { const r = _r.apply(this, arguments); try { u2Badge(); if (document.getElementById('u2')) u2Draw(); } catch { /* */ } return r; }; }
+function u2Noted(ids, all) {
+  for (const id of ids) U2.gone[id] = 1; u2Draw(); u2Badge();
+  meDo('me_task', { id: 'nt:' + (all ? (all === 'act' ? '*act' : '*notes') : ids.join(',')), act: 'comment', note: '' }, all ? 'Noted all' : 'Noted', () => { const x = u2In(); for (const a of x.act) if (all === 'act' || ids.includes(a.i)) a.no = 1; for (const m of x.msg) if (all === 'notes' || ids.includes(m.i)) { m.no = 1; m.nw = 0; } x.n = Math.max(0, (x.n || 0) - ids.length); });
+}
+function u2Done(id) { const m = ME(); if ((m?.tasks || []).some((t) => t.id === id)) { u2Close(); mtSheet(id); } else toast('Open it to finish it'); }
+function u2OpenRow(kind, i) {
+  const x = u2In(); if (kind === 'a') { const a = x.act[i]; if ((ME()?.tasks || []).some((t) => t.id === a.i)) { u2Close(); return mtSheet(a.i); } if (a.ers && typeof ERX !== 'undefined') { u2Close(); ERX.sel = a.ers; go('ers'); return; } return toast('Open it on the PC'); }
+  const m = x.msg[i]; if (!m.no) u2Noted([m.i]); if (m.task && (ME()?.tasks || []).some((t) => t.id === m.task)) { u2Close(); return mtSheet(m.task); } if (m.ers && typeof ERX !== 'undefined') { u2Close(); ERX.sel = m.ers; go('ers'); }
+}
+function u2Close() { document.getElementById('u2')?.remove(); }
+function u2Open() { u2Close(); const d = document.createElement('div'); d.className = 'sub'; d.id = 'u2'; document.body.appendChild(d); u2Draw(); }
+function u2Ago(t) { const m = Math.round((Date.now() - Date.parse(t)) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; }
+function u2Draw() {
+  const d = document.getElementById('u2'); if (!d) return; const x = u2In(), keep = d.scrollTop;
+  const act = x.act.map((a, i) => ({ ...a, _i: i, no: a.no || U2.gone[a.i] })), msg = x.msg.map((m, i) => ({ ...m, _i: i, no: m.no || U2.gone[m.i] }));
+  const liveA = act.filter((a) => !a.no), liveM = msg.filter((m) => !m.no), d0 = new Date(); d0.setHours(0, 0, 0, 0); const cut = d0.getTime();
+  const row = (kind, y, ic, cls, title, sub, btns) => `<div class="u2-w ${y.no ? 'no' : ''}">${btns ? `<div class="u2-a">${btns}</div>` : ''}<div class="u2-r" data-k="${kind}" data-i="${y._i ?? ''}"><span class="ic ${cls}">${ic}</span><div class="t"><b>${esc(title)}</b>${sub}</div></div></div>`;
+  const aRow = (a) => row('a', a, a.k === 'urgent' ? '!' : a.ty === 'appr' ? 'OK' : '✓', a.k === 'urgent' ? 'u' : '', a.t, `<small>${esc(a.s || '')}</small>`, a.no ? '' : `<button style="background:#475467" onclick="u2Noted(['${esc(a.i)}'])">Noted</button>${a.ty === 'task' ? `<button style="background:#067647" onclick="u2Done('${esc(a.i)}')">Done</button>` : ''}`);
+  const mRow = (m) => row('m', m, 'i', 'm', m.t, `<small>${esc(m.x || '')}${m.x ? ' · ' : ''}${esc(u2Ago(m.at))}</small>`, m.no ? '' : `<button style="background:#475467" onclick="u2Noted(['${esc(m.i)}'])">Clear</button>`);
+  const dRow = (o) => row('d', o, '✓', 'd', o.t, `<small class="w">${o.st === 'cancelled' ? 'Cancelled' : o.st === 'rejected' ? 'Not approved' : o.st === 'approved' ? 'Approved' : 'Done'}${o.by ? ' by ' + esc(o.by) : ''} · ${esc(u2Ago(o.at))}</small><small>${esc(o.s || '')} · closed for everyone</small>`, '');
+  const sec = (title, list, rowFn, open) => list.length ? `<details class="u2-s" ${open ? 'open' : ''}><summary>${esc(title)}<small>${list.length}</small><i>⌄</i></summary>${list.map(rowFn).join('')}</details>` : '';
+  let body = '';
+  if (U2.tab === 'act') { const G = new Map(); for (const a of liveA) { const k = a.ev || (a.ty === 'appr' ? 'Approvals' : 'Not For An Event'); if (!G.has(k)) G.set(k, []); G.get(k).push(a); } body = [...G.entries()].map(([k, L], i) => sec(k, L, aRow, i < 3)).join('') || '<div class="u2-e">Nothing waiting for you.</div>'; if ((x.na || 0) > liveA.length) body += `<div class="u2-e">Newest ${liveA.length} of ${x.na} shown – all are in My Work</div>`; if (liveA.length) body += '<button class="u2-all" onclick="u2Noted([],\'act\')">Noted All</button>'; }
+  else if (U2.tab === 'msg') { body = sec('Today', liveM.filter((m) => Date.parse(m.at) > cut), mRow, true) + sec('Earlier', liveM.filter((m) => Date.parse(m.at) <= cut), mRow, false) || '<div class="u2-e">No new messages.</div>'; if (liveM.length) body += '<button class="u2-all" onclick="u2Noted([],\'notes\')">Clear All Messages</button>'; }
+  else { const dn = x.done || []; body = sec('Done Today', dn.filter((o) => Date.parse(o.at) > cut), dRow, true) + sec('Earlier This Week', dn.filter((o) => Date.parse(o.at) <= cut), dRow, false) || '<div class="u2-e">Nothing finished in the last 7 days.</div>'; }
+  d.innerHTML = `<header class="top"><button class="icon-btn" onclick="u2Close()" aria-label="Back">${I.back}</button><div class="tt"><b>Updates</b><small>${u2N()} for you</small></div></header>
+    <div class="u2-t"><button class="${U2.tab === 'act' ? 'on' : ''}" onclick="U2.tab='act';u2Draw()">To Do<b>${Math.max(liveA.length, (x.na || 0) - Object.keys(U2.gone).length)}</b></button><button class="${U2.tab === 'msg' ? 'on' : ''}" onclick="U2.tab='msg';u2Draw()">Messages<b>${Math.max(0, liveM.filter((m) => m.nw).length)}</b></button><button class="${U2.tab === 'done' ? 'on' : ''}" onclick="U2.tab='done';u2Draw()">Done<b>${(x.done || []).length}</b></button></div>${body}<div style="height:30px"></div>`;
+  d.scrollTop = keep; u2Swipe(d);
+}
+function u2Swipe(d) {
+  d.querySelectorAll('.u2-r').forEach((r) => {
+    const btns = r.parentElement.querySelector('.u2-a'), w = btns ? btns.offsetWidth || btns.children.length * 84 : 0; let x0 = 0, y0 = 0, dx = 0, on = false, moved = false;
+    r.addEventListener('touchstart', (e) => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; on = !!w; moved = false; r.style.transition = 'none'; }, { passive: true });
+    r.addEventListener('touchmove', (e) => { if (!on) return; const t = e.touches[0], ddx = t.clientX - x0, ddy = t.clientY - y0; if (!moved && Math.abs(ddy) > Math.abs(ddx)) { on = false; return; } moved = true; dx = Math.max(-w, Math.min(0, ddx + (r.dataset.open ? -w : 0))); r.style.transform = `translateX(${dx}px)`; }, { passive: true });
+    r.addEventListener('touchend', () => { r.style.transition = ''; if (!moved) return; const open = dx < -w / 2; r.dataset.open = open ? '1' : ''; r.style.transform = open ? `translateX(-${w}px)` : ''; });
+    r.addEventListener('click', () => { if (moved) return; if (r.dataset.open) { r.dataset.open = ''; r.style.transform = ''; return; } if (r.dataset.k === 'd' || r.dataset.i === '') return; u2OpenRow(r.dataset.k, +r.dataset.i); });
+  });
+}
 </script>
 </body>
 </html>
