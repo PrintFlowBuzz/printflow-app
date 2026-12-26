@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="3.08">
+<meta name="pf-ver" content="3.09">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -916,7 +916,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.08</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.09</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -6371,6 +6371,59 @@ function ipcCard(g) {
   const rest = list.filter((x) => !cats.some((c) => c.id === x.cat)); if (rest.length) out.push(`<div class="iv-g"><div class="iv-gh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg>Others<small>${rest.length}</small></div><div class="iv-gl">${ipcCards(rest).map(ipcCard).join('')}</div></div>`);
   return out.join('') || _l();
 }; }
+
+/* ===== v3.09 (PrintFlow 11.12.0): Rentals – Rental Departments rent their own items to outside clients (not events).
+   Management / Finance see every department with money; a Head his own (records payments); members theirs without money.
+   The data rides the work feed (me.rent); changes go as me_task "comment" with id rn:<rental> (connector unchanged). */
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `.rnc{margin:10px 0 0;background:#fff;border:1px solid #e7eaf0;border-radius:16px;padding:13px}.rnc .t{display:flex;gap:8px;align-items:flex-start}.rnc .t>div{flex:1;min-width:0}.rnc b{display:block;font-size:16px;color:#101828;overflow-wrap:anywhere}.rnc small{display:block;font-size:12.5px;color:#667085;margin-top:2px}
+.rnst{font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap}.rni{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.rni span{font-size:12.5px;font-weight:700;border-radius:8px;padding:4px 8px;background:#f2f4f7;color:#344054}.rni i{font-style:normal;color:#1d4ed8;margin-left:4px}
+.rnf{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:9px;border-top:1px solid #f2f4f7;font-size:13px;color:#475467}.rnf .sp{flex:1}.rnf a{color:#1d4ed8;font-weight:800}
+.rnk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}.rnk div{background:#fff;border:1px solid #e7eaf0;border-radius:14px;padding:10px 12px}.rnk b{display:block;font-size:20px;color:#101828}.rnk small{font-size:11px;font-weight:800;color:#667085;text-transform:uppercase;letter-spacing:.03em}.rnk .g b{color:#067647}.rnk .r b{color:#b42318}.rnk .a b{color:#b54708}
+.rnh{font-size:12px;font-weight:800;color:#667085;text-transform:uppercase;letter-spacing:.04em;margin:16px 2px 0}.rnchips{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px}.rnchips button{border:1px solid #d0d5dd;background:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;color:#344054;white-space:nowrap}.rnchips button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.rnbtn{display:block;width:100%;border:0;border-radius:12px;padding:13px;background:#1d4ed8;color:#fff;font-weight:800;font-size:15px;margin-top:10px}.rnbtn.o{background:#fff;color:#1d4ed8;border:1px solid #d0d5dd}`;
+  document.head.appendChild(st);
+})();
+const RNA = { chip: 'all' }, RN_SN = { book: ['#175cd3', '#eff8ff'], out: ['#067647', '#ecfdf3'], late: ['#b42318', '#fef3f2'], back: ['#b54708', '#fffaeb'], billed: ['#6941c6', '#f4f3ff'], paid: ['#067647', '#ecfdf3'] };
+const rnaInr = (n) => '₹ ' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+const rnaD = (d) => { const t = new Date(d + 'T00:00:00'); return isNaN(t) ? d : t.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }); };
+function rnaData() { const m = ME(); return m && m.rent ? m.rent : null; }
+function rnaOpen() { rnaClose(); const d = document.createElement('div'); d.className = 'sub'; d.id = 'rna'; document.body.appendChild(d); rnaDraw(); }
+function rnaClose() { document.getElementById('rna')?.remove(); }
+function rnaRow(r) { const c = RN_SN[r.st] || ['#475467', '#f2f4f7'];
+  return `<div class="rnc" onclick="rnaRent('${esc(r.i)}')"><div class="t"><div><b>${esc(r.c)}</b><small>${esc(r.no)} · ${esc(r.dn)} · ${esc(rnaD(r.f))} – ${esc(rnaD(r.t))}</small></div><span class="rnst" style="color:${c[0]};background:${c[1]}">${esc(r.late ? r.late + ' Days Late' : r.sn)}</span></div><div class="rni">${r.it.map(([n, q]) => `<span>${esc(n)}<i>${q}</i></span>`).join('')}</div>
+    <div class="rnf">${r.tot != null ? `<b style="font-size:14px;display:inline">${rnaInr(r.tot)}</b>${r.due ? `<span style="color:#b54708;font-weight:700">due ${rnaInr(r.due)}</span>` : ''}` : `<span>${esc(r.st === 'book' ? 'Goes out ' + rnaD(r.f) : 'Due back ' + rnaD(r.t))}</span>`}<span class="sp"></span><a>Open</a></div></div>`; }
+function rnaDraw() {
+  const d = document.getElementById('rna'); if (!d) return; const R = rnaData();
+  if (!R) { d.innerHTML = `<header class="top"><button class="icon-btn" onclick="rnaClose()" aria-label="Back">${I.back}</button><div class="tt"><b>Rentals</b></div></header><main><div class="empty">No Rental Department for you.</div></main>`; return; }
+  const ds = R.depts, chip = RNA.chip, rows = R.rows.filter((r) => chip === 'all' || r.d === chip), sd = ds.filter((x) => chip === 'all' || x.k === chip), money = sd.some((x) => x.s), sum = (f) => sd.reduce((a, x) => a + (x.s ? x.s[f] || 0 : 0), 0);
+  const kpi = money ? `<div class="rnk"><div><b>${rnaInr(sum('billed'))}</b><small>Billed</small></div><div class="g"><b>${rnaInr(sum('paid'))}</b><small>Collected</small></div><div class="a"><b>${rnaInr(sum('due'))}</b><small>Still Due</small></div><div><b>${rnaInr(sum('held'))}</b><small>Deposits Held</small></div></div>`
+    : `<div class="rnk"><div class="g"><b>${rows.filter((r) => r.st === 'out').length}</b><small>On Rent</small></div><div class="r"><b>${rows.filter((r) => r.st === 'late').length}</b><small>Overdue</small></div></div>`;
+  const conf = R.fin && R.conf.length ? `<div class="rnh">Payments To Confirm · ${R.conf.length}</div>${R.conf.map((p) => `<div class="rnc"><div class="t"><div><b>${esc(p.c)}</b><small>${esc(p.dn)} · ${esc(p.no)} · ${esc(p.m)}${p.ref ? ' ' + esc(p.ref) : ''} · by ${esc(p.by)}</small></div><span class="rnst" style="color:#6941c6;background:#f4f3ff">${rnaInr(p.a)}</span></div><div class="rnf"><span>${p.k === 'dep' ? 'Deposit' : p.k === 'refund' ? 'Deposit refunded' : 'Payment'}</span><span class="sp"></span><a onclick="event.stopPropagation();rnaDo('${esc(p.i)}','confirm',{pay:'${esc(p.p)}'},'Payment confirmed')">Confirm</a></div></div>`).join('')}` : '';
+  const dl = R.all && chip === 'all' ? `<div class="rnh">Rental Departments</div>${ds.map((x) => `<div class="rnc" onclick="RNA.chip='${esc(x.k)}';rnaDraw()"><div class="t"><div><b>${esc(x.n)}</b><small>${x.open} open${x.late ? ` · ${x.late} overdue` : ''}</small></div>${x.s ? `<span class="rnst" style="color:${x.s.due ? '#b54708' : '#067647'};background:${x.s.due ? '#fffaeb' : '#ecfdf3'}">${x.s.due ? 'Due ' + rnaInr(x.s.due) : 'All Collected'}</span>` : ''}</div>${x.s ? `<div class="rnf"><span>Billed <b style="display:inline;font-size:13px">${rnaInr(x.s.billed)}</b></span><span class="sp"></span><a>Open</a></div>` : ''}</div>`).join('')}` : '';
+  d.innerHTML = `<header class="top"><button class="icon-btn" onclick="rnaClose()" aria-label="Back">${I.back}</button><div class="tt"><b>${R.all ? 'Rental Departments' : 'Rentals'}</b><small>${rows.length} open</small></div></header><main>
+    ${ds.length > 1 ? `<div class="rnchips"><button class="${chip === 'all' ? 'on' : ''}" onclick="RNA.chip='all';rnaDraw()">All</button>${ds.map((x) => `<button class="${chip === x.k ? 'on' : ''}" onclick="RNA.chip='${esc(x.k)}';rnaDraw()">${esc(x.n.replace(/ Rentals$/i, ''))}</button>`).join('')}</div>` : ''}
+    ${kpi}${conf}${dl}<div class="rnh">Open Rentals · ${rows.length}</div>${rows.length ? rows.map(rnaRow).join('') : '<div class="empty">No open rental.</div>'}</main>`;
+}
+function rnaRent(id) {
+  const R = rnaData(), r = R?.rows.find((x) => x.i === id); if (!r) return; const dp = R.depts.find((x) => x.k === r.d) || {};
+  const btns = [r.st === 'book' ? `<button class="rnbtn" onclick="closeSheet();rnaDo('${esc(id)}','markOut',{},'Marked out')">Mark Out</button>` : '',
+    ['out', 'late'].includes(r.st) ? `<button class="rnbtn" onclick="closeSheet();rnaDo('${esc(id)}','markBack',{},'Returned – all good')">Mark Returned – All Good</button><div class="small-note" style="margin-top:6px;color:#667085">Damaged or missing pieces: do the Return Check on the PC.</div>` : '',
+    dp.pay && r.bill && r.due > 0 ? `<button class="rnbtn" onclick="rnaPay('${esc(id)}')">Record Payment</button>` : '',
+    r.ph ? `<a class="rnbtn o" style="text-align:center;text-decoration:none" href="tel:${esc(String(r.ph).replace(/[^\d+]/g, ''))}">Call Client</a>` : ''].join('');
+  sheet(`<h3>${esc(r.c)}</h3><div class="rnc" style="margin-top:0"><small>${esc(r.no)} · ${esc(r.dn)} · ${esc(rnaD(r.f))} – ${esc(rnaD(r.t))}</small><div class="rni">${r.it.map(([n, q]) => `<span>${esc(n)}<i>${q}</i></span>`).join('')}</div>${r.tot != null ? `<div class="rnf"><span>${r.bill ? 'Bill ' + esc(r.bill) : 'Estimate'}</span><span class="sp"></span><b style="display:inline;font-size:15px">${rnaInr(r.tot)}</b></div>${r.bill ? `<div class="rnf"><span>Balance due</span><span class="sp"></span><b style="display:inline;font-size:15px;color:${r.due ? '#b54708' : '#067647'}">${rnaInr(r.due)}</b></div>` : ''}${r.wait ? `<div class="rnf"><span>Waiting for Finance</span><span class="sp"></span><b style="display:inline;color:#6941c6">${rnaInr(r.wait)}</b></div>` : ''}` : ''}</div>${btns}`);
+}
+function rnaPay(id) {
+  const r = rnaData()?.rows.find((x) => x.i === id); if (!r) return;
+  sheet(`<h3>Record Payment</h3><div class="small-note">${esc(r.c)} · due ${rnaInr(r.due)}</div><label class="lbl">Amount<input id="rna-a" inputmode="decimal" value="${esc(r.due || '')}"></label><label class="lbl">How<select id="rna-m"><option>UPI</option><option>Cash</option><option>Cheque</option><option>Bank Transfer</option></select></label><label class="lbl">Reference / Cheque No<input id="rna-r"></label><button class="rnbtn" data-ok="1">Record Payment</button>`,
+    (b) => { const amt = b.querySelector('#rna-a').value; if (!(Number(amt) > 0)) return toast('Enter the amount'); const args = { kind: 'pay', amt, mode: b.querySelector('#rna-m').value, ref: b.querySelector('#rna-r').value }; b.remove(); rnaDo(id, 'pay', args, 'Payment recorded'); });
+}
+function rnaDo(id, fn, args, label) { meDo('me_task', { id: 'rn:' + id, act: 'comment', note: JSON.stringify({ fn, args }) }, label, () => { setTimeout(rnaDraw, 50); }); }
+/* the Rentals card on the first screen for everyone with a Rental Department (or Management / Finance) */
+{ const _r = render; render = function () { const out = _r.apply(this, arguments); try { const R = rnaData(), v = document.querySelector('#main .view'); if (R && v && tab === tabsFor()[0][0] && !v.querySelector('.rn-home')) { const ds = R.depts, money = ds.some((x) => x.s), due = ds.reduce((a, x) => a + (x.s ? x.s.due : 0), 0), open = ds.reduce((a, x) => a + x.open, 0), late = ds.reduce((a, x) => a + x.late, 0);
+  const el = document.createElement('div'); el.className = 'rnc rn-home'; el.onclick = rnaOpen; el.innerHTML = `<div class="t"><div><b>Rentals</b><small>${open} open${late ? ` · ${late} overdue` : ''}${R.fin && R.conf.length ? ` · ${R.conf.length} to confirm` : ''}</small></div>${money ? `<span class="rnst" style="color:${due ? '#b54708' : '#067647'};background:${due ? '#fffaeb' : '#ecfdf3'}">${due ? 'Due ' + rnaInr(due) : 'All Collected'}</span>` : ''}</div><div class="rnf"><span>${ds.map((x) => esc(x.n)).join(' · ')}</span><span class="sp"></span><a>Open</a></div>`;
+  const sb = v.querySelector('.syncbar, .sync-bar'); if (sb) sb.after(el); else v.prepend(el); } if (document.getElementById('rna')) rnaDraw(); } catch (e) { console.warn(e); } return out; }; }
 </script>
 </body>
 </html>
