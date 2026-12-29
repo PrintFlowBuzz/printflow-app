@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="3.10">
+<meta name="pf-ver" content="3.11">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -916,7 +916,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.10</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.11</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -6498,6 +6498,74 @@ function nlaHelp() { sheet(`<h3>How Today Works</h3><div class="nla-hp"><p><b>Ne
     document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === tab)); $('#tt').textContent = 'Today'; $('#ts').textContent = `Updated ${ago(new Date(LS.get('feedAt', Date.now())).toISOString())}`;
     $('#main').innerHTML = `<div class="view">${syncBar()}${vNlToday()}</div>`; try { badge(); barMark(); } catch { /* */ } try { u2Badge(); } catch { /* */ } return; }
   return _r(); }; }
+</script>
+<script>
+/* ===== v3.11 (PrintFlow 11.14.0): bills – With GST / Without GST must be chosen, one bill per request, Cancel / Delete a bill,
+   Records counts only active bills, payments with Edit / Delete. Actions go through Edit Amounts (connector unchanged). */
+(function () { const st = document.createElement('style'); st.textContent = `
+.bxa-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 8px}.bxa-g button{text-align:left;border:1.5px solid #d0d5dd;background:#fff;border-radius:12px;padding:10px 12px;font:inherit}.bxa-g b{display:block;font-size:15px}.bxa-g small{display:block;color:#667085;font-size:12px;margin-top:2px}.bxa-g button.on{border-color:#1d4ed8;background:#eef4ff}
+.bxa-q{font-size:13px;font-weight:800;color:#b54708;margin-top:8px}.bxa-k{display:flex;gap:8px;align-items:center;font-size:13px;color:#475467;margin-bottom:8px}
+.bxa-cx{opacity:.6}.bxa-cx b{text-decoration:line-through}.bxa-c{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;background:#fef3f2;color:#b42318;text-decoration:none}
+.bxa-a{display:flex;gap:8px;margin-top:8px}.bxa-a button{flex:1;border:1px solid #d0d5dd;background:#fff;border-radius:10px;padding:9px;font-weight:700;font-size:14px;color:#344054}.bxa-a button.d{color:#b42318;border-color:#fecdca}
+.bxa-p{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #f2f4f7}.bxa-p small{flex:1;min-width:0}.bxa-p button{border:1px solid #d0d5dd;background:#fff;border-radius:9px;padding:6px 10px;font-weight:700;font-size:13px}`; document.head.appendChild(st); })();
+const bxaRid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const bxaLive = (s) => (s.docs || []).filter((d) => !d.cx);
+const bxaNm = (d) => (d.kind === 'PI' ? 'Proforma Invoice' : d.kind === 'NI' ? 'Invoice (No GST)' : 'Tax Invoice');
+const bxaFin = () => FEED.ersMode === 'finance';
+const bxaMay = (d) => (d.kind === 'PI' ? ['sales', 'finance'].includes(FEED.ersMode) : bxaFin());
+function bxaDo(id, bx, label) { return erDo('editMoney', { id, bx }, label); }
+/* Make: GST must be chosen (the project's remembered choice is pre-picked) */
+{ const _m = erMake; erMake = function (id, kind) {
+  const r = _m.apply(this, arguments);
+  try { const b = [...document.querySelectorAll('.sheet-bg')].pop(), g = b?.querySelector('#v98-g'), mk = b?.querySelector('#v97-mk'), s = (ERD.sheets || []).find((x) => x.id === id); if (!g || !mk || !s) return r;
+    const rid = bxaRid(); let keep = false, picked = s.gstDef === 'gst' ? '1' : s.gstDef === 'nogst' ? '0' : '';
+    const lab = g.closest('label'); lab.style.display = 'none';
+    lab.insertAdjacentHTML('beforebegin', `<div class="bxa-q">Tax On This Bill – choose one</div><div class="bxa-g"><button type="button" data-g="1"><b>With GST</b><small>${kind === 'PI' ? 'Proforma with GST' : 'Tax Invoice'}</small></button><button type="button" data-g="0"><b>Without GST</b><small>${kind === 'PI' ? 'Proforma without GST' : 'Invoice (No GST)'}</small></button></div><label class="bxa-k"><input type="checkbox" id="bxa-keep"> Remember for this project</label>`);
+    const paint = () => { b.querySelectorAll('.bxa-g button').forEach((x) => x.classList.toggle('on', x.dataset.g === picked)); mk.disabled = !picked; if (!picked) mk.textContent = 'Choose With GST Or Without GST'; };
+    b.querySelectorAll('.bxa-g button').forEach((x) => { x.onclick = () => { picked = x.dataset.g; g.checked = picked === '1'; g.dispatchEvent(new Event('change')); paint(); }; });
+    b.querySelector('#bxa-keep').onchange = (e) => { keep = e.target.checked; };
+    if (picked) { g.checked = picked === '1'; g.dispatchEvent(new Event('change')); } paint();
+    const old = mk.onclick; mk.onclick = (e) => { if (!picked) return toast('Choose With GST or Without GST'); const _d = erDo; erDo = function (fn, args, label) { erDo = _d; if (fn === 'makeDoc') args = { ...args, rid, ...(keep ? { keepGst: true } : {}) }; else if (fn === 'editMoney' && args?.mk) args = { ...args, mk: { ...args.mk, rid, ...(keep ? { keepGst: true } : {}) } }; return _d.call(this, fn, args, label); }; try { return old.call(mk, e); } finally { erDo = _d; } };
+  } catch { /* */ }
+  return r; }; }
+/* bills: Cancelled shown; Cancel / Delete for Finance (and Sales for its Proforma) */
+{ const _d = erDocs; erDocs = function (s) {
+  let h = _d.apply(this, arguments);
+  try { for (const d of s.docs || []) { const tag = `${bxaNm(d)} ${esc(d.no)}</b>`, i = h.indexOf(tag); if (i < 0) continue; const st = h.lastIndexOf('<div class="er-c">', i);
+      if (d.cx) { h = h.slice(0, st) + '<div class="er-c bxa-cx">' + h.slice(st + 18, i + tag.length) + ' <span class="bxa-c">Cancelled</span>' + h.slice(i + tag.length); continue; }
+      if (!bxaMay(d)) continue; const end = h.indexOf('</div>', h.indexOf('</small>', i)); if (end < 0) continue;
+      const canDel = d.kind === 'PI' || (!d.cash && !(s.pays || []).some((p) => p.doc === d.id) && Date.now() - Date.parse(d.madeAt || d.at) < 864e5);
+      const acts = `<div class="bxa-a">${d.kind === 'PI' ? '' : `<button onclick="bxaCancel('${s.id}','${d.id}')">Cancel Bill</button>`}${canDel ? `<button class="d" onclick="bxaDel('${s.id}','${d.id}')">Delete</button>` : ''}</div>`;
+      const close = h.lastIndexOf('</div>', h.indexOf('<div class="er-c', i + 1) > 0 ? h.indexOf('<div class="er-c', i + 1) : h.length); if (close > i) h = h.slice(0, close) + acts + h.slice(close); } } catch { /* */ }
+  return h; }; }
+function bxaCancel(id, docId) { const s = (ERD.sheets || []).find((x) => x.id === id), d = s && (s.docs || []).find((x) => x.id === docId); if (!d) return;
+  sheet(`<h3>Cancel ${bxaNm(d)} ${esc(d.no)}?</h3><div class="small-note">It stays in the records marked Cancelled but leaves Due, Collections and the GST totals. The number is not used again.</div><label class="fl">Why?<input id="bxa-w" placeholder="e.g. made twice by mistake"></label><div class="wk-btns"><button class="btn ghost" onclick="this.closest('.sheet-bg').remove()">Keep It</button><button class="btn" data-ok="1">Cancel This Bill</button></div>`,
+    (b) => { const why = b.querySelector('#bxa-w').value.trim(); if (why.length < 3) return toast('Write why'); b.remove(); bxaDo(id, { op: 'cancel', docId, why }, `Cancel ${d.no}`); }); }
+function bxaDel(id, docId) { const s = (ERD.sheets || []).find((x) => x.id === id), d = s && (s.docs || []).find((x) => x.id === docId); if (!d) return;
+  sheet(`<h3>Delete ${bxaNm(d)} ${esc(d.no)}?</h3><div class="small-note">${d.kind === 'PI' ? 'The Proforma is removed. You can make a new one any time.' : 'Only for a bill made by mistake – it is removed from every list.'}</div><label class="fl">Why?<input id="bxa-w" placeholder="e.g. made again"></label><div class="wk-btns"><button class="btn ghost" onclick="this.closest('.sheet-bg').remove()">Keep It</button><button class="btn" style="background:#d92d20" data-ok="1">Delete</button></div>`,
+    (b) => { const why = b.querySelector('#bxa-w').value.trim(); if (d.kind !== 'PI' && why.length < 3) return toast('Write why'); b.remove(); bxaDo(id, { op: 'delete', docId, why }, `Delete ${d.no}`); }); }
+/* Records: Due from active bills only; payments with Edit / Delete (Finance) */
+erRec = function (s) {
+  const live = bxaLive(s), fins = live.filter((d) => d.kind === 'TI' || d.kind === 'NI'), pi = live.filter((d) => d.kind === 'PI').slice(-1)[0], base = fins.length ? fins.reduce((a, d) => a + (Number(d.total) || 0), 0) : pi?.total || 0, paid = (s.pays || []).reduce((a, p) => a + p.amt, 0);
+  const noOf = (id) => (s.docs || []).find((d) => d.id === id)?.no || '', cashP = (p) => (s.docs || []).some((d) => d.cash?.pay === p.id);
+  return `<div class="er-c"><div class="er-g"><span>Net on the sheet</span><b>₹ ${erInr(s.totals.net)}</b><span>${fins.length ? `${fins.length} active bill${fins.length === 1 ? '' : 's'}` : pi ? 'Proforma ' + esc(pi.no) : 'No bill yet'}</span><b>₹ ${erInr(base)}</b><span>Received</span><b>₹ ${erInr(paid)}</b><span class="big">Due</span><b class="big" style="color:${base - paid > 0 ? '#b42318' : '#067647'}">₹ ${erInr(Math.max(0, base - paid))}</b></div></div>
+    ${bxaFin() ? `<div class="row2" style="margin-bottom:10px"><button class="btn" onclick="erPay('${s.id}')">Add Payment</button><button class="btn ghost" onclick="erAdj('${s.id}','tds')">+ TDS</button><button class="btn ghost" onclick="erAdj('${s.id}','off')">Settle</button></div>` : ''}
+    <div class="er-c"><b>Payments</b>${(s.pays || []).slice().reverse().map((p) => `<div class="bxa-p"><small>₹ ${erInr(p.amt)} · ${esc(p.mode)} · ${esc(erDmy(p.date))}${p.ref ? ' · ' + esc(p.ref) : ''}${p.doc ? ' · for ' + esc(noOf(p.doc)) : ''}${cashP(p) ? (() => { const d = (s.docs || []).find((x) => x.cash?.pay === p.id), left = Math.max(0, (Number(d?.total) || 0) - p.amt); return ` · cash bill ${esc(d?.no || '')}${left >= 1 ? ` · <b style="color:#b54708">left ₹ ${erInr(left)}</b>` : ''}`; })() : ''}</small>${bxaFin() ? `<button onclick="bxaPay('${s.id}','${p.id}')">${cashP(p) ? 'Edit Cash' : 'Edit'}</button>${cashP(p) ? '' : `<button style="color:#b42318" onclick="bxaPayDel('${s.id}','${p.id}')">Delete</button>`}` : ''}</div>`).join('') || '<small>No payment yet.</small>'}</div>
+    ${erVers(s, 'sheet', '', s.revl)}${erFiles(s, 'sheet')}`;
+};
+function bxaPay(id, pid) { const s = (ERD.sheets || []).find((x) => x.id === id), p = s && (s.pays || []).find((x) => x.id === pid); if (!p) return;
+  const cb = (s.docs || []).find((d) => d.cash?.pay === pid && !d.cx);
+  if (cb) return sheet(`<h3>Cash Received – ${esc(cb.no)}</h3><div class="small-note">Bill total ₹ ${erInr(cb.total)}. Write the cash actually received – the rest shows as Due.</div><label class="fl">Cash Received (₹)<input id="bxa-a" inputmode="decimal" value="${esc(p.amt)}"></label><label class="fl">Why is it changed?<input id="bxa-w" placeholder="e.g. rest next week"></label><div class="wk-btns"><button class="btn ghost" onclick="this.closest('.sheet-bg').remove()">Cancel</button><button class="btn" data-ok="1">Save</button></div>`,
+    (b) => { const v = +b.querySelector('#bxa-a').value, w = b.querySelector('#bxa-w').value.trim(); if (!(v > 0)) return toast('Enter the cash received'); if (v > (Number(cb.total) || 0) + 0.5) return toast('More than the bill'); if (w.length < 3) return toast('Write why'); b.remove(); bxaDo(id, { op: 'payEdit', pay: pid, amt: v, why: w }, 'Cash received changed'); });
+  sheet(`<h3>Change Payment</h3><label class="fl">Amount (₹)<input id="bxa-a" inputmode="decimal" value="${esc(p.amt)}"></label><label class="fl">Reference<input id="bxa-r" value="${esc(p.ref || '')}"></label><label class="fl">Date<input type="date" id="bxa-d" value="${esc(p.date || '')}"></label><label class="fl">Why is it changed?<input id="bxa-w" placeholder="e.g. wrong amount typed"></label><div class="wk-btns"><button class="btn ghost" onclick="this.closest('.sheet-bg').remove()">Cancel</button><button class="btn" data-ok="1">Save</button></div>`,
+    (b) => { const v = (x) => b.querySelector(x).value; if (!(+v('#bxa-a') > 0)) return toast('Enter the amount'); if (v('#bxa-w').trim().length < 3) return toast('Write why'); b.remove(); bxaDo(id, { op: 'payEdit', pay: pid, amt: v('#bxa-a'), ref: v('#bxa-r'), date: v('#bxa-d'), why: v('#bxa-w') }, 'Payment changed'); }); }
+/* Event Sheet: no GST – GST is added only on the bills */
+const bxaNoGst = (h) => String(h).replace(/<span>Gross Amount<\/span><b>(₹ [^<]*)<\/b>[\s\S]*?<span class="big">Net Amount<\/span><b class="big">₹ [^<]*<\/b>/g, (m, g) => `<span class="big">Total Amount</span><b class="big">${g}</b><span>GST</span><b>added on the bill</b>`);
+{ const _v = erSheetView; erSheetView = function () { return bxaNoGst(_v.apply(this, arguments)); }; }
+{ const _e = erEditor; erEditor = function () { return bxaNoGst(_e.apply(this, arguments)); }; }
+function bxaPayDel(id, pid) { const s = (ERD.sheets || []).find((x) => x.id === id), p = s && (s.pays || []).find((x) => x.id === pid); if (!p) return;
+  sheet(`<h3>Delete Payment ₹ ${erInr(p.amt)}?</h3><div class="small-note">${esc(p.mode)} · ${esc(erDmy(p.date))}. The Due goes up again.</div><label class="fl">Why?<input id="bxa-w" placeholder="e.g. entered twice"></label><div class="wk-btns"><button class="btn ghost" onclick="this.closest('.sheet-bg').remove()">Keep It</button><button class="btn" style="background:#d92d20" data-ok="1">Delete Payment</button></div>`,
+    (b) => { const w = b.querySelector('#bxa-w').value.trim(); if (w.length < 3) return toast('Write why'); b.remove(); bxaDo(id, { op: 'payDel', pay: pid, why: w }, 'Payment deleted'); }); }
 </script>
 </body>
 </html>
