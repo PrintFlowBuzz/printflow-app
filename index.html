@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="3.09">
+<meta name="pf-ver" content="3.10">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -916,7 +916,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.09</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.10</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -6424,6 +6424,80 @@ function rnaDo(id, fn, args, label) { meDo('me_task', { id: 'rn:' + id, act: 'co
 { const _r = render; render = function () { const out = _r.apply(this, arguments); try { const R = rnaData(), v = document.querySelector('#main .view'); if (R && v && tab === tabsFor()[0][0] && !v.querySelector('.rn-home')) { const ds = R.depts, money = ds.some((x) => x.s), due = ds.reduce((a, x) => a + (x.s ? x.s.due : 0), 0), open = ds.reduce((a, x) => a + x.open, 0), late = ds.reduce((a, x) => a + x.late, 0);
   const el = document.createElement('div'); el.className = 'rnc rn-home'; el.onclick = rnaOpen; el.innerHTML = `<div class="t"><div><b>Rentals</b><small>${open} open${late ? ` · ${late} overdue` : ''}${R.fin && R.conf.length ? ` · ${R.conf.length} to confirm` : ''}</small></div>${money ? `<span class="rnst" style="color:${due ? '#b54708' : '#067647'};background:${due ? '#fffaeb' : '#ecfdf3'}">${due ? 'Due ' + rnaInr(due) : 'All Collected'}</span>` : ''}</div><div class="rnf"><span>${ds.map((x) => esc(x.n)).join(' · ')}</span><span class="sp"></span><a>Open</a></div>`;
   const sb = v.querySelector('.syncbar, .sync-bar'); if (sb) sb.after(el); else v.prepend(el); } if (document.getElementById('rna')) rnaDraw(); } catch (e) { console.warn(e); } return out; }; }
+</script>
+<script>
+/* ===== v3.10 (PrintFlow 11.13.0): New Look for department users – four tabs at the bottom: Today, My Work, Search, Me.
+   Today shows "Needs You Now" cards with one big button each, and "Your Pages" for every other screen (nothing removed).
+   People in two or more departments get All / department chips. Coordinators, Project Heads and Management keep their screens.
+   The Admin can turn it off on the PC: Settings › Branding › New Look. */
+(function () { const st = document.createElement('style'); st.textContent = `
+.nla-wa{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.nla-wa::-webkit-scrollbar{display:none}
+.nla-wa button{border:1px solid #d0d5dd;background:#fff;border-radius:999px;padding:8px 15px;font-weight:700;font-size:14px;color:#344054;white-space:nowrap;flex:none}.nla-wa button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.nla-hd{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 8px}.nla-hd b{font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#667085}
+.nla-hd button{width:32px;height:32px;border-radius:50%;border:1px solid #d0d5dd;background:#fff;font-weight:800;color:#475467;padding:0}
+.nla-c{background:#fff;border:1px solid #e7eaf0;border-radius:16px;padding:14px;margin:0 0 10px}.nla-c .nla-rw{display:flex;gap:12px;align-items:flex-start}
+.nla-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:15px;flex:none}.nla-ic.a{background:#fffaeb;color:#b54708}.nla-ic.bl{background:#eef4ff;color:#1d4ed8}.nla-ic.r{background:#fef3f2;color:#b42318}.nla-ic.g{background:#ecfdf3;color:#067647}
+.nla-c .nla-m{flex:1;min-width:0}.nla-c b{display:block;font-size:16px;color:#101828;line-height:1.3;overflow-wrap:anywhere}.nla-c small{display:block;color:#667085;font-size:13px;margin-top:3px;line-height:1.35}.nla-c small i{font-style:normal;color:#b42318;font-weight:700}
+.nla-tg{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;background:#f4f3ff;color:#6941c6;margin-bottom:4px}
+.nla-bt{display:flex;gap:8px;margin-top:12px}.nla-bt button{flex:1;border:0;border-radius:12px;padding:13px;font-weight:800;font-size:15px;background:#1d4ed8;color:#fff}.nla-bt button.o{flex:0 0 auto;background:#fff;border:1px solid #d0d5dd;color:#344054;padding:13px 18px}
+.nla-none{background:#fff;border:1px solid #e7eaf0;border-radius:16px;padding:26px 16px;text-align:center}.nla-none b{display:block;font-size:16px;color:#101828}.nla-none span{display:block;color:#667085;font-size:13.5px;margin-top:4px}
+.nla-more{display:block;width:100%;border:1px solid #d0d5dd;background:#fff;border-radius:12px;padding:12px;font-weight:700;color:#1d4ed8;font-size:14.5px;margin:2px 0 6px}
+.nla-pg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.nla-pg button{position:relative;border:1px solid #e7eaf0;background:#fff;border-radius:14px;padding:14px 6px 11px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:12.5px;color:#344054}
+.nla-pg button svg{width:24px;height:24px;color:#1d4ed8}.nla-pg button i{position:absolute;top:6px;right:8px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#d92d20;color:#fff;font-size:10.5px;font-weight:800;font-style:normal;display:flex;align-items:center;justify-content:center}
+.view:has(.nla-hd) .rn-home{display:none}
+.nla-hp p{margin:0 0 10px;line-height:1.5;font-size:14.5px}`; document.head.appendChild(st); })();
+I.nlt = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>';
+I.nls = I.search || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>';
+I.me = I.me || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
+Object.assign(BAR_NAMES, { nlt: 'Today', nls: 'Search', mywork: 'My Work', today: 'Files Today', folder: 'Folder', collect: 'Collect', print: 'Print' });
+const NLA = { wa: LS.get('nlaWa', ''), init: false, all: false };
+/** the new look is for department people only (not Coordinators, Project Heads, Management) */
+function nlaOn() { const m = ME(); if (!m || !m.look || !(m.depts || []).length) return false; try { if (typeof MG === 'function' && MG()) return false; } catch { /* */ } if (['ceo', 'director', 'admin', 'projecthead'].includes(FEED?.role)) return false; return true; }
+const nlaDepts = () => (ME()?.depts || []);
+const nlaPick = () => (nlaDepts().length > 1 && nlaDepts().includes(NLA.wa) ? NLA.wa : '');
+{ const _t = tabsFor; tabsFor = function () { const t = _t(); if (!nlaOn()) return t;
+  const has = (k) => t.some(([x]) => x === k), main = [['nlt', 'Today'], ...(has('mywork') ? [['mywork', 'My Work']] : []), ['nls', 'Search'], ['me', 'Me']];
+  return [...main, ...t.filter(([k]) => !main.some(([x]) => x === k))]; }; }
+{ const _b = barSplit; barSplit = function () { if (!nlaOn()) return _b(); const t = tabsFor(); const main = t.filter(([k]) => ['nlt', 'mywork', 'nls', 'me'].includes(k)); return { main, more: t.filter((x) => !main.includes(x)) }; }; }
+{ const _s = shell; shell = function () { const r = _s.apply(this, arguments); if (nlaOn()) { document.querySelectorAll('nav.tabs .more-b').forEach((x) => x.remove()); document.getElementById('srch-b')?.remove(); } return r; }; }
+{ const _g = go; go = function (t) { if (t === 'nls' && nlaOn()) { try { srchOpen(); } catch { /* */ } return; } return _g(t); }; }
+const nlaPages = () => barSplit().more;
+function nlaCnt(k) { const d = document.querySelector(`nav.tabs button[data-t="${k}"] .dotb`); return d && !d.classList.contains('hidden') ? d.textContent.trim() : ''; }
+function nlaRows() {
+  const m = ME(), pick = nlaPick(), many = nlaDepts().length > 1, today = new Date().toLocaleDateString('en-CA'), R = [], inS = (d) => !pick || d === pick;
+  for (const t of (m.tasks || []).filter((x) => (x.s === 'open' || x.s === 'progress') && inS(x.d))) {
+    const late = t.late || (t.due && t.due < today);
+    R.push({ d: t.d, late, day: t.due || '9999', ic: late ? '!' : t.u ? '!' : '✓', cls: late || t.u ? 'r' : 'bl', t: t.t, s: [t.p, t.due ? 'Due ' + dmy(t.due) + (t.dt ? ' ' + apTime(t.dt) : '') : '', t.s === 'progress' ? 'In progress' : ''].filter(Boolean).join(' · '), ...(/^Make Final Bill/i.test(t.t) && t.ers ? { ic: '₹', cls: 'a', btn: 'Make Bill', f: `upGo('','${esc(t.ers)}')`, b2: 'Open', f2: `mtSheet('${esc(t.id)}')` } : ['finance', 'sales', 'custservice'].includes(t.d) ? { btn: 'Open Task', f: `mtSheet('${esc(t.id)}')` } : { btn: 'Mark Done', f: `mtDo('${esc(t.id)}','done')`, b2: 'Open', f2: `mtSheet('${esc(t.id)}')` }) });
+  }
+  const by = new Map(); try { for (const x of mwLines()) { if (!inS(x.s.dept)) continue; const k = x.s.id + '|' + (x.s.dept || ''); if (!by.has(k)) by.set(k, { s: x.s, n: 0, day: x.day }); by.get(k).n++; } } catch { /* */ }
+  for (const [k, g] of by) { const late = g.day && g.day < today; R.push({ d: g.s.dept, late, day: g.day || '9999', ic: String(g.n), cls: late ? 'r' : 'a', t: `${g.n} line${g.n === 1 ? '' : 's'} to finish – ${g.s.ev?.name || g.s.no || 'Project'}`, s: [g.s.no, g.day ? 'Setup ' + dmy(g.day) : '', g.s.ev?.venue].filter(Boolean).join(' · '), btn: 'Open List', f: `ERX.sel='${esc(k)}';go('ers')` }); }
+  try { const rn = m.rent; if (rn && !pick) for (const r of (rn.rows || []).filter((x) => x.st === 'late' || (x.st === 'book' && x.f <= today))) R.push({ d: '', late: r.st === 'late', day: r.st === 'late' ? r.t : r.f, ic: r.st === 'late' ? '!' : '→', cls: r.st === 'late' ? 'r' : 'bl', t: `${r.st === 'late' ? 'Not back' : 'Goes out today'} – ${r.c}`, s: [r.no, r.dn].filter(Boolean).join(' · '), btn: r.st === 'late' ? 'Open Rental' : 'Mark Out', f: r.st === 'late' ? `rnaRent('${esc(r.i)}')` : `rnaDo('${esc(r.i)}','markOut',{},'Marked out')` }); } catch { /* */ }
+  return { rows: R.sort((a, b) => (b.late ? 1 : 0) - (a.late ? 1 : 0) || String(a.day).localeCompare(String(b.day))), many };
+}
+function vNlToday() {
+  const m = ME(), pick = nlaPick(), ds = nlaDepts(), { rows, many } = nlaRows(), show = NLA.all ? rows : rows.slice(0, 6);
+  const wa = many ? `<div class="nla-wa"><button class="${pick ? '' : 'on'}" onclick="nlaWa('')">All</button>${ds.map((d) => `<button class="${pick === d ? 'on' : ''}" onclick="nlaWa('${esc(d)}')">${esc(clDL(d))}</button>`).join('')}</div>` : '';
+  const card = (r) => `<div class="nla-c"><div class="nla-rw"><span class="nla-ic ${r.cls}">${esc(r.ic)}</span><div class="nla-m">${many && !pick && r.d ? `<span class="nla-tg">${esc(clDL(r.d))}</span>` : ''}<b>${esc(r.t)}</b><small>${esc(r.s)}${r.late ? `${r.s ? ' · ' : ''}<i>Late</i>` : ''}</small></div></div><div class="nla-bt">${r.b2 ? `<button class="o" onclick="${r.f2}">${esc(r.b2)}</button>` : ''}<button onclick="${r.f}">${esc(r.btn)}</button></div></div>`;
+  const pages = nlaPages().filter(([k]) => k !== 'nls');
+  const line = (pick ? clDL(pick) : ds.map(clDL).join(' · '));
+  return `${wa}${welcome(`<div class="d" style="margin-top:4px;opacity:.9">${esc(line)}</div>`)}
+    <div class="nla-hd"><b>Needs You Now · ${rows.length}</b><button onclick="nlaHelp()" aria-label="Help">?</button></div>
+    ${show.length ? show.map(card).join('') : '<div class="nla-none"><b>Nothing needs you right now.</b><span>New work shows here by itself.</span></div>'}
+    ${rows.length > show.length ? `<button class="nla-more" onclick="NLA.all=true;render()">See All ${rows.length}</button>` : ''}
+    ${pages.length ? `<div class="nla-hd"><b>Your Pages</b></div><div class="nla-pg">${pages.map(([k, l]) => `<button onclick="go('${esc(k)}')">${I[k] || I.more}<span>${esc(k === 'today' ? 'Files Today' : l || BAR_NAMES[k])}</span>${nlaCnt(k) ? `<i>${esc(nlaCnt(k))}</i>` : ''}</button>`).join('')}${nlaRent()}</div>` : ''}`;
+}
+function nlaRent() { try { const R = rnaData(); if (!R) return ''; const n = R.depts.reduce((a, x) => a + (x.late || 0), 0) + (R.fin ? R.conf.length : 0); return `<button onclick="rnaOpen()">${I.inv || I.more}<span>Rentals</span>${n ? `<i>${n}</i>` : ''}</button>`; } catch { return ''; } }
+function nlaWa(k) { NLA.wa = k; NLA.all = false; LS.set('nlaWa', k); render(); }
+function nlaHelp() { sheet(`<h3>How Today Works</h3><div class="nla-hp"><p><b>Needs You Now</b> shows only the work waiting for you. Press the big blue button to do it. Late work comes first.</p><p><b>Open</b> shows the full task.</p>${nlaDepts().length > 1 ? '<p>Tap a department at the top to see only its work. <b>All</b> shows everything with the department name on each card.</p>' : ''}<p><b>Your Pages</b> has every other screen: Projects, Events, Stock and more.</p><p>The bottom bar: <b>Today</b>, <b>My Work</b> (all your work), <b>Search</b> and <b>Me</b>.</p></div>`); }
+{ const _r = render; render = function () {
+  if (tab === 'nls' && FEED && nlaOn()) { tab = 'nlt'; setTimeout(() => { try { srchOpen(); } catch { /* */ } }, 0); } /* Search is a tab that opens the search page */
+  if (FEED && nlaOn() && !NLA.init) { NLA.init = true; if (!['ers', 'cal', 'inv', 'folder', 'collect', 'print', 'events', 'updates', 'me'].includes(tab)) tab = 'nlt'; }
+  if (tab === 'nlt' && FEED && $('#main')) {
+    if (!nlaOn()) { tab = tabsFor()[0][0]; return _r(); }
+    if (SHELL_ROLE !== null && (SHELL_ROLE !== (FEED.role || 'coordinator') || SHELL_TABS !== tabsFor().length)) return _r();
+    document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === tab)); $('#tt').textContent = 'Today'; $('#ts').textContent = `Updated ${ago(new Date(LS.get('feedAt', Date.now())).toISOString())}`;
+    $('#main').innerHTML = `<div class="view">${syncBar()}${vNlToday()}</div>`; try { badge(); barMark(); } catch { /* */ } try { u2Badge(); } catch { /* */ } return; }
+  return _r(); }; }
 </script>
 </body>
 </html>
