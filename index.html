@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="3.11">
+<meta name="pf-ver" content="3.12">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -916,7 +916,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.11</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.12</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -3319,7 +3319,7 @@ function erLineEd(si, li) {
 }
 async function erSave() {
   const d = ERX.draft; if (!d.client.name.trim()) return toast('Write the client name'); if (!d.ev.name.trim()) return toast('Write the event name');
-  const sheetOut = { id: d.id, client: d.client, ev: d.ev, secs: d.secs, disc: d.disc, money: !!erMon(d) };
+  const sheetOut = { id: d.id, client: d.client, ev: d.ev, secs: d.secs, disc: d.disc, money: !!erMon(d), gstOn: !!d.gstOn };
   if (await erDo('saveSheet', { sheet: sheetOut }, `Save ${d.ev.name}`)) { const s = (ERD.sheets || []).find((x) => x.id === d.id); if (s) Object.assign(s, sheetOut, { totals: erTot(d) }); ERX.draft = null; ERX.sel = s ? d.id : null; render(); }
 }
 // ---------------------------------------------------------------- a department
@@ -5112,7 +5112,7 @@ erSave = async function () {
   const d = ERX.draft; if (!d.client.name.trim()) return toast('Write the client name'); if (!d.ev.name.trim()) return toast('Write the event name');
   const nm = d.client.name.trim(), known = (ERD?.clients || []).some((c) => String(c.name || '').trim().toLowerCase() === nm.toLowerCase());
   let addClient = false; if (ERD?.clients && !known && !A4CL[nm.toLowerCase()]) { A4CL[nm.toLowerCase()] = 1; addClient = await a4Ask('Add To Clients?', `${nm} is not in Clients yet. Save it there with its GSTIN, state and address, so it is ready next time?`); }
-  const sheetOut = { id: d.id, client: d.client, ev: d.ev, secs: d.secs, disc: d.disc, money: !!erMon(d) };
+  const sheetOut = { id: d.id, client: d.client, ev: d.ev, secs: d.secs, disc: d.disc, money: !!erMon(d), gstOn: !!d.gstOn };
   if (await erDo('saveSheet', { sheet: sheetOut, addClient }, `Save ${d.ev.name}`)) { const s = (ERD.sheets || []).find((x) => x.id === d.id); if (s) Object.assign(s, sheetOut, { totals: erTot(d) }); ERX.draft = null; ERX.sel = s ? d.id : null; render(); }
 };
 /* v2.77: Calendar – type to search (any month the phone has), the coloured labels filter */
@@ -6561,8 +6561,11 @@ function bxaPay(id, pid) { const s = (ERD.sheets || []).find((x) => x.id === id)
     (b) => { const v = (x) => b.querySelector(x).value; if (!(+v('#bxa-a') > 0)) return toast('Enter the amount'); if (v('#bxa-w').trim().length < 3) return toast('Write why'); b.remove(); bxaDo(id, { op: 'payEdit', pay: pid, amt: v('#bxa-a'), ref: v('#bxa-r'), date: v('#bxa-d'), why: v('#bxa-w') }, 'Payment changed'); }); }
 /* Event Sheet: no GST – GST is added only on the bills */
 const bxaNoGst = (h) => String(h).replace(/<span>Gross Amount<\/span><b>(₹ [^<]*)<\/b>[\s\S]*?<span class="big">Net Amount<\/span><b class="big">₹ [^<]*<\/b>/g, (m, g) => `<span class="big">Total Amount</span><b class="big">${g}</b><span>GST</span><b>added on the bill</b>`);
-{ const _v = erSheetView; erSheetView = function () { return bxaNoGst(_v.apply(this, arguments)); }; }
-{ const _e = erEditor; erEditor = function () { return bxaNoGst(_e.apply(this, arguments)); }; }
+{ const _v = erSheetView; erSheetView = function (s) { const h = _v.apply(this, arguments); return s?.gstOn ? h : bxaNoGst(h); }; } /* v3.12: GST shown only when the sheet's GST tick is on */
+{ const _e = erEditor; erEditor = function () { const d = ERX.draft || {}; let h = _e.apply(this, arguments);
+  h = String(h).replace(/(onchange="ERX\.draft\.money=this\.checked;render\(\)"> Rate &amp; Amount<\/label>)/, `$1<label class="fl chk"><input type="checkbox" ${d.gstOn ? 'checked' : ''} onchange="ERX.draft.gstOn=this.checked;render()"> GST</label>`);
+  return d.gstOn ? h : bxaNoGst(h); }; }
+{ const _ed = erEdit; erEdit = function (id) { const r = _ed.apply(this, arguments); const s = (ERD.sheets || []).find((x) => x.id === id); if (ERX.draft && s) ERX.draft.gstOn = !!s.gstOn; return r; }; }
 function bxaPayDel(id, pid) { const s = (ERD.sheets || []).find((x) => x.id === id), p = s && (s.pays || []).find((x) => x.id === pid); if (!p) return;
   sheet(`<h3>Delete Payment ₹ ${erInr(p.amt)}?</h3><div class="small-note">${esc(p.mode)} · ${esc(erDmy(p.date))}. The Due goes up again.</div><label class="fl">Why?<input id="bxa-w" placeholder="e.g. entered twice"></label><div class="wk-btns"><button class="btn ghost" onclick="this.closest('.sheet-bg').remove()">Keep It</button><button class="btn" style="background:#d92d20" data-ok="1">Delete Payment</button></div>`,
     (b) => { const w = b.querySelector('#bxa-w').value.trim(); if (w.length < 3) return toast('Write why'); b.remove(); bxaDo(id, { op: 'payDel', pay: pid, why: w }, 'Payment deleted'); }); }
