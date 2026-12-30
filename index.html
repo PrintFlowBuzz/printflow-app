@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="3.13">
+<meta name="pf-ver" content="3.14">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -918,7 +918,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.13</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.14</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -6725,6 +6725,18 @@ function lvaStock(dk, id) {
   if (ios) h += `<div class="lva-why" style="background:#eff8ff;border-color:#b2ccff;color:#1849a9"><b style="color:#1849a9">Stay logged in on iPhone</b>Open PrintFlow from the Home Screen: tap Share, then Add to Home Screen. In Safari the login is cleared after 7 days without opening.</div>`;
   if (h) lead.insertAdjacentHTML('afterend', h);
 } catch { /* */ } return r; }; }
+</script>
+
+<script>
+/* ===== v3.14 (PrintFlow 11.20.0): no second bill by mistake – the project already has this bill → Open it, or Make Another with a reason. Removed bills leave the app by themselves. */
+{ const _e = erDo; erDo = async function (fn, args, label) {
+  try { const mk = fn === 'makeDoc' ? args : fn === 'editMoney' && args?.mk ? { ...args.mk, id: args.id } : null;
+    if (mk && !mk.again) { const s = (ERD.sheets || []).find((x) => x.id === mk.id), g = mk.kind === 'PI' ? ['PI'] : ['TI', 'NI'], was = (s?.docs || []).filter((d) => !d.cx && g.includes(d.kind)).sort((a, b) => String(b.at).localeCompare(String(a.at)))[0];
+      if (was) { $('.sheet-bg')?.remove();
+        sheet(`<h3>${esc(s.client?.name || 'This project')} already has ${was.kind === 'PI' ? 'a Proforma' : 'a final bill'}</h3><div class="small-note" style="margin-bottom:10px">${esc(was.no)} · ₹ ${Number(was.total || 0).toLocaleString('en-IN')} · made ${esc(String(was.at || '').slice(0, 10).split('-').reverse().join('-'))}. A second bill needs a reason.</div><label class="lbl">Why is a second bill needed?<input id="v314w" maxlength="200"></label><button class="btn" data-ok>Make Another</button>`,
+          (b) => { const w = b.querySelector('#v314w').value.trim(); if (w.length < 3) return toast('Write why another bill is needed'); b.remove(); const a2 = fn === 'makeDoc' ? { ...args, again: true, againWhy: w } : { ...args, mk: { ...args.mk, again: true, againWhy: w } }; _e.call(this, fn, a2, label); });
+        return false; } } } catch (e) { console.warn(e); }
+  return _e.apply(this, arguments); }; }
 </script>
 
 </body>
