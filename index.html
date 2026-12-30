@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="3.12">
+<meta name="pf-ver" content="3.13">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -576,7 +576,7 @@ async function call(action, payload = {}) {
   finally { clearTimeout(tm); }
   let j; try { j = JSON.parse(txt); } catch { j = { ok: false, error: 'Server is busy – try again' }; }
   if (j && typeof j === 'object') Object.defineProperty(j, '_raw', { value: txt, enumerable: false });
-  if (!j.ok) { if (j.relogin && !PV) { logout(true); } throw new Error(j.error || 'Something went wrong'); }
+  if (!j.ok) { if (j.relogin && !PV) { try { LS.set('loWhy', { code: j.code || '', why: j.why || '', at: Date.now() }); } catch { /* */ } logout(true); } throw new Error(j.error || 'Something went wrong'); } /* v3.13: the reason is shown on the login screen */
   return j;
 }
 
@@ -705,14 +705,16 @@ async function doLogin() {
   if (canPush() && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
   const b = $('#lb'); b.disabled = true; b.innerHTML = '<span class="spin-w"></span>';
   try {
-    const r = await call('login', { phone: $('#lp').value, code: $('#lc').value });
+    const lost = LS.get('hadSession', 0) && !LS.get('loWhy', null) ? (/iPhone|iPad/.test(navigator.userAgent) && !(navigator.standalone || matchMedia('(display-mode: standalone)').matches) ? 'safari' : 'gone') : ''; /* v3.13: why the last login was lost (Sign-In History) */
+    const r = await call('login', { phone: $('#lp').value, code: $('#lc').value, ...(lost ? { lost } : {}) });
+    LS.set('hadSession', 1); LS.del('loWhy');
     clearInterval(LG.timer); clearInterval(LG.poll);
     S = { token: r.token, name: r.name, phone: r.phone }; LS.set('session', S);
     shell(); await refresh(); ensurePush();
   } catch (e) { msg(e.message, 'bad'); lgBtn(); }
 }
 async function logout(expired) {
-  if (!expired) { call('logout').catch(() => {}); }
+  if (!expired) { call('logout').catch(() => {}); LS.del('hadSession'); LS.del('loWhy'); }
   S = null; FEED = null; ['session', 'feed', 'hist', 'read', 'feedAt', 'subEp', 'subAt'].forEach(LS.del); closeGate(); try { await caches.delete('pf-pdf'); } catch {}
   loginView(expired ? 'Please log in again.' : '');
 }
@@ -916,7 +918,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.12</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.13</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -4706,17 +4708,17 @@ function evcFeedOf(e) { const ks = new Set((e.keys || []).map(evcK)), lo = evcAd
   return (FEED.events || []).filter((f) => ks.has(evcK(f.key)) && (!lo || !f.startDay || (f.startDay >= lo && (!hi || f.startDay <= hi)))); }
 function evcList() {
   const D = EVA.d; if (!D) return { up: [], live: [], fin: [], loose: [] };
-  const used = new Set(), ev = D.events.filter((e) => !e.older || e.when !== 'finished');
+  const used = new Set(), ev = D.events.filter((e) => !e.nl && (!e.older || e.when !== 'finished')); /* v3.13: files with no project are never an event – they wait under Files Without A Project */
   for (const e of ev) { e._feed = evcFeedOf(e); e._feed.forEach((f) => used.add(f.key + '|' + f.startDay)); }
   const loose = (FEED.events || []).filter((f) => !used.has(f.key + '|' + f.startDay));
-  return { up: ev.filter((e) => e.when === 'upcoming'), live: ev.filter((e) => e.when === 'live' || (e._feed || []).length), fin: ev.filter((e) => e.when === 'finished' && !(e._feed || []).length), loose };
+  return { up: ev.filter((e) => e.when === 'upcoming'), live: ev.filter((e) => e.when === 'live'), fin: ev.filter((e) => e.when === 'finished'), loose };
 }
 const evcPrinted = (f) => (f.pq ? ['done', 'handed'].includes(f.pq.s) : ['ready', 'dispatched', 'venue'].includes(f.vs)) || !!f.venue || !!f.done;
 function evcNums(e) { const fl = e.files || [], dp = e.depts || [], tot = dp.reduce((a, d) => a + (d.total || 0), 0), dn = dp.reduce((a, d) => a + (d.done || 0), 0), atv = fl.filter((f) => f.venue).length;
   return { sh: fl.length, pr: fl.filter(evcPrinted).length, atv, late: dp.reduce((a, d) => a + (d.late || 0), 0), pct: tot ? Math.round(dn / tot * 100) : fl.length ? Math.round(atv / fl.length * 100) : 0 }; }
 const evcSheet = (id) => (typeof ERD !== 'undefined' && ERD?.sheets || []).find((s) => s.id === id) || null;
 const evcHas = (id, key) => !!(evcSheet(id)?.files || {})[key];
-const evcLiveBadge = (e) => (e.when === 'live' || (e._feed || []).length ? '<span class="evc-lv"><i></i>LIVE</span>' : e.when === 'upcoming' ? '<span class="evc-up">Upcoming</span>' : '<span class="evc-up">Finished</span>');
+const evcLiveBadge = (e) => (e.when === 'live' ? '<span class="evc-lv"><i></i>LIVE</span>' : e.when === 'upcoming' ? '<span class="evc-up">Upcoming</span>' : '<span class="evc-up">Finished</span>');
 function evcCard(e) { const n = evcNums(e), noList = e.noList;
   return `<div class="card evc"><div class="evc-h"><b>${esc(e.name)}</b>${noList ? '<span class="eva-p wn">No List Yet</span>' : ''}${evcLiveBadge(e)}</div>
     <div class="evc-m">${esc([e.client !== e.name ? e.client : '', evaDates(e), e.venue].filter(Boolean).join(' · '))}</div>
@@ -4746,12 +4748,12 @@ async function evcPdf(sid, key, title) {
 /* ---- the Events tab for Management ---- */
 { const _ve = vEvents; vEvents = function () {
   if (!MG()) return _ve(); if (evTab === 'proj') evTab = 'up'; if (!['up', 'live', 'past'].includes(evTab)) evTab = 'live';
-  const L = evcList(), D = EVA.d, liveN = L.live.length + L.loose.length;
+  const L = evcList(), D = EVA.d, liveN = L.live.length; /* v3.13: one Live rule */
   const seg = `<div class="seg2">${[['up', 'Upcoming', L.up.length], ['live', 'Live', liveN], ['past', 'Finished', L.fin.length + (FEED.past || []).length]].map(([k, l, n]) => `<button class="${evTab === k ? 'on' : ''}" onclick="evTab='${k}';render()">${l} <b>${n}</b></button>`).join('')}</div>`;
   const st = evcStrip();
   if (!D) return seg + emptyBox('Getting the events…');
   if (evTab === 'up') return seg + st + (L.up.length ? L.up.map(evcCard).join('') : emptyBox('No upcoming events.'));
-  if (evTab === 'live') { const cards = [...L.live.filter((e) => !e.noList), ...L.live.filter((e) => e.noList)]; return seg + st + (cards.length || L.loose.length ? cards.map(evcCard).join('') + L.loose.map(evcFeedCard).join('') : emptyBox('No live events now.')); }
+  if (evTab === 'live') { const cards = [...L.live.filter((e) => !e.noList), ...L.live.filter((e) => e.noList)]; return seg + st + (cards.length ? cards.map(evcCard).join('') : emptyBox('No live events now.')) + (L.loose.length ? `<div class="sec"><h3>Files Without A Project</h3></div>${L.loose.map(evcFeedCard).join('')}` : ''); }
   const past = FEED.past || []; return seg + L.fin.map(evcCard).join('') + (past.length ? `<div class="sec"><h3>Final Reports & Closed Events</h3></div>${past.map(pastCard).join('')}` : '') || emptyBox('No finished events.');
 }; }
 /* ---- Event Card page (Back only) ---- */
@@ -4763,7 +4765,7 @@ function evcOpen(id, again) {
   if (!again) { closeSub(); box.className = 'sub'; box.id = 'sub'; } SUB = { evc: id };
   const tabs = [['dep', innerWidth < 380 ? 'Depts' : 'Departments'], ['files', `Files ${n.sh}`], ['upd', 'Updates'], ['rep', 'Reports']];
   let body = ''; if (EVC.tab === 'dep') body = evcDeps(e); else if (EVC.tab === 'files') body = evcFiles(e); else if (EVC.tab === 'upd') body = evcUpd(e); else body = evcReps(e);
-  box.innerHTML = `<header class="top"><button class="icon-btn" onclick="closeSub()" aria-label="Back">${I.back}</button><div class="tt"><b>${esc(e.name)}</b><small>${e.when === 'live' || e._feed.length ? 'LIVE · ' : ''}${esc([evaDates(e), e.venue].filter(Boolean).join(' · '))}</small></div></header>
+  box.innerHTML = `<header class="top"><button class="icon-btn" onclick="closeSub()" aria-label="Back">${I.back}</button><div class="tt"><b>${esc(e.name)}</b><small>${e.when === 'live' ? 'LIVE · ' : ''}${esc([evaDates(e), e.venue].filter(Boolean).join(' · '))}</small></div></header>
     <main style="padding-bottom:40px"><div class="view">
       <div class="evc-t"><div><b>${n.sh}</b><span>Shared</span></div><div><b>${n.pr}</b><span>Printed</span></div><div><b class="g">${n.atv}</b><span>At venue</span></div><div><b class="${n.late ? 'r' : ''}">${n.late}</b><span>Late</span></div></div>
       <div class="evc-tabs">${tabs.map(([k, l]) => `<button class="${EVC.tab === k ? 'on' : ''}" onclick="EVC.tab='${k}';evcOpen('${esc(id)}',true)">${l}</button>`).join('')}</div>${body}</div></main>`;
@@ -4839,8 +4841,8 @@ function evcDept(id, dk, again) {
 /* live: the open Event Card follows every refresh */
 { const _r = render; render = function () { _r(); try { if (SUB?.evc && $('#sub')) { evcOpen(SUB.evc, true); if ($('#sub2') && EVC.dk) evcDept(SUB.evc, EVC.dk, true); } } catch { /* */ } }; }
 /* Home: Live Events = the same events as the Events tab, Live Now cards */
-function evcLiveCount() { try { const L = evcList(); return EVA.d ? L.live.length + L.loose.length : (FEED.events || []).length; } catch { return (FEED.events || []).length; } }
-function evcHome() { if (!EVA.d) return ''; const L = evcList(), all = [...L.live.filter((e) => !e.noList).map((e) => ['e', e]), ...L.loose.map((f) => ['f', f])].slice(0, 4); if (!all.length) return '';
+function evcLiveCount() { try { const L = evcList(); return EVA.d ? L.live.length : (FEED.events || []).length; } catch { return (FEED.events || []).length; } } /* v3.13: one Live rule – print files without a project are not counted as Live events */
+function evcHome() { if (!EVA.d) return ''; const L = evcList(), all = L.live.filter((e) => !e.noList).map((e) => ['e', e]).slice(0, 4); /* v3.13: files without a project are not Live */ if (!all.length) return '';
   return `<div class="mh-sec"><h3>Live Now</h3><button onclick="evTab='live';go('events')">All ›</button></div>${all.map(([k, x]) => { if (k === 'f') return evcFeedCard(x); const n = evcNums(x);
     return `<div class="card evc"><div class="evc-h"><b>${esc(x.name)}</b>${evcLiveBadge(x)}</div><div class="evc-c"><span class="g">${n.atv}/${n.sh} at venue</span>${n.late ? `<span class="r">${n.late} late</span>` : ''}</div><div class="evc-b"><button class="btn ghost" onclick="evcLive('${esc(x.id)}')">${I.pdf}<span>Live Report</span></button><button class="btn" onclick="evcOpen('${esc(x.id)}')">Open</button></div></div>`; }).join('')}`; }
 { const _h = vMHome; vMHome = function () { let h = _h(); try { if (!EVA.d && typeof evaLoad === 'function' && !EVC.hl) { EVC.hl = 1; evaLoad().then(() => { EVC.hl = 0; if (tab === 'home') render(); }).catch(() => { EVC.hl = 0; }); }
@@ -6570,5 +6572,160 @@ function bxaPayDel(id, pid) { const s = (ERD.sheets || []).find((x) => x.id === 
   sheet(`<h3>Delete Payment ₹ ${erInr(p.amt)}?</h3><div class="small-note">${esc(p.mode)} · ${esc(erDmy(p.date))}. The Due goes up again.</div><label class="fl">Why?<input id="bxa-w" placeholder="e.g. entered twice"></label><div class="wk-btns"><button class="btn ghost" onclick="this.closest('.sheet-bg').remove()">Keep It</button><button class="btn" style="background:#d92d20" data-ok="1">Delete Payment</button></div>`,
     (b) => { const w = b.querySelector('#bxa-w').value.trim(); if (w.length < 3) return toast('Write why'); b.remove(); bxaDo(id, { op: 'payDel', pay: pid, why: w }, 'Payment deleted'); }); }
 </script>
+<script>
+/* ===== v3.13 (PrintFlow 11.19.0, owner 30 Dec 2026)
+   1. Management Home: drop-down cards Live Events · Payment Collection · Rentals (closed = three numbers, open = the list).
+   2. Every other person: their own Live card on the first screen – Department, Project Head (My Events), Coordinator (Today At The Venue);
+      Heads of a Rental Department get their Rentals card on top and a Stock tab inside Rentals.
+   3. Collect for Management: always ready, By Collector, Give To A Collector, Ask For An Update.
+   4. One Live rule (the Admin's list), the Events list follows changes at once, and the login screen says why someone was logged out. */
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `.lva{background:#fff;border:1px solid #e7eaf0;border-radius:16px;margin-top:12px;overflow:hidden;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.lva-h{display:flex;align-items:center;gap:10px;padding:13px 14px 10px}.lva-ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex:none}
+.lva-t{flex:1;min-width:0}.lva-t b{display:block;font-size:16px;color:#101828}.lva-t small{display:block;font-size:12.5px;color:#667085;margin-top:1px}
+.lva-ch{width:30px;height:30px;border-radius:9px;background:#f2f4f7;display:flex;align-items:center;justify-content:center;color:#475467;font-size:14px;flex:none;transition:transform .15s}.lva.on .lva-ch{transform:rotate(180deg)}
+.lva-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 14px 12px}.lva-sum div{background:#f9fafb;border:1px solid #f2f4f7;border-radius:11px;padding:8px 9px;min-width:0}.lva-sum b{display:block;font-size:15px;color:#101828;white-space:nowrap;overflow:hidden;text-overflow:clip}.lva-sum small{display:block;font-size:10px;font-weight:800;color:#667085;text-transform:uppercase;letter-spacing:.03em;margin-top:2px}
+.lva-same{display:flex;align-items:center;gap:7px;font-size:12px;color:#667085;padding:0 14px 11px}.lva-same i{width:8px;height:8px;border-radius:50%;background:#12b76a;display:inline-block}
+.lva-body{display:none;border-top:1px solid #f2f4f7;padding:10px 14px 14px}.lva.on .lva-body{display:block}
+.lva-chips{display:flex;gap:6px;overflow-x:auto;margin:2px 0 8px;padding-bottom:2px}.lva-chips button{border:1px solid #d0d5dd;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;color:#344054;white-space:nowrap;background:#fff}.lva-chips button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.lva-row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #f2f4f7}.lva-row:first-of-type{border-top:0}.lva-row .m{flex:1;min-width:0}.lva-row .m b{display:block;font-size:14.5px;color:#101828}.lva-row .m small{display:block;font-size:12px;color:#667085;margin-top:2px}.lva-row .r{text-align:right;white-space:nowrap}.lva-row .r b{display:block;font-size:14.5px;color:#101828}.lva-row .r small{font-size:11.5px;font-weight:700;color:#667085}
+.lva-tg{display:inline-block;font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 8px;margin-top:5px;margin-right:4px}
+.lva-bar{height:6px;border-radius:99px;background:#eef2f6;margin-top:7px;overflow:hidden}.lva-bar i{display:block;height:100%;border-radius:99px;background:#1d4ed8}
+.lva-hd{font-size:11.5px;font-weight:800;color:#667085;text-transform:uppercase;letter-spacing:.04em;margin:12px 0 2px}
+.lva-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.lva-btn{display:block;width:100%;border:0;border-radius:12px;padding:12px;background:#1d4ed8;color:#fff;font-weight:800;font-size:14px;text-align:center}.lva-btn.o{background:#fff;color:#1d4ed8;border:1px solid #d0d5dd}
+.lva-empty{color:#667085;font-size:13.5px;padding:6px 0}
+.lva-why{background:#fffaeb;border:1px solid #fedf89;border-radius:14px;padding:12px 14px;margin:0 0 12px;font-size:13.5px;color:#93370d;line-height:1.5;text-align:left}.lva-why b{display:block;font-size:14.5px;color:#7a2e0e}`;
+  document.head.appendChild(st);
+})();
+const LVA = { open: LS.get('lvaOpen', {}), erdAsk: 0 };
+function lvaTog(k) { LVA.open[k] = !LVA.open[k]; LS.set('lvaOpen', LVA.open); document.querySelectorAll(`.lva[data-k="${k}"]`).forEach((x) => x.classList.toggle('on', !!LVA.open[k])); }
+const lvaInr = (n) => '₹ ' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+const lvaDay = (d = new Date()) => d.toLocaleDateString('en-CA');
+const lvaAdd = (s, n) => { const t = new Date(String(s).slice(0, 10) + 'T00:00:00'); if (isNaN(t)) return ''; t.setDate(t.getDate() + n); return lvaDay(t); };
+const lvaDM = (s) => { const t = new Date(String(s).slice(0, 10) + 'T00:00:00'); return isNaN(t) ? '' : t.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }); };
+const lvaAgo = () => { try { return typeof ago === 'function' && EVA.at ? (ago(new Date(EVA.last || Date.now()).toISOString()) || 'just now') : 'just now'; } catch { return 'just now'; } };
+function lvaCard(k, ic, icBg, icC, title, sub, sum, body, same) {
+  return `<div class="lva ${LVA.open[k] ? 'on' : ''}${k === 'rent' ? ' rn-home' : ''}" data-k="${k}"><div class="lva-h" onclick="lvaTog('${k}')"><span class="lva-ic" style="background:${icBg};color:${icC}">${ic}</span><div class="lva-t"><b>${esc(title)}</b><small>${esc(sub)}</small></div><span class="lva-ch">⌄</span></div>
+    <div class="lva-sum">${sum.map(([v, l, c]) => `<div><b${c ? ` style="color:${c}"` : ''}>${v}</b><small>${esc(l)}</small></div>`).join('')}</div>${same ? '<div class="lva-same"><i></i>Same as the Admin\'s list</div>' : ''}<div class="lva-body">${body}</div></div>`;
+}
+/* ---------- events, from the Master's list (EVA – each person gets only their part) */
+function lvaEv(depts) {
+  const D = EVA.d; if (!D) return null; const t = lvaDay(), tm = lvaAdd(t, 1), ev = (D.events || []).filter((e) => !e.nl);
+  const live = ev.filter((e) => e.when === 'live'), setup = live.filter((e) => String(e.setup || '').slice(0, 10) === t && String(e.from || '').slice(0, 10) > t), tomorrow = ev.filter((e) => e.when === 'upcoming' && String(e.setup || e.from).slice(0, 10) === tm);
+  const dl = (e) => (e.depts || []).filter((d) => !depts || depts.includes(d.k));
+  return { live, setup, tomorrow, late: live.reduce((a, e) => a + dl(e).reduce((b, d) => b + (d.late || 0), 0), 0), dl };
+}
+function lvaEvRow(e, E, mode) {
+  const t = lvaDay(), ds = E.dl(e), tot = ds.reduce((a, d) => a + (d.total || 0), 0), dn = ds.reduce((a, d) => a + (d.done || 0), 0);
+  const days = e.from && e.to ? Math.round((Date.parse(e.to) - Date.parse(e.from)) / 864e5) + 1 : 1, dayN = e.from ? Math.min(days, Math.max(1, Math.round((Date.parse(t) - Date.parse(e.from)) / 864e5) + 1)) : 1;
+  const when = e.when === 'upcoming' ? `tomorrow${e.setupBy ? ' · setup by ' + e.setupBy : ''}` : String(e.from || '').slice(0, 10) > t ? 'setting up today' : `Day ${dayN} of ${days}${e.to ? ' · ends ' + lvaDM(e.to) : ''}`;
+  let r = '', bar = 0, sub = [e.venue, when].filter(Boolean).join(' · '), tags = ds.filter((d) => d.late).map((d) => `<span class="lva-tg" style="background:#fef3f2;color:#b42318">${esc(clDL(d.k))} · ${d.late} late</span>`).join('');
+  if (mode === 'co') { const sh = e.fc?.sh || 0, at = e.fc?.atv || 0; bar = sh ? Math.round((at / sh) * 100) : 0; r = `<b>${at} of ${sh}</b><small>at venue</small>`; if (sh - at > 0) tags += `<span class="lva-tg" style="background:#fffaeb;color:#b54708">${sh - at} prints on the way</span>`; }
+  else if (mode === 'dept') { bar = tot ? Math.round((dn / tot) * 100) : 0; r = `<b>${dn} of ${tot}</b><small>done</small>`; }
+  else { bar = e.pct || (tot ? Math.round((dn / tot) * 100) : 0); r = `<b>${bar}%</b><small>${dn} of ${tot}</small>`; if (mode === 'all') tags += ds.filter((d) => d.total && d.done >= d.total).slice(0, 2).map((d) => `<span class="lva-tg" style="background:#ecfdf3;color:#067647">${esc(clDL(d.k))} done</span>`).join(''); }
+  return `<div class="lva-row" onclick="try{evaOpen('${esc(e.id)}')}catch{go('events')}"><div class="m"><b>${esc(e.name || e.client)}</b><small>${esc(sub)}</small><div class="lva-bar"><i style="width:${bar}%;${e.when === 'upcoming' ? 'background:#98a2b3' : ''}"></i></div>${tags}</div><div class="r">${r}</div></div>`;
+}
+function lvaLive(k, title, sub, depts, mode, sumOf) {
+  const E = lvaEv(depts); if (!E) return ''; const rows = [...E.live, ...E.tomorrow].slice(0, 8);
+  if (mode !== 'all' && !rows.length) return '';
+  const sum = sumOf ? sumOf(E) : [[E.live.length, 'Live Now', '#067647'], [E.setup.length || E.tomorrow.length, E.setup.length ? 'Setting Up' : 'Tomorrow'], [E.late, mode === 'dept' ? 'Late' : 'Late Lines', E.late ? '#b42318' : '']];
+  return lvaCard(k, '●', '#ecfdf3', '#067647', title, sub, sum, (rows.length ? rows.map((e) => lvaEvRow(e, E, mode)).join('') : '<div class="lva-empty">No live event now.</div>') + `<button class="lva-btn o" style="margin-top:10px" onclick="evTab='live';go('events')">Open All Events</button>`, true);
+}
+/* ---------- money */
+function lvaPay() {
+  if (typeof ERD === 'undefined' || !ERD?.coll) { if (typeof erSync === 'function' && Date.now() - LVA.erdAsk > 60000) { LVA.erdAsk = Date.now(); erSync(true).then(() => { if (tab === 'home') render(); }).catch(() => {}); } return ''; }
+  const C = ERD.coll, K = C.kpi || {}, open = (C.rows || []).filter((r) => r.st !== 'paid'), mon = new Date().toLocaleDateString('en-IN', { month: 'short' }), m7 = lvaDay().slice(0, 7);
+  const by = {}; for (const r of open) { const n = r.ownerName || 'Not given to a collector'; (by[n] ||= { n: 0, a: 0 }); by[n].n++; by[n].a += r.bal || 0; }
+  const billed = (C.rows || []).filter((r) => String(r.ti?.at || '').slice(0, 7) === m7).reduce((a, r) => a + (r.ti?.total || 0), 0);
+  const ST = { new: ['New', '#175cd3', '#eff8ff'], followup: ['Following Up', '#175cd3', '#eff8ff'], promised: ['Promised', '#067647', '#ecfdf3'], overdue: ['Overdue', '#b42318', '#fef3f2'], wait: ['With Finance', '#b54708', '#fffaeb'], dispute: ['Has A Problem', '#b42318', '#fef3f2'] };
+  const row = (r) => { const s = ST[r.st] || ['', '#475467', '#f2f4f7']; return `<div class="lva-row" onclick="go('collect');setTimeout(()=>{try{colOpen('${esc(r.id)}')}catch{}},400)"><div class="m"><b>${esc(r.client)}</b><small>${esc(r.ti?.no || '')} · ${esc(r.ev || '')}</small>${s[0] ? `<span class="lva-tg" style="background:${s[2]};color:${s[1]}">${s[0]}</span>` : ''}<span class="lva-tg" style="${r.ownerName ? 'background:#f2f4f7;color:#475467' : 'background:#fffaeb;color:#b54708'}">${esc(r.ownerName || 'No collector yet')}</span></div><div class="r"><b>${lvaInr(r.bal)}</b><small>${r.late ? `${r.late} days late` : 'due ' + esc(lvaDM(r.due))}</small></div></div>`; };
+  const body = `<div class="lva-chips">${[['To Collect', open.length, 'open'], ['Overdue', K.nOver || 0, 'overdue'], ['Promised', open.filter((r) => r.st === 'promised').length, 'promised'], ['With Finance', K.nWait || 0, 'wait'], ['Paid', '', 'paid']].map(([l, n, sg], i) => `<button class="${i ? '' : 'on'}" onclick="try{COLL.seg='${sg}'}catch{};go('collect')">${l}${n !== '' ? ' ' + n : ''}</button>`).join('')}</div>
+    ${open.length ? open.slice().sort((a, b) => (b.late - a.late) || (b.bal - a.bal)).slice(0, 4).map(row).join('') : '<div class="lva-empty">Nothing to collect.</div>'}
+    <div class="lva-hd">By Collector</div>${Object.entries(by).map(([n, x]) => `<div class="lva-row"><div class="m"><b style="${/^Not given/.test(n) ? 'color:#b54708' : ''}">${esc(n)}</b><small>${x.n} bill${x.n === 1 ? '' : 's'}</small></div><div class="r"><b>${lvaInr(x.a)}</b></div></div>`).join('') || '<div class="lva-empty">–</div>'}
+    <div class="lva-hd">This Month</div><div class="lva-sum" style="padding:6px 0 0;grid-template-columns:1fr 1fr"><div><b>${lvaInr(billed)}</b><small>Billed In ${esc(mon)}</small></div><div><b style="color:#067647">${lvaInr(K.month)}</b><small>Received In ${esc(mon)}</small></div></div>
+    <button class="lva-btn" style="margin-top:12px" onclick="go('collect')">Open Collect</button>`;
+  return lvaCard('pay', '₹', '#eff8ff', '#175cd3', 'Payment Collection', `${open.length} bill${open.length === 1 ? '' : 's'} to collect`, [[lvaInr(K.toGet), 'To Collect'], [lvaInr(K.overdue), 'Overdue', K.overdue ? '#b42318' : ''], [lvaInr(K.month), 'Received ' + mon, '#067647']], body);
+}
+function lvaRent() {
+  const R = typeof rnaData === 'function' ? rnaData() : null; if (!R || !(R.depts || []).length) return '';
+  const money = R.depts.some((x) => x.s), due = R.depts.reduce((a, x) => a + (x.s?.due || 0), 0), held = R.depts.reduce((a, x) => a + (x.s?.held || 0), 0), open = R.depts.reduce((a, x) => a + (x.open || 0), 0), late = R.depts.reduce((a, x) => a + (x.late || 0), 0);
+  const rows = (R.rows || []).slice(0, 4).map((r) => `<div class="lva-row" onclick="rnaOpen();setTimeout(()=>{try{rnaRent('${esc(r.i)}')}catch{}},200)"><div class="m"><b>${esc(r.c)}</b><small>${esc(r.no)} · ${esc(r.dn)} · ${esc(lvaDM(r.f))} – ${esc(lvaDM(r.t))}</small></div><div class="r"><b>${r.tot != null ? lvaInr(r.tot) : ''}</b><small>${esc(r.sn || '')}</small></div></div>`).join('');
+  const head = R.depts.some((x) => x.r === 'head'), sub = head ? `You are the Head · ${R.depts.map((x) => x.n).join(' · ')}` : R.depts.map((x) => x.n).join(' · ');
+  return lvaCard('rent', 'R', '#f4f3ff', '#6941c6', 'Rentals', sub, money ? [[open, 'Open' + (late ? ` · ${late} late` : '')], [lvaInr(due), 'Due', due ? '#b54708' : ''], [lvaInr(held), 'Deposits']] : [[open, 'Open'], [late, 'Overdue', late ? '#b42318' : ''], [R.depts.reduce((a, x) => a + (x.st?.it?.length || 0), 0), 'Items']],
+    (rows || '<div class="lva-empty">No open rental.</div>') + `<button class="lva-btn o" style="margin-top:10px" onclick="rnaOpen()">Open Rentals</button>`);
+}
+/* ---------- 1. Management Home */
+{ const _h = vMHome; vMHome = function () { const h = _h(); try { return `<div class="lva-top">${lvaLive('live', 'Live Events', 'Every event', null, 'all')}${lvaPay()}${lvaRent()}</div>` + h; } catch (e) { console.warn(e); return h; } }; }
+/* ---------- 2. everyone else: their own card on the first screen */
+function lvaRole() {
+  const role = FEED?.role || '', m = typeof ME === 'function' ? ME() : null;
+  if (role === 'projecthead') return lvaLive('mine', 'My Events', 'You are the Project Head', null, 'ph');
+  if (role === 'coordinator') return lvaLive('venue', 'Today At The Venue', 'Events where you are the Coordinator', null, 'co', (E) => { const sh = E.live.reduce((a, e) => a + (e.fc?.sh || 0), 0), at = E.live.reduce((a, e) => a + (e.fc?.atv || 0), 0); return [[E.live.length, 'Live Now', '#067647'], [at, 'Files Reached'], [sh - at, 'Still Coming', sh - at ? '#b54708' : '']]; });
+  const ds = (m?.depts || []).filter((k) => !['administration', 'director', 'ceo'].includes(k)); const pick = typeof nlaPick === 'function' ? nlaPick() : '', keys = pick ? [pick] : ds;
+  if (keys.length) return lvaLive('dlive', `Live Events · ${keys.map(clDL).join(' · ')}`, 'Only events with your work', keys, 'dept');
+  return '';
+}
+{ const _r = render; render = function () { const out = _r.apply(this, arguments); try {
+  const v = document.querySelector('#main .view'); if (!v) return out;
+  if (isBoss() && tab === 'home') { /* the cards replace "Live And This Week" and the old Rentals card */
+    v.querySelectorAll('.mh-sec').forEach((x) => { if (/^Live And This Week/.test(x.querySelector('h3')?.textContent || '')) { let n = x.nextElementSibling; x.remove(); while (n && /mh3-sc|mh3-dots/.test(n.className)) { const nx = n.nextElementSibling; n.remove(); n = nx; } } });
+    v.querySelectorAll('.rn-home:not(.lva)').forEach((x) => x.remove());
+  } else if (!isBoss() && tab === tabsFor()[0][0] && !v.querySelector('.lva')) {
+    if (!EVA.d && typeof evaLoad === 'function' && !LVA.evAsk) { LVA.evAsk = 1; evaLoad().then(() => { LVA.evAsk = 0; render(); }).catch(() => { LVA.evAsk = 0; }); }
+    const html = lvaRole() + lvaRent(); if (html) { v.querySelectorAll('.rn-home:not(.lva)').forEach((x) => x.remove()); const g = [...v.children].find((x) => /Good (morning|afternoon|evening)/i.test(x.textContent || '') && x.offsetHeight < 400) || v.querySelector('.hello, .welcome'); const w = document.createElement('div'); w.innerHTML = html; if (g) g.after(...w.children); else v.prepend(...w.children); }
+  }
+  if (tab === 'collect' && isBoss()) lvaByColl();
+} catch (e) { console.warn(e); } return out; }; }
+/* ---------- 3. Collect for Management */
+function lvaByColl() {
+  const v = document.querySelector('#main .view'), h = v?.querySelector('.cs-hero'); if (!h || v.querySelector('#lva-by') || !ERD?.coll) return;
+  const open = ERD.coll.rows.filter((r) => r.st !== 'paid'), by = {}; for (const r of open) { const n = r.ownerName || 'Not given to a collector'; (by[n] ||= { n: 0, a: 0, u: r.owner || '' }); by[n].n++; by[n].a += r.bal || 0; }
+  const el = document.createElement('div'); el.className = 'lva on'; el.id = 'lva-by'; el.style.margin = '12px 0';
+  el.innerHTML = `<div class="lva-h"><span class="lva-ic" style="background:#eff8ff;color:#175cd3">₹</span><div class="lva-t"><b>By Collector</b><small>Who is collecting what</small></div></div><div class="lva-body" style="display:block;border-top:0;padding-top:0">${Object.entries(by).map(([n, x]) => `<div class="lva-row"><div class="m"><b style="${/^Not given/.test(n) ? 'color:#b54708' : ''}">${esc(n)}</b><small>${x.n} bill${x.n === 1 ? '' : 's'}</small></div><div class="r"><b>${lvaInr(x.a)}</b></div></div>`).join('') || '<div class="lva-empty">Nothing to collect.</div>'}</div>`;
+  h.after(el);
+}
+if (typeof colRedraw === 'function') { const _c = colRedraw; colRedraw = function () { _c.apply(this, arguments); try { if (isBoss()) lvaByColl(); } catch { /* */ } }; }
+function lvaGive(id) {
+  const P = ERD?.coll?.people || []; if (!P.length) return toast('Nobody in Payment Collection yet');
+  sheet(`<h3>Give To A Collector</h3><div class="small-note">${esc(colRow(id)?.client || '')} · ${esc(colRow(id)?.ti?.no || '')}</div>${P.map((p) => `<button class="lva-btn o" style="margin-top:8px" onclick="erDo('collectDo',{id:'${esc(id)}',op:'assign',to:'${esc(p.u)}',toName:'${esc(p.n)}'},'Given to ${esc(p.n)}')">${esc(p.n)}</button>`).join('')}`);
+}
+if (typeof colOpen === 'function') { const _o = colOpen; colOpen = function (id) { const r0 = _o.apply(this, arguments); try { if (isBoss()) setTimeout(() => { const s = document.getElementById('sub2'); if (!s || s.querySelector('#lva-mg')) return; const r = colRow(id); if (!r) return; const main = s.querySelector('.view') || s.querySelector('main') || s; const first = [...main.children].find((x) => /Collector/.test(x.textContent || '') && !/By Collector/.test(x.textContent || '')) || main.firstElementChild;
+  const el = document.createElement('div'); el.className = 'lva on'; el.id = 'lva-mg'; el.style.margin = '10px 0';
+  el.innerHTML = `<div class="lva-h"><div class="lva-t"><b>For Management</b><small>${esc(r.ownerName ? 'Collector: ' + r.ownerName : 'Not given to a collector')} · ${esc(r.last ? 'last follow-up ' + (r.last.by || '') : 'no follow-up yet')}</small></div></div><div class="lva-body" style="display:block;border-top:0;padding-top:0"><div class="lva-2" style="margin-top:0"><button class="lva-btn o" onclick="lvaGive('${esc(id)}')">${r.ownerName ? 'Change Collector' : 'Give To A Collector'}</button><button class="lva-btn o" onclick="erDo('collectDo',{id:'${esc(id)}',op:'ask'},'Asked for an update')">Ask For An Update</button></div></div>`;
+  if (first) first.after(el); else main.prepend(el); }, 60); } catch { /* */ } return r0; }; }
+/* ---------- Rentals: Stock tab (Head: Add / Less; members see the counts) */
+RNA.view = RNA.view || 'rent';
+{ const _d = rnaDraw; rnaDraw = function () { _d.apply(this, arguments); try {
+  const d = document.getElementById('rna'), R = rnaData(), main = d?.querySelector('main'); if (!main || !R) return;
+  const st = R.depts.filter((x) => x.st && (RNA.chip === 'all' || x.k === RNA.chip)); if (!R.depts.some((x) => x.st)) return;
+  const items = st.flatMap((x) => (x.st.it || []).map((it) => ({ ...it, dk: x.k, dn: x.n, e: x.st.e }))), n = items.length;
+  const chips = `<div class="lva-chips" style="margin-top:12px"><button class="${RNA.view !== 'stock' ? 'on' : ''}" onclick="RNA.view='rent';rnaDraw()">Rentals</button><button class="${RNA.view === 'stock' ? 'on' : ''}" onclick="RNA.view='stock';rnaDraw()">Stock ${n}</button></div>`;
+  if (RNA.view !== 'stock') { main.insertAdjacentHTML('afterbegin', chips); return; }
+  const cats = [...new Set(items.map((x) => x.c))], cf = RNA.cat && cats.includes(RNA.cat) ? RNA.cat : '', show = items.filter((x) => !cf || x.c === cf);
+  const tot = (f) => show.reduce((a, x) => a + (x[f] || 0), 0);
+  main.innerHTML = chips + (R.depts.length > 1 ? `<div class="lva-chips"><button class="${RNA.chip === 'all' ? 'on' : ''}" onclick="RNA.chip='all';rnaDraw()">All</button>${R.depts.map((x) => `<button class="${RNA.chip === x.k ? 'on' : ''}" onclick="RNA.chip='${esc(x.k)}';rnaDraw()">${esc(x.n)}</button>`).join('')}</div>` : '')
+    + `<div class="lva-chips"><button class="${cf ? '' : 'on'}" onclick="RNA.cat='';rnaDraw()">All</button>${cats.map((c) => `<button class="${cf === c ? 'on' : ''}" onclick="RNA.cat='${esc(c)}';rnaDraw()">${esc(c)}</button>`).join('')}</div>`
+    + `<div class="rnk"><div><b>${tot('t')}</b><small>Total</small></div><div><b>${tot('a')}</b><small>On Rent</small></div><div><b>${tot('r')}</b><small>In Repair</small></div><div><b>${tot('f')}</b><small>Free</small></div></div>`
+    + `<div class="rnh">Items · ${show.length}</div>` + (show.length ? show.map((x) => `<div class="rnc"${x.e ? ` onclick="lvaStock('${esc(x.dk)}','${esc(x.i)}')"` : ''}><div class="t"><div><b>${esc(x.n)}${x.s ? ' · ' + esc(x.s) : ''}</b><small>${esc(x.c)} · ${x.t} total${R.depts.length > 1 ? ' · ' + esc(x.dn) : ''}</small></div><span class="rnst" style="color:#067647;background:#ecfdf3">${x.f} free</span></div><div class="rni"><span>On Rent ${x.a}</span><span>Repair ${x.r}</span>${x.e ? '<span style="background:#eff8ff;color:#175cd3">Add / Less</span>' : ''}</div></div>`).join('') : '<div class="empty">No items yet – the Head adds them on the PC (Rentals › Stock).</div>');
+} catch (e) { console.warn(e); } }; }
+function lvaStock(dk, id) {
+  const R = rnaData(), x = R?.depts.find((d) => d.k === dk)?.st?.it.find((i) => i.i === id); if (!x) return;
+  sheet(`<h3>${esc(x.n)}</h3><div class="small-note">${x.t} total · ${x.f} free · ${x.a} on rent · ${x.r} in repair</div><label class="lbl">What<select id="lva-k"><option value="add">Add Stock</option><option value="less">Less Stock</option><option value="repair">Send To Repair</option><option value="fixed">Back From Repair</option><option value="lost">Write Off</option></select></label><label class="lbl">Quantity<input id="lva-q" inputmode="numeric"></label><label class="lbl">Reason<input id="lva-w" placeholder="Needed except for Add"></label><button class="btn" data-ok>Save</button>`,
+    (b) => { const kind = b.querySelector('#lva-k').value, qty = b.querySelector('#lva-q').value, why = b.querySelector('#lva-w').value.trim(); if (!(Number(qty) > 0)) return toast('Enter the quantity'); if (kind !== 'add' && why.length < 2) return toast('Write the reason'); b.remove();
+      meDo('me_task', { id: 'rn:' + dk, act: 'comment', note: JSON.stringify({ fn: 'stock', args: { dk, op: 'qty', item: id, kind, qty, why } }) }, 'Stock saved', () => setTimeout(rnaDraw, 50)); });
+}
+/* ---------- 4. the Events list follows changes at once; the login screen says why */
+{ const _rf = refresh; refresh = async function () { const r = await _rf.apply(this, arguments); try { if (EVA.d && typeof evaLoad === 'function') evaLoad().then((ch) => { if (ch) render(); }).catch(() => {}); } catch { /* */ } return r; }; }
+{ const _l = loginView; loginView = function () { const r = _l.apply(this, arguments); try {
+  const f = document.querySelector('.lg-form'), w = LS.get('loWhy', null), lead = f?.querySelector('.lead'); if (!f || !lead) return r;
+  const TXT = { A0: 'The saved login on this phone was gone.', A1: 'Your number is not in the PrintFlow app list – ask the Admin.', A3: 'The app was not opened for a long time.', A4: 'The Admin signed out this number.' };
+  const ios = /iPhone|iPad/.test(navigator.userAgent) && !(navigator.standalone || matchMedia('(display-mode: standalone)').matches);
+  let h = ''; if (w && (TXT[w.code] || w.why)) h += `<div class="lva-why"><b>Why you were logged out</b>${esc(w.why || TXT[w.code])}${w.code ? ` (code ${esc(w.code)})` : ''}. Log in again with your number – a new code comes on WhatsApp.</div>`;
+  if (ios) h += `<div class="lva-why" style="background:#eff8ff;border-color:#b2ccff;color:#1849a9"><b style="color:#1849a9">Stay logged in on iPhone</b>Open PrintFlow from the Home Screen: tap Share, then Add to Home Screen. In Safari the login is cleared after 7 days without opening.</div>`;
+  if (h) lead.insertAdjacentHTML('afterend', h);
+} catch { /* */ } return r; }; }
+</script>
+
 </body>
 </html>
