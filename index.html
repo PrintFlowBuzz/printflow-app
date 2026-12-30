@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="3.14">
+<meta name="pf-ver" content="3.15">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -918,7 +918,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.14</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.15</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -6737,6 +6737,56 @@ function lvaStock(dk, id) {
           (b) => { const w = b.querySelector('#v314w').value.trim(); if (w.length < 3) return toast('Write why another bill is needed'); b.remove(); const a2 = fn === 'makeDoc' ? { ...args, again: true, againWhy: w } : { ...args, mk: { ...args.mk, again: true, againWhy: w } }; _e.call(this, fn, a2, label); });
         return false; } } } catch (e) { console.warn(e); }
   return _e.apply(this, arguments); }; }
+</script>
+
+<script>
+/* ===== v3.15 (PrintFlow 11.21.0): Management Home in one clean order, same rules on every screen –
+   greeting with the numbers (each number once), Assign Task · Calendar, Needs Attention, Events · Money · Rentals cards,
+   Departments in two columns (nothing cut), Team, Live Activity with the full text (no "…"); drawn arrows instead of a letter. */
+(function () {
+  const CV = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475467' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E";
+  const st = document.createElement('style'); st.textContent = `
+  .lva-ch{font-size:0!important;color:transparent!important;background:#f2f4f7 url("${CV}") center/16px no-repeat!important}
+  .lva-same{display:none!important}
+  .mlu button{flex-direction:column;gap:4px!important}.mlu .dg{max-width:none!important;white-space:nowrap}.mlu b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+  .v315{display:flex;flex-direction:column;gap:12px}.v315>*{margin:0!important}.v315 .lva-top{display:flex;flex-direction:column;gap:12px}.v315 .lva{margin:0!important}
+  .v315-hero .kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px;position:relative;z-index:1}.v315-hero .kp button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:9px 10px;text-align:left;color:#fff}
+  .v315-hero .kp b{display:block;font-size:19px;color:#fff}.v315-hero .kp span{font-size:11px;color:#c7d7fe;font-weight:700;white-space:nowrap}.v315-hero .kp .r b{color:#fecdca}
+  .v315-hero .lv{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:rgba(255,255,255,.14);border-radius:999px;padding:3px 10px;font-size:12px;color:#d1fadf;position:relative;z-index:1}.v315-hero .lv i{width:7px;height:7px;border-radius:50%;background:#32d583}
+  .v315-sh{display:flex;align-items:center;justify-content:space-between;margin:4px 2px -2px!important}.v315-sh b{font-size:16px;color:#101828}.v315-sh button{font-size:13.5px;font-weight:700;color:#1d4ed8;background:none;border:0;padding:0}
+  header.top .tt{min-width:0;overflow:hidden}header.top #ts{white-space:nowrap}
+  nav.tabs button span{text-overflow:clip!important;overflow:visible!important}
+  @media (max-width:380px){header.top #ts{display:none}nav.tabs button{font-size:10px!important;letter-spacing:-.2px}header.top{gap:6px!important;padding-left:12px!important;padding-right:12px!important}header.top .icon-btn,header.top>button{width:34px!important;height:34px!important;min-width:34px!important;flex:none!important}header.top img{width:26px!important;height:26px!important}header.top .tt b{font-size:17px!important}header.top .tt{min-width:52px}.nab .nap-3 span,.nap-3 small{white-space:nowrap;font-size:11px}}
+  .v315-dg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.v315-dg>*{min-width:0;margin:0!important;width:auto!important;flex:none!important;max-width:none!important}`;
+  document.head.appendChild(st);
+})();
+function v315Home() {
+  const v = document.querySelector('#main .view'); if (!v || v.querySelector('.v315') || !isBoss() || tab !== 'home') return;
+  const kids = [...v.children], q = (s) => v.querySelector(':scope > ' + s);
+  const top = q('.lva-top'), live = q('.mh2-d'), k4 = q('.mk4b'), act = q('.mact'), na = q('.nap-card'), team = q('.tm-entry');
+  const secs = kids.filter((x) => x.classList.contains('mh-sec')), dsec = secs.find((x) => /Departments/.test(x.textContent || '')), asec = secs.find((x) => /Live Activity/.test(x.textContent || ''));
+  const dr = q('.mh3-dr'), acts = kids.filter((x) => x.classList.contains('wkg'));
+  if (!k4 || !top) return;
+  const h = new Date().getHours(), nm = nice(FEED.name || S.name || '').split(' ')[0];
+  const btns = [...k4.querySelectorAll('button')].filter((b) => !/Live/.test(b.querySelector('span')?.textContent || ''));
+  const hero = document.createElement('div'); hero.className = 'hero v315-hero';
+  hero.innerHTML = `<h2>${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'}, ${esc(nm)}</h2><div class="d">${new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</div><div class="lv"><i></i>${esc((live?.textContent || 'Live').split('·').slice(0, 2).join('·').trim())}</div><div class="kp"></div>`;
+  const kp = hero.querySelector('.kp'); btns.forEach((b) => kp.appendChild(b));
+  const sh = (t, a, f) => { const d = document.createElement('div'); d.className = 'v315-sh'; d.innerHTML = `<b>${t}</b>`; if (a) { const x = document.createElement('button'); x.textContent = a; x.onclick = f; d.appendChild(x); } return d; };
+  const w = document.createElement('div'); w.className = 'v315';
+  w.append(hero); if (act) w.append(act); if (na) w.append(na); w.append(sh('Events · Money · Rentals'), top);
+  if (dr) { const dg = document.createElement('div'); dg.className = 'v315-dg'; [...dr.children].forEach((c) => dg.appendChild(c)); w.append(sh('Departments', 'All ›', () => { try { go('depts'); } catch { dsec?.querySelector('button')?.click(); } }), dg); }
+  if (team) w.append(team);
+  if (acts.length) { w.append(sh('Live Activity', 'All departments', () => asec?.querySelector('button')?.click())); acts.forEach((a) => w.append(a)); }
+  [live, k4, dsec, asec, dr].forEach((x) => x && x.remove());
+  v.prepend(w);
+}
+{ const _r = render; render = function () { const out = _r.apply(this, arguments); try { v315Home(); } catch (e) { console.warn(e); } return out; }; }
+/* no "…" anywhere: a text that does not fit goes to the next line (owner rule) */
+let v315T = 0;
+function v315Unclip() { const roots = [document.querySelector('#main'), ...document.querySelectorAll('.sheet, .sub')].filter(Boolean);
+  for (const r of roots) for (const e of r.querySelectorAll('b,small,span,div,p,em,strong,a,h3,h4')) { if (e.children.length > 3 || e.closest('nav.tabs')) continue; if (e.scrollWidth <= e.clientWidth + 1) continue; const cs = getComputedStyle(e); if (cs.textOverflow !== 'ellipsis') continue; e.style.whiteSpace = 'normal'; e.style.overflow = 'visible'; e.style.textOverflow = 'clip'; } }
+try { new MutationObserver(() => { clearTimeout(v315T); v315T = setTimeout(() => { try { v315Unclip(); } catch { /* */ } }, 250); }).observe(document.getElementById('app') || document.body, { childList: true, subtree: true }); } catch { /* */ }
 </script>
 
 </body>
