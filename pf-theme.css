@@ -1,0 +1,50 @@
+/* PrintFlow Modern – the ONE theme file (v11.23.0). The same file is in public/css (PC) and mobile/ (phone app).
+   Rules: every new screen uses these values and the pf-* pieces below – no own colours, sizes or radii.
+   Glass only for the top card of Home / Overview. Clean white cards for work. Status = small colour tints. */
+:root{
+  --pf-s1:4px;--pf-s2:8px;--pf-s3:12px;--pf-s4:16px;--pf-s5:24px;--pf-s6:32px;
+  --pf-ink:#101828;--pf-ink2:#475467;--pf-ink3:#667085;--pf-line:#E4E7EC;--pf-line2:#F2F4F7;--pf-bg:#F4F6FA;--pf-card:#FFFFFF;--pf-navy:#0B1F3A;
+  --pf-blue:#1D4ED8;--pf-blue2:#2563EB;--pf-blue-bg:#EFF4FF;--pf-blue-ln:#C7D7FE;
+  --pf-green:#067647;--pf-green-bg:#ECFDF3;--pf-green-ln:#ABEFC6;
+  --pf-amber:#B54708;--pf-amber-bg:#FFFAEB;--pf-amber-ln:#FEDF89;
+  --pf-red:#B42318;--pf-red-bg:#FEF3F2;--pf-red-ln:#FECDCA;
+  --pf-violet:#5925DC;--pf-violet-bg:#F4F3FF;
+  --pf-r-card:16px;--pf-r-ctl:10px;--pf-r-tile:12px;--pf-r-pill:999px;
+  --pf-sh:0 1px 2px rgba(16,24,40,.05);--pf-sh2:0 4px 14px rgba(16,24,40,.08);--pf-sh-pop:0 24px 60px rgba(16,24,40,.28);
+  --pf-glass:radial-gradient(120% 140% at 100% 0%,#38BDF8 0%,#1D4ED8 45%,#1E3A8A 100%);
+  --pf-glass-tile:rgba(255,255,255,.14);--pf-glass-ln:rgba(255,255,255,.24);
+  --pf-f:"Inter","Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,sans-serif;
+  --pf-gap:16px;--pf-ctl:40px;--pf-t:.18s;
+}
+@media (max-width:760px){:root{--pf-gap:12px;--pf-ctl:44px}}
+
+/* ---- shared pieces (use these in every new screen) ---- */
+.pf-card{background:var(--pf-card);border:1px solid var(--pf-line);border-radius:var(--pf-r-card);box-shadow:var(--pf-sh);padding:var(--pf-s4);display:flex;flex-direction:column;gap:var(--pf-s3);min-width:0}
+.pf-glass{background:var(--pf-glass);color:#fff;border:0;border-radius:var(--pf-r-card);box-shadow:0 14px 34px rgba(29,78,216,.28);position:relative;overflow:hidden}
+.pf-ch{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:var(--pf-s3);min-height:36px}
+.pf-ch .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--pf-blue-bg);color:var(--pf-blue)}
+.pf-ch b{display:block;font-size:16px;line-height:1.3;font-weight:700;overflow-wrap:anywhere}.pf-ch small{display:block;font-size:12.5px;color:var(--pf-ink3);margin-top:2px}
+.pf-tiles{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:var(--pf-s2)}
+.pf-tile{border-radius:var(--pf-r-tile);background:var(--pf-line2);padding:var(--pf-s3);display:flex;flex-direction:column;gap:2px;min-width:0}
+.pf-tile b{font-size:22px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.pf-tile span{font-size:12px;font-weight:700;color:var(--pf-ink2)}
+.pf-t-red{background:var(--pf-red-bg)!important;color:var(--pf-red)!important}.pf-t-amber{background:var(--pf-amber-bg)!important;color:var(--pf-amber)!important}
+.pf-t-green{background:var(--pf-green-bg)!important;color:var(--pf-green)!important}.pf-t-blue{background:var(--pf-blue-bg)!important;color:var(--pf-blue)!important}
+.pf-t-red *,.pf-t-amber *,.pf-t-green *,.pf-t-blue *{color:inherit}
+.pf-chip{height:26px;padding:0 10px;border-radius:var(--pf-r-pill);display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;background:var(--pf-line2);color:var(--pf-ink2);white-space:nowrap}
+.pf-btn{height:var(--pf-ctl);padding:0 var(--pf-s4);border-radius:var(--pf-r-ctl);border:1px solid var(--pf-line);background:#fff;font:600 14px var(--pf-f);color:var(--pf-ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.pf-btn.pri{background:var(--pf-blue);border-color:var(--pf-blue);color:#fff}.pf-btn.ok{background:var(--pf-green);border-color:var(--pf-green);color:#fff}
+.pf-row{display:grid;grid-template-columns:1fr auto;gap:var(--pf-s3);align-items:center;padding:var(--pf-s3) 0;border-top:1px solid var(--pf-line2)}
+.pf-row:first-child{border-top:0}
+.pf-skel{border-radius:var(--pf-r-card);background:linear-gradient(90deg,#EDF0F5 25%,#F6F8FB 50%,#EDF0F5 75%);background-size:200% 100%;animation:pfShim 1.2s linear infinite}
+@keyframes pfShim{to{background-position:-200% 0}}
+@keyframes pfIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pf-skel{animation:none}}
+
+/* ---- opening screen (shown until the real first screen is drawn – never an old screen) ---- */
+#pf-boot{position:fixed;inset:0;z-index:99999;background:var(--pf-bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font:600 14px var(--pf-f);color:var(--pf-ink3)}
+#pf-boot .lg{width:64px;height:64px;border-radius:18px;background:var(--pf-glass);box-shadow:0 14px 34px rgba(29,78,216,.3);display:grid;place-items:center;overflow:hidden}
+#pf-boot .lg img{width:64px;height:64px;object-fit:cover}
+#pf-boot .bar{width:160px;height:4px;border-radius:4px;background:var(--pf-line);overflow:hidden;position:relative}
+#pf-boot .bar i{position:absolute;inset:0 auto 0 0;width:40%;border-radius:4px;background:var(--pf-blue);animation:pfBoot 1s ease-in-out infinite}
+@keyframes pfBoot{0%{left:-40%}100%{left:100%}}
+@media (prefers-reduced-motion:reduce){#pf-boot .bar i{animation:none;left:30%}}

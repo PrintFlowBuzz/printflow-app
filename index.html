@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="3.15">
+<meta name="pf-ver" content="3.16">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -34,6 +34,8 @@
 })();
 </script>
 <title>PrintFlow</title>
+<link rel="stylesheet" href="pf-theme.css">
+<script>/* app 3.16: Modern look unless the Admin chose Classic */try{if(localStorage.getItem("pf.look")!=="\"classic\""&&localStorage.getItem("pfLook")!=="classic")document.documentElement.classList.add("pfm")}catch(e){document.documentElement.classList.add("pfm")}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -484,7 +486,7 @@ nav.tabs{bottom:0;top:auto}
 </style>
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><div id="pf-boot" aria-label="PrintFlow is opening"><div class="lg"><img src="icons/icon-192.png" alt=""></div><div class="bar"><i></i></div></div></div>
 <div class="pop" id="pop" role="status"><img src="icons/icon-192.png" alt=""><div style="min-width:0"><b id="pop-t"></b><small id="pop-b"></small></div><button class="pop-x" aria-label="Close" onclick="event.stopPropagation();hidePop()">&times;</button></div>
 <div class="toast" id="toast"></div>
 <script>
@@ -562,7 +564,10 @@ function hidePop() { const p = $('#pop'); clearTimeout(popT); p.classList.remove
 let CFG = null, S = LS.get('session', null), FEED = LS.get('feed', null), tab = 'today', busy = false;
 async function loadCfg() {
   if (PV) { CFG = { api: window.PF_PREVIEW.api || '/api/app-preview', company: window.PF_PREVIEW.company || 'PrintFlow' }; S = { token: 'preview', phone: PV, name: '' }; return; }
-  try { CFG = await (await fetch('config.json', { cache: 'no-store' })).json(); LS.set('cfg', CFG); } catch { CFG = LS.get('cfg', null); }
+  /* app 3.16: never wait for ever – the saved settings open the app at once, the fresh copy comes within 6 s */
+  const fresh = async () => { const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), 6000) : null; try { const c = await (await fetch('config.json', { cache: 'no-store', signal: ac?.signal })).json(); if (c?.api) { LS.set('cfg', c); try { localStorage.setItem('pfLook', c.look === 'classic' ? 'classic' : 'modern'); document.documentElement.classList.toggle('pfm', c.look !== 'classic'); } catch { /* */ } } return c; } finally { clearTimeout(tm); } };
+  const saved = LS.get('cfg', null);
+  if (saved?.api) { CFG = saved; fresh().then((c) => { if (c?.api) CFG = c; }).catch(() => {}); } else { try { CFG = await fresh(); } catch { CFG = saved; } }
   if (!CFG?.api) throw new Error('App is not set up (config.json missing).');
 }
 async function call(action, payload = {}) {
@@ -918,7 +923,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.15</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.16</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
@@ -2130,10 +2135,11 @@ async function installApp() { if (!deferredInstall) return; deferredInstall.prom
   try { await loadCfg(); } catch (e) { $('#app').innerHTML = `<div class="login"><h1>Print<span>Flow</span></h1><p>${esc(e.message)}</p></div>`; return; }
   if (!S) return loginView();
   const h = location.hash.slice(1); if (['today', 'events', 'updates', 'me', 'reports', 'appr', 'dash', 'activity', 'inv', 'print', 'ers'].includes(h)) tab = h; // render() falls back if this person has no such tab
-  await loadSavedThumbs().catch(() => {});
-  await loadSavedPhotos().catch(() => {});
-  QUEUE = await qAll(); overlayQueue();
-  shell(); refresh(); if (!PV) ensurePush(); runQueue();
+  QUEUE = await Promise.race([qAll().catch(() => []), new Promise((r) => setTimeout(() => r(null), 1500))]) || []; overlayQueue();
+  shell(); /* app 3.16: the screen is drawn first – saved pictures load after (a phone with many photos opened slowly) */
+  if (!QUEUE.length) qAll().then((q) => { if (q?.length) { QUEUE = q; overlayQueue(); try { render(); } catch { /* */ } } }).catch(() => {});
+  Promise.all([loadSavedThumbs().catch(() => {}), loadSavedPhotos().catch(() => {})]).then(() => { try { render(); } catch { /* */ } });
+  refresh(); if (!PV) ensurePush(); runQueue();
   prunePdfCache();
   setInterval(() => { if (document.visibilityState === 'visible' && Date.now() - (LS.get('feedAt', 0) || 0) > 30000) refresh(); }, 5000); // v2.57: changes come through the live check; a full look every 30 s as a safety net
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (Date.now() - LS.get('feedAt', 0) > 3000) refresh(); runQueue(); if ($('#gate')) ensurePush(); } });
@@ -6789,5 +6795,6 @@ function v315Unclip() { const roots = [document.querySelector('#main'), ...docum
 try { new MutationObserver(() => { clearTimeout(v315T); v315T = setTimeout(() => { try { v315Unclip(); } catch { /* */ } }, 250); }).observe(document.getElementById('app') || document.body, { childList: true, subtree: true }); } catch { /* */ }
 </script>
 
+<link rel="stylesheet" href="pf-modern-app.css">
 </body>
 </html>

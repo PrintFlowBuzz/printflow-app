@@ -1,0 +1,25 @@
+/* PrintFlow Modern – phone app bridge layer (app 3.16 / PrintFlow 11.23.0). Loaded LAST.
+   Restyles the old app classes with the values of pf-theme.css. Classic look (Settings › Branding › Look) = html without .pfm. */
+html.pfm{--navy:var(--pf-navy);--blue:var(--pf-blue);--bg:var(--pf-bg);--card:var(--pf-card);--line:var(--pf-line);--txt:var(--pf-ink);--mut:var(--pf-ink3);--ok:var(--pf-green);--bad:var(--pf-red)}
+html.pfm body{font-family:var(--pf-f);background:var(--pf-bg);color:var(--pf-ink)}
+/* the ONE glass card: greeting at the top of Home / Today */
+html.pfm .hero,html.pfm .cs-hero{background:var(--pf-glass)!important;border-radius:var(--pf-r-card)!important;box-shadow:0 14px 34px rgba(29,78,216,.28)!important}
+html.pfm .hero:after{background:rgba(255,255,255,.10)!important;width:200px;height:200px;right:-50px;top:-70px}
+html.pfm .hero .d,html.pfm .cs-hero .d{color:#DBEAFE!important}
+html.pfm .hero .kpis > *,html.pfm .hero [class*="kp"] > button{background:var(--pf-glass-tile)!important;border:1px solid var(--pf-glass-ln)!important}
+/* clean white cards – one radius */
+html.pfm .card{border-radius:var(--pf-r-card);border-color:var(--pf-line);box-shadow:var(--pf-sh)}
+/* buttons: main = blue, one shape */
+html.pfm .btn{border-radius:12px}
+html.pfm .btn:not(.go):not(.ok):not(.fin):not(.sec):not(.ghost):not(.lite){background:var(--pf-blue)}
+html.pfm .icon-btn{border-radius:12px;border-color:var(--pf-line)}
+/* inputs */
+html.pfm input:not([type=checkbox]):not([type=radio]),html.pfm select,html.pfm textarea{border-radius:var(--pf-r-ctl)}
+html.pfm input:focus,html.pfm select:focus,html.pfm textarea:focus{outline:none;border-color:var(--pf-blue)!important;box-shadow:0 0 0 3px rgba(29,78,216,.16)}
+/* header: the "Updated …" line is never cut */
+html.pfm .top .tt small{display:block;white-space:normal!important;overflow:visible;text-overflow:clip;line-height:1.2}
+@media (max-width:400px){html.pfm .top .tt small{font-size:11px}}
+/* bottom tabs */
+html.pfm nav.tabs button.on,html.pfm nav.tabs button[aria-current]{color:var(--pf-blue)}
+/* motion: calm; respects reduced motion */
+@media (prefers-reduced-motion:reduce){html.pfm *,html.pfm *::before,html.pfm *::after{animation:none!important;transition:none!important}}
