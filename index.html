@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="3.16">
+<meta name="pf-ver" content="3.17">
 <script>
 /* v2.52 (PrintFlow v10.44): a new app version on the web -> the app switches to it at once (nothing of yours is deleted:
    login, saved updates, photos waiting to upload, pictures and reports all stay). Runs first, so it works even when an old copy is stuck. */
@@ -34,6 +34,8 @@
 })();
 </script>
 <title>PrintFlow</title>
+<!-- app 3.17 (PrintFlow 11.25.0 Round 3): browser protection – only the app's own scripts run -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data:; worker-src 'self' blob:; frame-src 'self' blob: data: https:; object-src 'none'; base-uri 'self'">
 <link rel="stylesheet" href="pf-theme.css">
 <script>/* app 3.16: Modern look unless the Admin chose Classic */try{if(localStorage.getItem("pf.look")!=="\"classic\""&&localStorage.getItem("pfLook")!=="classic")document.documentElement.classList.add("pfm")}catch(e){document.documentElement.classList.add("pfm")}</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -923,7 +925,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.16</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v3.17</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() { LS.del('hist'); try { await caches.delete('pf-pdf'); await caches.delete('pf-phf'); } catch {} mergeHistory(FEED); LS.set('read', Date.now()); render(); toast('Cleared'); }
