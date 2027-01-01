@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="4.0">
+<meta name="pf-ver" content="4.1">
 <script>(function() {
   var old = !(window.Promise && window.fetch && window.Map && Object.assign && window.Symbol && Array.prototype.includes);
   function msg(t) {
@@ -1404,7 +1404,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v4.0</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v4.1</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() {
@@ -14928,6 +14928,255 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("mess
   }
 });
 </script>
+<script>const PJA = { seen: /* @__PURE__ */ new Set(), prev: {}, tab: {}, btn: null, at: 0 };
+const PJA_D = ["creative", "printing", "operations", "fabrication", "production", "av", "events", "logistics"];
+const pjaCol = (k) => `var(--pf-d-${PJA_D.includes(k) ? k : "other"})`;
+const pjaT = (v) => {
+  const x = String(v || "");
+  if (!x) return 0;
+  const t = Date.parse(x.length === 10 ? x + "T00:00" : x);
+  return isNaN(t) ? 0 : t;
+};
+const pjaDur = (ms) => {
+  const m = Math.max(1, Math.round(Math.abs(ms) / 6e4));
+  if (m < 60) return `${m} m`;
+  if (m < 2880) {
+    const h = Math.floor(m / 60), r = m % 60;
+    return r ? `${h} h ${r} m` : `${h} h`;
+  }
+  return `${Math.round(m / 1440)} days`;
+};
+const pjaDay = (v) => {
+  const t = pjaT(v);
+  if (!t) return "";
+  const d = new Date(t), T = /* @__PURE__ */ new Date();
+  const tm = d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true }).toLowerCase();
+  return String(v).length > 10 ? d.toDateString() === T.toDateString() ? "today " + tm : d.toLocaleDateString("en-IN", { day: "numeric", month: "short" }) + ", " + tm : d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+};
+const PJA_CLK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+function pjaCount(ev, doneC, doneAll, closed) {
+  if (closed) return '<span class="pf-cd">Closed</span>';
+  const now = Date.now(), L = [];
+  if (ev.creativeBy) L.push(["Creative", pjaT(ev.creativeBy), doneC]);
+  if (ev.setupBy) L.push(["Setup", pjaT(ev.setupBy), doneAll]);
+  else if (ev.setup) L.push(["Setup", pjaT(ev.setup), doneAll]);
+  if (ev.from) L.push(["Event", pjaT(ev.from), false]);
+  const late = L.find((x) => x[1] && x[1] < now && !x[2] && x[0] !== "Event");
+  if (late) return `<span class="pf-cd r">${PJA_CLK}${late[0]} late by ${pjaDur(now - late[1])}</span>`;
+  const nx = L.filter((x) => x[1] > now && !x[2]).sort((a, b) => a[1] - b[1])[0];
+  if (nx) {
+    const ms = nx[1] - now;
+    return `<span class="pf-cd ${ms < 3 * 36e5 ? "a" : "g"}">${PJA_CLK}${nx[0]} in ${pjaDur(ms)}</span>`;
+  }
+  const e = pjaT(ev.to || ev.from);
+  if (e && e + 864e5 > now) return `<span class="pf-cd g">${PJA_CLK}Event on now</span>`;
+  return e ? '<span class="pf-cd">Event done</span>' : "";
+}
+function pjaTimeline(ev, at, pct, doneC, cr) {
+  const M = [["Shared", pjaT(at), "sh", at]];
+  if (ev.creativeBy && cr) M.push(["Creative", pjaT(ev.creativeBy), "c", ev.creativeBy]);
+  if (ev.setupBy) M.push(["Setup", pjaT(ev.setupBy), "s", ev.setupBy]);
+  else if (ev.setup) M.push(["Setup", pjaT(ev.setup), "s", ev.setup]);
+  if (ev.from) M.push(["Event", pjaT(ev.from), "e", ev.from]);
+  const S = M.filter((x) => x[1]).sort((a, b) => a[1] - b[1]), n = S.length;
+  if (n < 2) return "";
+  const now = Date.now();
+  let pos;
+  if (now <= S[0][1]) pos = 0;
+  else if (now >= S[n - 1][1]) pos = 100;
+  else {
+    let i = 0;
+    while (i < n - 1 && S[i + 1][1] <= now) i++;
+    pos = (i + (now - S[i][1]) / Math.max(1, S[i + 1][1] - S[i][1])) / (n - 1) * 100;
+  }
+  let nx = false;
+  const st = S.map(([l, t, k, raw], i) => {
+    const met = k === "c" ? doneC : k === "s" ? pct >= 100 : true;
+    let c = "";
+    if (t <= now) c = met ? "ok" : "late";
+    else if (!nx) {
+      c = "nx";
+      nx = true;
+    }
+    return `<div class="s ${c}" style="--x:${(i / (n - 1)).toFixed(4)}"><i></i><b>${esc(l)}</b><small>${esc(pjaDay(k === "sh" ? String(raw || "").slice(0, 10) : raw))}</small></div>`;
+  }).join("");
+  const hm = (/* @__PURE__ */ new Date()).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true }).toLowerCase();
+  return `<div class="pf-tl"><div class="ln"><i style="width:${pos.toFixed(1)}%"></i></div>${pos > 0 && pos < 100 ? `<div class="now" style="--x:${(pos / 100).toFixed(4)}"><span>NOW ${esc(hm)}</span><i></i></div>` : ""}<div class="st">${st}</div></div>`;
+}
+function pjaPulse(key, s, pulse, n) {
+  const P = (pulse || []).filter((x) => x[3] > 0), tot = P.reduce((a, x) => a + x[3], 0), dn = P.reduce((a, x) => a + Math.min(x[2], x[3]), 0), pct = tot ? Math.round(dn / tot * 100) : 0, doneC = P.filter((x) => x[0] === "creative").every((x) => x[2] >= x[3]);
+  const first = !PJA.seen.has(key);
+  PJA.seen.add(key);
+  return `<div class="pf-card pf-pulse${first ? " pf-in" : ""}" style="margin:0 0 12px"><div class="pm"><div class="pf-ph">${pjaCount(s.ev || {}, doneC, pct >= 100 && tot > 0, !!s.closed)}<span class="tt"></span><div class="pf-pct"><b data-pjn="${pct}">${first ? 0 : pct}%</b><small>done</small></div></div>
+    ${tot ? `<div class="pf-bar">${P.map(([k, , d]) => `<i style="--c:${pjaCol(k)};width:${(Math.min(d, tot) / tot * 100).toFixed(2)}%"></i>`).join("")}</div><div class="pf-leg">${P.map(([k, l, d, t]) => `<span><i style="--c:${pjaCol(k)}"></i>${esc(l)} <b>${d}/${t}</b></span>`).join("")}</div>` : ""}
+    ${pjaTimeline(s.ev || {}, s.at, pct, doneC, ["creative", "printing"].includes(s.dept))}</div></div>`;
+}
+function pjaJourney(l, dn, noted, dk) {
+  const ph = !!(dn && ((dn.photos || []).length || dn.photo || (dn.vids || []).length)), ho = !!(dn && dn.ho);
+  const S = [["Shared", true], ["Noted", !l.chg || noted], [dk === "printing" ? "Printed" : "Done", !!dn], [ho && !ph ? "Handed Over" : "Photo", ph || ho]];
+  let cur = S.findIndex((x) => !x[1]);
+  if (cur === 3) cur = -1;
+  return `<div class="pf-jr">${S.map(([t, ok], i) => `${i ? `<em class="${ok ? "ok" : ""}"></em>` : ""}<span class="${ok ? "ok" : i === cur ? "cur" : ""}"><i></i>${esc(t)}</span>`).join("")}</div>`;
+}
+function pjaTab(b, t) {
+  const w = b.closest(".pja-w");
+  if (!w) return;
+  PJA.tab[w.dataset.id] = t;
+  w.querySelectorAll(".pf-tabs button").forEach((x) => x.classList.toggle("on", x.dataset.t === t));
+  w.querySelectorAll(".pja-p").forEach((p) => {
+    p.hidden = p.dataset.t !== t;
+  });
+}
+{
+  const _o = erDeptOne;
+  erDeptOne = function() {
+    var _a;
+    const html = _o.apply(this, arguments), id = String(ERX.sel || "").split("|")[0], cps = ((ERD == null ? void 0 : ERD.sheets) || []).filter((x) => x.id === id);
+    if (!cps.length) return html;
+    try {
+      const s = cps[0], t = document.createElement("template");
+      t.innerHTML = html;
+      const R = t.content, key = id, was = PJA.prev[key] || null, now = {};
+      R.querySelectorAll(".er-ln").forEach((ln) => {
+        const m = ln.innerHTML.match(/erLine\('([^']*)','([^']*)','([^']*)'/);
+        if (!m) return;
+        const c = cps.find((x) => (x.dept || "") === m[3]) || s;
+        let l = null;
+        (c.secs || []).forEach((x) => x.lines.forEach((y) => {
+          if (y.id === m[2]) l = y;
+        }));
+        if (!l) return;
+        const dn = (c.done || {})[l.id] || null, sig = dn ? `${dn.at}|${(dn.photos || []).length}|${dn.ho ? 1 : 0}` : "";
+        now[c.dept + l.id] = sig;
+        if (!ln.querySelector(".pf-jr")) ln.insertAdjacentHTML("beforeend", pjaJourney(l, dn, !!(c.noted || {})[c.rev], c.dept));
+        if (was && was[c.dept + l.id] !== void 0 && was[c.dept + l.id] !== sig) ln.classList.add("pf-glow");
+      });
+      PJA.prev[key] = now;
+      const pulse = s.pulse && s.pulse.length ? s.pulse : cps.map((c) => {
+        var _a2, _b;
+        return [c.dept, c.deptName || erDL(c.dept), ((_a2 = c.progress) == null ? void 0 : _a2.done) || 0, ((_b = c.progress) == null ? void 0 : _b.total) || 0];
+      });
+      const head = [...R.children].find((x) => {
+        var _a2;
+        return (_a2 = x.classList) == null ? void 0 : _a2.contains("er-c");
+      });
+      const card = pjaPulse(key, s, pulse);
+      if (head) head.insertAdjacentHTML("afterend", card);
+      else R.prepend(document.createRange().createContextualFragment(card));
+      if (cps.length === 1) {
+        const kids = [...R.children], pc = R.querySelector(".pf-pulse"), top = /* @__PURE__ */ new Set(), L = [], F = [], I = [];
+        let past = false;
+        for (const k of kids) {
+          if (!past) {
+            top.add(k);
+            if (k === pc) past = true;
+            continue;
+          }
+          if (k.classList.contains("er-al")) top.add(k);
+          else if (k.classList.contains("er-sec") || k.classList.contains("er-subh")) L.push(k);
+          else if (k.classList.contains("er-f") || ((_a = k.querySelector) == null ? void 0 : _a.call(k, ".erv-s"))) F.push(k);
+          else I.push(k);
+        }
+        const revs = (s.revs || []).filter((r) => r.rev > 0 || (r.ch || []).length).sort((a, b) => b.rev - a.rev), nt = s.noted || {};
+        const chg = revs.length ? revs.map((r) => `<div class="er-c"><b>${r.rev === 0 ? "Rev 0 – First Share" : "Rev " + r.rev}</b>${(r.ch || []).slice(0, 12).map((x) => `<small>${esc(x.p ? x.p + " – " : "")}${esc(x.txt || "")}</small>`).join("")}<small class="muted">${esc(r.by || "Sales")} · ${esc(pjaDay(r.at))}${nt[r.rev] ? " · Noted by " + esc(nt[r.rev].by) : ""}</small></div>`).join("") : '<div class="iv-empty">No change since the first share.</div>';
+        const tb = PJA.tab[key] || "lines", nL = (s.secs || []).reduce((c, x) => c + x.lines.length, 0);
+        const w = document.createElement("div");
+        w.className = "pja-w";
+        w.dataset.id = key;
+        w.innerHTML = `<div class="pf-tabs">${[["lines", "Lines", nL], ["changes", "Changes", revs.length], ["files", "Files", 0], ["info", "Info", 0]].map(([k, l, c]) => `<button type="button" data-t="${k}" class="${k === tb ? "on" : ""}" onclick="pjaTab(this,'${k}')">${l}${c ? ` <em>${c}</em>` : ""}</button>`).join("")}</div>`;
+        const pan = (k, nodes, empty) => {
+          const p = document.createElement("div");
+          p.className = "pja-p";
+          p.dataset.t = k;
+          p.hidden = k !== tb;
+          if (typeof nodes === "string") p.innerHTML = nodes;
+          else if (nodes.length) nodes.forEach((x) => p.appendChild(x));
+          else p.innerHTML = `<div class="iv-empty">${empty}</div>`;
+          w.appendChild(p);
+        };
+        pan("lines", L, "No line for your department.");
+        pan("changes", chg);
+        pan("files", F, "Files come here once the project is shared.");
+        pan("info", I, "Nothing more for this project.");
+        R.appendChild(w);
+      }
+      const d = document.createElement("div");
+      d.appendChild(R);
+      return d.innerHTML;
+    } catch (e) {
+      console.warn(e);
+      return html;
+    }
+  };
+}
+setInterval(() => {
+  document.querySelectorAll(".pf-pulse.pf-in [data-pjn]").forEach((b) => {
+    if (b._pj) return;
+    b._pj = 1;
+    const to = +b.dataset.pjn || 0, t0 = performance.now();
+    if (!to || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      b.textContent = to + "%";
+      return;
+    }
+    const f = (t) => {
+      const k = Math.min(1, (t - t0) / 400);
+      b.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))) + "%";
+      if (k < 1) requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+    setTimeout(() => {
+      var _a;
+      return (_a = b.closest(".pf-pulse")) == null ? void 0 : _a.classList.remove("pf-in");
+    }, 500);
+  });
+}, 120);
+["click", "touchend"].forEach((ev) => document.addEventListener(ev, (e) => {
+  var _a, _b;
+  const b = (_b = (_a = e.target).closest) == null ? void 0 : _b.call(_a, "button, .btn");
+  if (b && !b.disabled) {
+    PJA.btn = b;
+    PJA.at = Date.now();
+  }
+}, { capture: true, passive: true }));
+const PJA_READ = /* @__PURE__ */ new Set(["feed", "live", "config", "thumbs", "wk_thumbs", "photo_thumbs", "photo_full", "photo_fulls", "inv", "inv_pics", "pdf", "ers", "ers_file", "ev2", "pq", "pq_st", "dfile", "hd", "code_status", "request_code", "login", "logout", "smart_res", "push_ack", "subscribe"]);
+{
+  const _c = call;
+  call = async function(action, payload) {
+    const b = PJA.btn && Date.now() - PJA.at < 700 && PJA.btn.isConnected && !PJA.btn.classList.contains("pf-busy") && PJA.btn.offsetWidth >= 44 && !PJA.btn.closest("nav, .pf-tabs, .seg") ? PJA.btn : null;
+    if (b) PJA.btn = null;
+    let shown = false;
+    const tmr = b ? setTimeout(() => {
+      if (b.isConnected) {
+        b.style.minWidth = b.offsetWidth + "px";
+        b.classList.add("pf-busy");
+        shown = true;
+      }
+    }, 180) : 0;
+    const end = (ok) => {
+      if (!b) return;
+      clearTimeout(tmr);
+      b.classList.remove("pf-busy");
+      if (ok && shown && b.isConnected && !PJA_READ.has(action)) {
+        b.classList.add("pf-ok");
+        setTimeout(() => {
+          b.classList.remove("pf-ok");
+          b.style.minWidth = "";
+        }, 1100);
+      } else b.style.minWidth = "";
+    };
+    try {
+      const r = await _c.apply(this, arguments);
+      end(true);
+      return r;
+    } catch (e) {
+      end(false);
+      throw e;
+    }
+  };
+}
+</script>
+<style>.pf-tabs{display:flex;gap:4px;background:var(--pf-line2);border-radius:12px;padding:4px;margin:4px 0 10px}.pf-tabs button{flex:1;min-width:0;height:36px;border:0;border-radius:9px;background:transparent;font:inherit;font-size:14px;font-weight:600;color:var(--pf-ink2);white-space:nowrap}.pf-tabs button.on{background:var(--pf-card);color:var(--pf-ink);box-shadow:var(--pf-sh)}.pf-tabs em{font-style:normal;font-size:12px;font-weight:700;color:var(--pf-blue);background:var(--pf-blue-bg);border-radius:999px;padding:1px 7px;margin-left:4px}
+.er-ln{flex-wrap:wrap}.er-ln>.pf-jr{flex-basis:100%;margin:2px 0 0 50px;font-size:12px;gap:3px 5px;flex-wrap:nowrap}.er-ln .pf-jr em{width:8px}.er-ln.dn .m b{text-decoration:none!important}.pf-pulse .pf-ph .tt{flex:1}.pf-pulse .pf-tl .s b{font-size:12px}</style>
 <link rel="stylesheet" href="pf-modern-app.css">
 </body>
 </html>
