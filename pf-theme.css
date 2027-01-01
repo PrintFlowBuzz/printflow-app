@@ -35,6 +35,7 @@
 .pf-btn.pri{background:var(--pf-blue);border-color:var(--pf-blue);color:#fff}.pf-btn.ok{background:var(--pf-green);border-color:var(--pf-green);color:#fff}
 .pf-row{display:grid;grid-template-columns:1fr auto;gap:var(--pf-s3);align-items:center;padding:var(--pf-s3) 0;border-top:1px solid var(--pf-line2)}
 .pf-row:first-child{border-top:0}
+.pf-row b{display:block;font-size:14.5px;font-weight:650;overflow-wrap:anywhere}.pf-row small{display:block;font-size:12.5px;color:var(--pf-ink3);margin-top:2px}
 .pf-skel{border-radius:var(--pf-r-card);background:linear-gradient(90deg,#EDF0F5 25%,#F6F8FB 50%,#EDF0F5 75%);background-size:200% 100%;animation:pfShim 1.2s linear infinite}
 @keyframes pfShim{to{background-position:-200% 0}}
 @keyframes pfIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
