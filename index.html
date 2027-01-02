@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="4.3">
+<meta name="pf-ver" content="4.4">
 <script>(function() {
   var old = !(window.Promise && window.fetch && window.Map && Object.assign && window.Symbol && Array.prototype.includes);
   function msg(t) {
@@ -715,7 +715,26 @@ async function loadCfg() {
   }
   if (!(CFG == null ? void 0 : CFG.api)) throw new Error("App is not set up (config.json missing).");
 }
+function pftInfo() {
+  try {
+    const sw = Math.min(screen.width || 0, screen.height || 0), touch = (navigator.maxTouchPoints || 0) > 0 || "ontouchstart" in window;
+    if (!(touch && sw >= 600)) return null;
+    let d = localStorage.getItem("pf.dev");
+    if (!d) {
+      d = "t" + Array.from(crypto.getRandomValues(new Uint8Array(12))).map((x) => x.toString(16).padStart(2, "0")).join("");
+      localStorage.setItem("pf.dev", d);
+    }
+    const ua = navigator.userAgent;
+    return { tab: d, kind: /iPad|Macintosh/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android tablet" : "Tablet" };
+  } catch {
+    return null;
+  }
+}
 async function call(action, payload = {}) {
+  if ((action === "request_code" || action === "login") && !payload.tab) {
+    const t = pftInfo();
+    if (t) payload = { ...payload, ...t };
+  }
   let r;
   const ms = action === "wk_media" && payload.kind === "video" ? 3e5 : /photo|upload|media/.test(action) ? 12e4 : action === "feed" ? 3e4 : 6e4;
   const ac = typeof AbortController === "function" ? new AbortController() : null, tm2 = ac ? setTimeout(() => ac.abort(), ms) : null;
@@ -1404,7 +1423,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v4.3</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v4.4</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() {
@@ -15188,5 +15207,53 @@ const PJA_READ = /* @__PURE__ */ new Set(["feed", "live", "config", "thumbs", "w
 <style>.pf-tabs{display:flex;gap:4px;background:var(--pf-line2);border-radius:12px;padding:4px;margin:4px 0 10px}.pf-tabs button{flex:1;min-width:0;height:36px;border:0;border-radius:9px;background:transparent;font:inherit;font-size:14px;font-weight:600;color:var(--pf-ink2);white-space:nowrap}.pf-tabs button.on{background:var(--pf-card);color:var(--pf-ink);box-shadow:var(--pf-sh)}.pf-tabs em{font-style:normal;font-size:12px;font-weight:700;color:var(--pf-blue);background:var(--pf-blue-bg);border-radius:999px;padding:1px 7px;margin-left:4px}
 .er-ln{flex-wrap:wrap}.er-ln>.pf-jr{flex-basis:100%;margin:2px 0 0 50px;font-size:12px;gap:3px 5px;flex-wrap:nowrap}.er-ln .pf-jr em{width:8px}.er-ln.dn .m b{text-decoration:none!important}.pf-pulse .pf-ph .tt{flex:1}.pf-pulse .pf-tl .s b{font-size:12px}</style>
 <link rel="stylesheet" href="pf-modern-app.css">
+<script>(function() {
+  var _a;
+  const st = document.createElement("style");
+  st.textContent = `
+nav.tabs button[hidden]{display:none!important}
+@media (min-width:768px){
+  nav.tabs .tnh{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--pf-ink3,#667085);padding:14px 12px 4px;text-align:left}
+  .nla-c{display:flex;align-items:center;gap:16px}.nla-c>.nla-rw{flex:1;min-width:0}
+  .nla-bt{justify-content:flex-end;flex-wrap:wrap;margin:0!important;flex:none}
+  .nla-bt>button,.nla-bt>.btn{flex:0 0 auto!important;width:auto!important;min-width:150px;padding-left:22px;padding-right:22px}
+  .rvb{max-width:520px;margin-left:auto}
+}
+@media (min-width:1180px){
+  .sub{left:auto!important;right:0!important;width:min(58vw,780px)!important;max-width:none;border-left:1px solid var(--pf-line,#E4E7EC);box-shadow:-16px 0 40px rgba(16,24,40,.12)}
+  .sub main{max-width:none!important}
+}`;
+  document.head.appendChild(st);
+  const WIDE = window.matchMedia("(min-width:768px)");
+  const fix = () => {
+    const n = document.querySelector("nav.tabs");
+    if (!n) return;
+    const main = [...n.querySelectorAll("button:not(.ovf)")].map((b) => b.textContent.trim().toLowerCase());
+    n.querySelectorAll("button.ovf").forEach((b) => {
+      const t = b.textContent.replace(/\d+\s*$/, "").trim().toLowerCase();
+      const dup = WIDE.matches && main.includes(t);
+      if (b.hidden !== dup) b.hidden = dup;
+    });
+    const h = n.querySelector(".tnh"), first = [...n.querySelectorAll("button.ovf")].find((b) => !b.hidden);
+    if (!WIDE.matches || !first) {
+      if (h) h.remove();
+      return;
+    }
+    if (!h || h.nextElementSibling !== first) {
+      if (h) h.remove();
+      first.insertAdjacentHTML("beforebegin", '<div class="tnh">Your Pages</div>');
+    }
+  };
+  let q = 0;
+  new MutationObserver(() => {
+    if (!q) q = requestAnimationFrame(() => {
+      q = 0;
+      fix();
+    });
+  }).observe(document.body, { childList: true, subtree: true });
+  (_a = WIDE.addEventListener) == null ? void 0 : _a.call(WIDE, "change", fix);
+  setTimeout(fix, 300);
+})();
+</script>
 </body>
 </html>

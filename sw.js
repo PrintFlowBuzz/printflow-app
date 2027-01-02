@@ -1,7 +1,7 @@
 // PrintFlow phone app – opens at once from the phone's own copy, works offline, shows notifications even when the app is closed.
 // app 4.0 (PrintFlow 11.26.0): the app file comes from the saved copy at once and is refreshed in the background (the new version is
 // used at the next opening); every notification is confirmed to the Master; Open / Noted buttons; the sign-up repairs itself.
-const VERSION = 'pf-app-v135';
+const VERSION = 'pf-app-v136';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './pf-theme.css', './pf-modern-app.css', './icons/icon-192.png', './icons/icon-512.png', './icons/badge-96.png', './vendor/pdf.min.mjs', './vendor/pdf.worker.min.mjs'];
 
 self.addEventListener('install', (e) => {
