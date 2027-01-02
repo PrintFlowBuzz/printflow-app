@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="4.2">
+<meta name="pf-ver" content="4.3">
 <script>(function() {
   var old = !(window.Promise && window.fetch && window.Map && Object.assign && window.Symbol && Array.prototype.includes);
   function msg(t) {
@@ -1404,7 +1404,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v4.2</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v4.3</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() {
@@ -5933,7 +5933,7 @@ const erSzF = (t) => {
 const erWF = (l) => l.wt && erSzF(l.wt) != null ? erSzF(l.wt) : erN(l.w), erHF = (l) => l.ht && erSzF(l.ht) != null ? erSzF(l.ht) : erN(l.h);
 const erSzTx = (l) => l.wt || l.ht ? `${l.wt || l.w + " ft"} × ${l.ht || l.h + " ft"}` : `${l.w} × ${l.h} ft`;
 const erSq = (l) => l.unit === "sqft" ? Math.round(erWF(l) * erHF(l) * erN(l.qty) * 100) / 100 : 0;
-const erAmt = (l) => l.unit === "sqft" ? erSq(l) * erN(l.rate) : l.unit === "lump" ? erN(l.rate) * Math.max(1, erN(l.days) || 1) : l.unit === "rft" ? erWF(l) * erN(l.qty) * erN(l.rate) : erN(l.qty) * erN(l.rate) * (l.unit === "day" ? Math.max(1, erN(l.days) || 1) : 1);
+const erAmt = (l) => (l.unit === "sqft" ? erSq(l) * erN(l.rate) : l.unit === "lump" ? erN(l.rate) : l.unit === "rft" ? erWF(l) * erN(l.qty) * erN(l.rate) : erN(l.qty) * erN(l.rate)) * Math.max(1, erN(l.days) || 1);
 const erPk = (s) => s.pkg !== "" && s.pkg != null;
 const erSecT = (s) => erPk(s) ? erN(s.pkg) : s.lines.reduce((a, l) => a + erAmt(l), 0);
 const erM = () => (ERD == null ? void 0 : ERD.meta) || { units: {}, frames: [], depts: [], states: [], myState: "08", gst: 18 };
