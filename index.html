@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PrintFlow">
-<meta name="pf-ver" content="4.1">
+<meta name="pf-ver" content="4.2">
 <script>(function() {
   var old = !(window.Promise && window.fetch && window.Map && Object.assign && window.Symbol && Array.prototype.includes);
   function msg(t) {
@@ -1404,7 +1404,7 @@ function vMe() {
       <div class="row" onclick="logout()" style="cursor:pointer">${I.out}<div class="m"><b style="color:var(--bad)">Log out</b><small>Remove your login from this phone</small></div></div>
     </div>
     ${teamCard()}
-    <div class="small-note" style="color:#94a3b8">PrintFlow · v4.1</div>`;
+    <div class="small-note" style="color:#94a3b8">PrintFlow · v4.2</div>`;
 }
 const emptyBox = (t) => `<div class="empty">${I.events}<div>${esc(t)}</div></div>`;
 async function clearData() {
@@ -8776,23 +8776,33 @@ const mwStockBtn = () => `<button class="btn ghost mw-stk" onclick="mwStock()">$
   };
 }
 const EVA = { d: null, at: 0, busy: false, last: 0 };
-async function evaLoad(force) {
-  if (EVA.busy) return false;
+function evaLoad(force) {
+  if (EVA.p) return EVA.p;
+  if (!force && !EVA.d && EVA.failAt && Date.now() - EVA.failAt < 2e4) return Promise.resolve(false);
   EVA.busy = true;
   EVA.last = Date.now();
-  let ch = false;
-  try {
-    const r = await call("ev2", { at: force ? 0 : EVA.at || 0 });
-    if (r.data) {
-      EVA.d = JSON.parse(r.data);
-      EVA.at = r.at;
-      ch = true;
-    } else if (r.at) EVA.at = r.at;
-  } catch {
-  } finally {
-    EVA.busy = false;
-  }
-  return ch;
+  EVA.p = (async () => {
+    let ch = false;
+    try {
+      const r = await call("ev2", { at: force || !EVA.d ? 0 : EVA.at || 0 });
+      if (r.data) {
+        EVA.d = JSON.parse(r.data);
+        EVA.at = r.at;
+        ch = true;
+        EVA.failAt = 0;
+      } else {
+        if (r.at) EVA.at = r.at;
+        if (!EVA.d) EVA.failAt = Date.now();
+      }
+    } catch {
+      EVA.failAt = Date.now();
+    } finally {
+      EVA.busy = false;
+      EVA.p = null;
+    }
+    return ch;
+  })();
+  return EVA.p;
 }
 (function() {
   const st = document.createElement("style");
@@ -9246,9 +9256,9 @@ function evfAppList() {
   var _a2;
   if (!EVA.d && typeof evaLoad === "function" && !EVA.ld) {
     EVA.ld = 1;
-    evaLoad().then(() => {
+    evaLoad().then((ch) => {
       EVA.ld = 0;
-      if (SUB == null ? void 0 : SUB.mg) mgDept(SUB.mg, true);
+      if (ch && (SUB == null ? void 0 : SUB.mg)) mgDept(SUB.mg, true);
     }).catch(() => {
       EVA.ld = 0;
     });
@@ -9695,9 +9705,9 @@ function evcHome() {
     try {
       if (!EVA.d && typeof evaLoad === "function" && !EVC.hl) {
         EVC.hl = 1;
-        evaLoad().then(() => {
+        evaLoad().then((ch) => {
           EVC.hl = 0;
-          if (tab === "home") render();
+          if (ch && tab === "home") render();
         }).catch(() => {
           EVC.hl = 0;
         });
@@ -10905,9 +10915,9 @@ vMHome = function() {
   try {
     if (!EVA.d && typeof evaLoad === "function" && !EVC.hl) {
       EVC.hl = 1;
-      evaLoad().then(() => {
+      evaLoad().then((ch) => {
         EVC.hl = 0;
-        if (tab === "home") render();
+        if (ch && tab === "home") render();
       }).catch(() => {
         EVC.hl = 0;
       });
@@ -14505,9 +14515,9 @@ function lvaRole() {
       } else if (!isBoss() && tab === tabsFor()[0][0] && !v.querySelector(".lva")) {
         if (!EVA.d && typeof evaLoad === "function" && !LVA.evAsk) {
           LVA.evAsk = 1;
-          evaLoad().then(() => {
+          evaLoad().then((ch) => {
             LVA.evAsk = 0;
-            render();
+            if (ch) render();
           }).catch(() => {
             LVA.evAsk = 0;
           });

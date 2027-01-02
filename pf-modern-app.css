@@ -11,7 +11,12 @@ html.pfm .hero .kpis > *,html.pfm .hero [class*="kp"] > button{background:var(--
 html.pfm .card{border-radius:var(--pf-r-card);border-color:var(--pf-line);box-shadow:var(--pf-sh)}
 /* buttons: main = blue, one shape */
 html.pfm .btn{border-radius:12px}
-html.pfm .btn:not(.go):not(.ok):not(.fin):not(.sec):not(.ghost):not(.lite){background:var(--pf-blue)}
+html.pfm .btn:not(.go):not(.ok):not(.fin):not(.sec):not(.ghost):not(.lite):not(.no):not(.wa){background:var(--pf-blue)}
+/* app 4.2 (owner): Approve / Not Approve – one look everywhere: green Approve, white Not Approve with a red line */
+html.pfm .btn.ok{background:var(--pf-green);color:#fff;border:1px solid var(--pf-green);box-shadow:none}
+html.pfm .btn.no{background:#fff;color:var(--pf-red);border:1px solid var(--pf-red-ln);box-shadow:none}
+html.pfm .btn.ok svg,html.pfm .btn.no svg{stroke:currentColor}
+html.pfm .rvb{display:grid;grid-template-columns:1fr 1fr;gap:10px}html.pfm .rvb .btn{width:100%;min-width:0;margin:0}
 html.pfm .icon-btn{border-radius:12px;border-color:var(--pf-line)}
 /* inputs */
 html.pfm input:not([type=checkbox]):not([type=radio]),html.pfm select,html.pfm textarea{border-radius:var(--pf-r-ctl)}
